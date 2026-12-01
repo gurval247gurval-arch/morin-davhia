@@ -1,0 +1,50 @@
+// sw.js — Морин давхиа-г интернэтгүй ч нээгддэг апп болгоно (зөвхөн өөрийн файлууд; Firebase-ийн хүсэлтэд хүрэхгүй)
+const CACHE = "morin-v1";
+const FILES = ["./", "index.html", "manifest.webmanifest", "css/style.css", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
+  "js/config.js",
+  "js/dda.js",
+  "js/storage.js",
+  "js/events.js",
+  "js/render.js",
+  "js/audio.js",
+  "js/fx.js",
+  "js/input.js",
+  "js/art.js",
+  "js/animals.js",
+  "js/objects.js",
+  "js/culture.js",
+  "js/newyear.js",
+  "js/quiz.js",
+  "js/extras.js",
+  "js/shop.js",
+  "js/skins.js",
+  "js/player.js",
+  "js/obstacles.js",
+  "js/difficulty.js",
+  "js/score.js",
+  "js/logger.js",
+  "js/maps.js",
+  "js/countries.js",
+  "js/surprises.js",
+  "js/firebase-config.js",
+  "js/firebasedb.js",
+  "js/localdb.js",
+  "js/account.js",
+  "js/game.js",
+  "js/ui.js",
+  "js/hud.js",
+  "js/main.js"];
+self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+  self.clients.claim();
+});
+// Эхлээд сүлжээнээс шинэ хувилбар авч кэшийг шинэчилнэ; интернэт байхгүй бол кэшээс
+self.addEventListener("fetch", e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== location.origin) return;
+  e.respondWith(fetch(e.request).then(r => {
+    if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); }
+    return r;
+  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+});
