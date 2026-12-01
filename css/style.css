@@ -1,0 +1,131 @@
+/* Морин давхиа — хуудасны загвар */
+html, body { margin: 0; height: 100%; background: #1d2633; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#wrap { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+canvas { display: block; width: 100%; height: 100%; }
+.overlay { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+           background: rgba(0,0,0,.45); color: #fff; text-align: center; gap: 12px; padding: 16px; box-sizing: border-box; }
+.overlay.show { display: flex; }
+h1 { margin: 0; font-size: clamp(32px, 8vh, 64px); letter-spacing: 1px; text-shadow: 2px 2px 0 rgba(0,0,0,.4); }
+.sub { font-size: clamp(13px, 2.4vh, 18px); opacity: .92; max-width: 640px; line-height: 1.45; }
+.big { font-size: clamp(20px, 4.5vh, 34px); font-weight: 700; }
+button { font: inherit; font-weight: 700; font-size: clamp(16px, 3.2vh, 24px); padding: .55em 1.4em; min-width: 260px; border-radius: 10px;
+         border: 0; background: #f2b134; color: #2b1d07; cursor: pointer; box-shadow: 0 3px 0 #b07a12; }
+button.secondary { background: #e8eef6; color: #1d2633; box-shadow: 0 3px 0 #9aa7b8; }
+button.small { min-width: 0; font-size: 14px; padding: .45em .9em; }
+button:active { transform: translateY(2px); box-shadow: none; }
+#muteBtn { position: absolute; top: 12px; right: 72px; min-width: 0; width: 52px; height: 52px; padding: 0; font-size: 20px; z-index: 6; }
+#pauseBtn { position: absolute; top: 12px; right: 12px; min-width: 0; width: 52px; height: 52px; padding: 0; display: none; font-size: 20px; }
+#corner { position: absolute; bottom: 12px; right: 12px; display: flex; gap: 8px; }
+#pid { position: absolute; bottom: 18px; left: 16px; font-size: 14px; opacity: .85; }
+#rotate { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: none; background: rgba(0,0,0,.6); color: #fff;
+          font-size: 13px; padding: 6px 12px; border-radius: 8px; pointer-events: none; z-index: 5; }
+#logBox { display: none; width: min(92vw, 720px); height: 32vh; font: 12px ui-monospace, Menlo, monospace; }
+.hint { font-size: 13px; opacity: .8; }
+#acct { position: absolute; top: 12px; left: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; font-weight: 700; }
+#acct .who { background: rgba(0,0,0,.35); padding: 6px 12px; border-radius: 8px; }
+#acctNote { position: absolute; top: 60px; left: 16px; font-size: 13px; opacity: .85; max-width: 60vw; text-align: left; }
+.panel { background: rgba(255,255,255,.08); border-radius: 12px; padding: 14px 18px; width: min(92vw, 520px); box-sizing: border-box; }
+.panel table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.panel td { padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.12); text-align: left; }
+.panel td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.panel tr.me td { color: #ffd35c; font-weight: 800; }
+input.name { font: inherit; font-size: 20px; padding: .5em .7em; border-radius: 10px; border: 2px solid #f2b134; width: min(80vw, 320px);
+             background: #fff; color: #1d2633; text-align: center; }
+.err { color: #ff9a8a; min-height: 1.3em; font-size: 14px; }
+.ok { color: #8fe3a8; font-size: 14px; min-height: 1.2em; }
+#help { justify-content: flex-start; padding-top: 16px; background: rgba(15,22,33,.92); }
+#helpBody { width: min(94vw, 680px); max-height: calc(100vh - 140px); overflow-y: auto; text-align: left; display: flex; flex-direction: column; gap: 12px; }
+#helpBody h3 { margin: 0 0 6px; font-size: 17px; color: #ffd35c; }
+#helpBody table { width: 100%; border-collapse: collapse; font-size: 15px; }
+#helpBody td { padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.12); vertical-align: top; }
+#helpBody td:first-child { width: 38%; font-weight: 700; }
+#helpBody p { margin: 0; font-size: 15px; line-height: 1.5; }
+.wallet { font-size: clamp(16px, 3vh, 22px); font-weight: 800; color: #ffd35c; }
+#shop { justify-content: flex-start; padding-top: 16px; background: rgba(15,22,33,.88); }
+.tabs { display: flex; gap: 8px; }
+.tabs button { min-width: 140px; font-size: 16px; }
+.tabs button.active { background: #f2b134; color: #2b1d07; box-shadow: 0 3px 0 #b07a12; }
+#shopGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; width: min(94vw, 900px);
+            max-height: calc(100vh - 210px); overflow-y: auto; padding: 4px; box-sizing: border-box; }
+.card { background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.12); border-radius: 12px; padding: 8px;
+        display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.card.equipped { border-color: #f2b134; }
+.card canvas { width: 130px; height: 110px; border-radius: 8px; background: linear-gradient(#8cc7f2, #bfe0f7 70%, #6bad4d 70%); }
+.card .name { font-weight: 700; font-size: 15px; }
+.card .desc { font-size: 12px; opacity: .85; line-height: 1.35; text-align: center; }
+.card .badge { font-size: 12px; font-weight: 800; color: #2b1d07; background: #ffd35c; border-radius: 6px; padding: 2px 6px; }
+.card .old { text-decoration: line-through; opacity: .6; margin-right: 4px; }
+.card button { min-width: 0; width: 100%; font-size: 14px; padding: .5em .4em; }
+.card button:disabled { opacity: .45; cursor: default; }
+
+/* Утасны хэвтээ (намхан) дэлгэц: цэсийг нягт болгож, бүртгэлийн мөр гарчгийг халхлахгүй */
+@media (max-height: 480px) {
+  .overlay { gap: 7px; padding: 10px 16px; }
+  #menu { padding-top: 54px; }
+  h1 { font-size: 34px; }
+  button { font-size: 16px; padding: .42em 1.2em; min-width: 220px; }
+  button.small { font-size: 13px; padding: .38em .8em; }
+  #acct { top: 8px; left: 10px; font-size: 13px; }
+  #acct .who { padding: 5px 10px; }
+  #acctNote { top: 46px; left: 12px; font-size: 11px; }
+  .big { font-size: 20px; }
+  .wallet { font-size: 15px; }
+  .sub, .hint { font-size: 12px; }
+  #pid { bottom: 10px; font-size: 12px; }
+  #corner { bottom: 8px; right: 8px; }
+  #muteBtn, #pauseBtn { width: 42px; height: 42px; font-size: 16px; }
+  #muteBtn { right: 60px; }
+  #shopGrid { max-height: calc(100vh - 150px); grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+  .card canvas { width: 110px; height: 93px; }
+  #helpBody { max-height: calc(100vh - 90px); }
+  .panel { padding: 10px 14px; }
+}
+
+/* Дэлгүүр, заавар, бүртгэл, профайл, жагсаалт: цаана нь цэс харагдахгүй */
+#shop, #help, #register, #profile, #board, #log { background: rgba(15, 22, 33, .96); }
+/* Шинэ жилийн мэндчилгээ */
+#nyGreet { font-weight: 800; letter-spacing: .04em; font-size: clamp(14px, 2.6vh, 20px); color: #ffe08a;
+  text-shadow: 0 0 10px rgba(255, 200, 80, .7), 0 2px 0 rgba(120, 30, 20, .6); margin-bottom: -4px; animation: nyGlow 2.4s ease-in-out infinite; }
+@keyframes nyGlow { 50% { color: #fff3c4; text-shadow: 0 0 18px rgba(255, 220, 120, .95), 0 2px 0 rgba(120, 30, 20, .6); } }
+body.festive #menu h1 { text-shadow: 0 0 16px rgba(160, 210, 255, .55), 0 3px 0 rgba(0, 0, 0, .35); }
+/* Танин мэдэхүйн булан */
+.mrow { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.mrow button { min-width: 0; width: 190px; white-space: nowrap; padding-left: .4em; padding-right: .4em; font-size: clamp(15px, 2.6vh, 20px); }
+#quiz { justify-content: flex-start; padding-top: 14px; background: rgba(15,22,33,.94); gap: 8px; overflow-y: auto; }
+.qtopics { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 760px; }
+.qtopics button.active { background: #f2b134; color: #2b1d07; box-shadow: 0 3px 0 #a8741a; }
+.qbox { width: min(94vw, 640px); display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.qnum { font-size: 14px; opacity: .8; }
+.qtext { font-size: clamp(17px, 3vh, 22px); font-weight: 800; line-height: 1.35; }
+.qopts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qopts button { min-width: 0; font-size: clamp(14px, 2.3vh, 17px); padding: .7em .6em; text-align: left; line-height: 1.25; }
+.qopts button.ok { background: #8fe3a8; color: #0f2a18; box-shadow: 0 3px 0 #3f9a5c; }
+.qopts button.bad { background: #ff9a8a; color: #3a0f0a; box-shadow: 0 3px 0 #b0473a; }
+.qopts button:disabled { opacity: 1; cursor: default; }
+.qfact { font-size: 15px; line-height: 1.45; color: #e8eef6; min-height: 1.4em; }
+.qfact b { color: #ffd35c; }
+.qbox > button { align-self: center; min-width: 220px; }
+@media (max-width: 560px) { .qopts { grid-template-columns: 1fr; } }
+/* Нэмэлт боломжууд */
+.mrow button { width: 220px; font-size: clamp(14px, 2.3vh, 18px); }
+#menu { gap: 8px; }
+#dailyToast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #2f7a4a; color: #fff; padding: 8px 16px; border-radius: 10px; font-weight: 800; opacity: 0; transition: opacity .4s; pointer-events: none; }
+#vsNote { color: #ffe08a; font-weight: 700; }
+#daily, #album, #dash { justify-content: flex-start; padding-top: 16px; background: rgba(15,22,33,.94); overflow-y: auto; gap: 10px; }
+.drow { padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,.12); text-align: left; }
+.drow .dtxt { font-weight: 800; font-size: 16px; }
+.drow .dbar { height: 8px; background: rgba(255,255,255,.15); border-radius: 4px; margin: 6px 0; overflow: hidden; }
+.drow .dbar i { display: block; height: 100%; background: #f2b134; }
+.drow.done .dbar i { background: #8fe3a8; }
+.drow .drew { font-size: 13px; opacity: .85; }
+#albumGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; width: min(94vw, 760px); }
+#albumGrid .card { background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px; text-align: center; }
+#albumGrid .card canvas { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+#albumGrid .card.locked .name { opacity: .6; }
+#dashChart { width: min(480px, 94vw); height: auto; aspect-ratio: 480 / 200; background: rgba(255,255,255,.06); border-radius: 10px; max-width: 94vw; }
+#over { gap: 6px; overflow-y: auto; }
+.survey { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; }
+.survey .sq { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; }
+.survey .scale { display: flex; gap: 4px; }
+.survey .scale button { width: 38px; padding: .35em 0; }
+.survey .scale button.active { background: #f2b134; color: #2b1d07; box-shadow: 0 3px 0 #a8741a; }

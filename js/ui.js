@@ -1,0 +1,300 @@
+// js/ui.js — Цэс, дэлгүүр, заавар, профайлын дэлгэцүүд
+"use strict";
+
+// =====================================================================
+// UI — цэс, дэлгүүр, заавар, профайл
+// =====================================================================
+function refreshMenu() {
+  $("menuHigh").textContent = "Рекорд: " + Score.high;
+  $("menuWallet").textContent = `Зоос: ${Shop.wallet} · Газар: ${Shop.map.name}`;
+  const armed = PERKS.filter(p => p.kind === "once" && Shop.armed[p.id] && (Shop.inv[p.id] | 0) > 0).map(p => p.icon + " " + p.name);
+  $("menuPerks").textContent = armed.length ? "Дараагийн тоглолтод: " + armed.join(", ") : "";
+  $("pid").textContent = "Оролцогч: " + Logger.pid;
+  $("condBtn").textContent = Game.selectedAdaptive ? "Хувилбар: A — DDA" : "Хувилбар: B — Тогтмол";
+  if (typeof Race !== "undefined") {
+    $("modeBtn").textContent = Race.mode === "race" ? "Горим: Наадам" : "Горим: Энгийн";
+    $("musicBtn").textContent = Music.on ? "Хөгжим: Асаалттай" : "Хөгжим: Унтраалттай";
+    $("dailyBtn").textContent = `Өдрийн сорилт ${Daily.count()}/3`;
+    $("albumBtn").textContent = `Цомог ${Album.have.size}/${RELICS.length}`;
+    $("vsNote").textContent = Share.vs ? `${Share.vs.name} ${Share.vs.score} оноо авсан байна. Давж үзээрэй!` : "";
+  }
+}
+function refreshAccount() {
+  const A = Account, who = $("acctWho");
+  $("acctReg").style.display = A.mode === "needsRegister" ? "inline-block" : "none";
+  $("acctReg").textContent = A.pw ? "Бүртгүүлэх / Нэвтрэх" : "Бүртгүүлэх";
+  $("acctProfile").style.display = A.registered ? "inline-block" : "none";
+  $("acctBoard").style.display = A.db ? "inline-block" : "none";
+  who.textContent = A.mode === "loading" ? "Бүртгэл ачааллаж байна…" : A.registered ? "👤 " + A.profile.nickname : "Зочин";
+  $("acctNote").textContent = A.note || "";
+  refreshMenu();
+}
+function refreshSaveNote() {
+  const el = $("overSave"); if (!el) return;
+  if (!Account.registered) { el.textContent = Account.mode === "guest" ? "Зочин горим: ахиц энэ браузерт хадгалагдсан" : ""; el.className = "hint"; return; }
+  el.className = Account.lastSave === "fail" ? "err" : "ok";
+  el.textContent = Account.lastSave === "saving" ? "Хадгалж байна…" : Account.lastSave === "ok" ? "✓ Бүртгэлд хадгалагдлаа" : Account.lastSave === "fail" ? "Хадгалж чадсангүй. Дараагийн тоглолтын дараа дахин оролдоно." : "";
+}
+// Бүртгүүлэх / нэвтрэх цонх. Firebase холбосон үед нэр + нууц үг асууна (loginMode: нэвтрэх эсэх)
+let loginMode = false;
+function openRegister(rename, login) {
+  const pw = Account.pw && !rename; loginMode = pw && !!login;
+  $("regTitle").textContent = rename ? "Нэр солих" : loginMode ? "Нэвтрэх" : "Бүртгүүлэх";
+  $("regBtn").textContent = rename ? "Хадгалах" : loginMode ? "Нэвтрэх" : "Бүртгүүлэх";
+  $("regCancel").textContent = rename ? "Болих" : "Зочноор тоглох";
+  $("regSub").style.display = rename ? "none" : "block";
+  $("regSub").textContent = loginMode ? "Нэр, нууц үгээ оруулна уу. Зоос, худалдаж авсан зүйлс, рекорд тань энэ төхөөрөмж дээр ачаалагдана."
+    : pw ? "Тоглогчийн нэр, нууц үгээ сонгоно уу. Дараа нь аль ч утас, компьютероос энэ нэр, нууц үгээрээ ороход зоос, худалдаж авсан зүйлс, рекорд тань хэвээрээ байна."
+    : Account.local ? "Тоглогчийн нэрээ сонгоно уу. Анхаар: сервер холбоогүй тул бүртгэл зөвхөн энэ браузерт хадгалагдана. Өөр төхөөрөмжөөс ороход ахиц харагдахгүй (README-ийн 4-р хэсэг: Firebase холбох)."
+    : "Тоглогчийн нэрээ сонгоно уу. Оноо, зоос, худалдаж авсан зүйлс тань Claude бүртгэлд тань хадгалагдаж, аль ч төхөөрөмжөөс ижил бүртгэлээрээ ороход үргэлжилнэ. Нэр тань шилдэг тоглогчдын жагсаалтад харагдана.";
+  $("regPass").style.display = pw ? "block" : "none"; $("regPass").value = "";
+  $("regPass").autocomplete = loginMode ? "current-password" : "new-password";
+  $("regSwitch").style.display = pw ? "inline-block" : "none";
+  $("regSwitch").textContent = loginMode ? "Шинээр бүртгүүлэх" : "Бүртгэлтэй юу? Нэвтрэх";
+  $("regName").value = rename && Account.profile ? Account.profile.nickname : "";
+  $("regErr").textContent = "";
+  $("register").classList.add("show");
+  setTimeout(() => $("regName").focus(), 50);
+  showLocalAccounts(rename);
+}
+// Компьютер дээр шууд ажиллуулах үед: энэ браузерт өмнө бүртгүүлсэн хүмүүс нэрээ сонгоод нэвтэрнэ
+async function showLocalAccounts(rename) {
+  const box = $("regLocal");
+  box.style.display = "none"; box.innerHTML = "";
+  if (!Account.local || rename) return;
+  const list = (await LocalUser.accounts()).filter(a => a.id !== Account.uid);
+  if (!list.length) return;
+  const title = document.createElement("div"); title.textContent = "Энэ компьютер дээр бүртгэлтэй бол нэрээ сонгоно уу:"; title.style.marginBottom = "6px";
+  box.append(title);
+  for (const a of list) {
+    const b = document.createElement("button"); b.className = "small secondary"; b.style.margin = "3px";
+    b.textContent = a.nickname || "Тоглогч";
+    b.onclick = () => { LocalUser.switchTo(a.id); location.reload(); };
+    box.append(b);
+  }
+  box.style.display = "block";
+}
+async function submitRegister() {
+  const btn = $("regBtn"); btn.disabled = true; $("regErr").textContent = "";
+  const name = $("regName").value, pass = $("regPass").value;
+  const err = Account.pw && !Account.registered ? await (loginMode ? Account.signIn(name, pass) : Account.signUp(name, pass)) : await Account.register(name);
+  btn.disabled = false;
+  if (err) { $("regErr").textContent = err; return; }
+  $("register").classList.remove("show");
+  Sfx.ensure(); Sfx.life();
+}
+function fmtDate(iso) { try { return new Date(iso).toLocaleDateString("mn-MN"); } catch (e) { return iso || ""; } }
+function openProfile() {
+  const p = Account.profile; if (!p) return;
+  $("profName").textContent = "👤 " + p.nickname;
+  const owned = [...HORSES, ...RIDERS, ...MAPS].filter(x => Shop.isOwned(x)).length;
+  const rows = [["Бүртгүүлсэн", fmtDate(p.createdAt)], ["Тоглолт", p.runs | 0], ["Рекорд", Score.high], ["Хамгийн урт комбо", p.bestCombo | 0],
+    ["Нийт цуглуулсан зоос", p.totalCoins | 0], ["Одоо байгаа зоос", Shop.wallet], ["Нийт туулсан зай", Math.round(p.totalDistance || 0).toLocaleString("en-US") + " м"],
+    ["Морь", Shop.horse.name], ["Хувцас", Shop.rider.name], ["Газар", Shop.map.name], ["Эзэмшиж буй зүйл", `${owned} / ${HORSES.length + RIDERS.length + MAPS.length}`]];
+  const t = $("profTable"); t.innerHTML = "";
+  for (const [k, v] of rows) { const tr = document.createElement("tr"); const a = document.createElement("td"); a.textContent = k; const b = document.createElement("td"); b.className = "num"; b.textContent = v; tr.append(a, b); t.append(tr); }
+  $("profSignOut").style.display = Account.local || Account.pw ? "inline-block" : "none";
+  $("profRename").style.display = Account.pw ? "none" : "inline-block"; // нэвтрэх нэр нь бүртгэлийн түлхүүр тул Firebase дээр солихгүй
+  $("profile").classList.add("show");
+}
+async function openBoard() {
+  const t = $("boardTable"); t.innerHTML = ""; $("boardNote").textContent = "Ачааллаж байна…";
+  $("board").classList.add("show");
+  try {
+    const list = await Account.leaderboard();
+    $("boardNote").textContent = list.length ? "" : "Одоохондоо бүртгэлтэй тоглогч алга. Анхных нь болоорой!";
+    list.forEach((p, i) => {
+      const tr = document.createElement("tr"); if (p.id === Account.uid) tr.className = "me";
+      const h = HORSES.find(x => x.id === p.horse);
+      const cells = [String(i + 1), String(p.nickname || "Тоглогч"), h ? h.name : "", String(p.highScore | 0)];
+      cells.forEach((c, j) => { const td = document.createElement("td"); td.textContent = c; if (j === 3 || j === 0) td.className = "num"; tr.append(td); });
+      t.append(tr);
+    });
+  } catch (e) { $("boardNote").textContent = "Жагсаалтыг ачаалж чадсангүй."; }
+}
+$("helpBtn").onclick = () => $("help").classList.add("show");
+$("pauseHelpBtn").onclick = () => $("help").classList.add("show");
+$("helpClose").onclick = () => $("help").classList.remove("show");
+$("acctReg").onclick = () => openRegister(false);
+$("acctProfile").onclick = openProfile;
+$("acctBoard").onclick = openBoard;
+$("regBtn").onclick = submitRegister;
+$("regName").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") { if (Account.pw && !Account.registered) $("regPass").focus(); else submitRegister(); } });
+$("regPass").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") submitRegister(); });
+$("regSwitch").onclick = () => openRegister(false, !loginMode);
+$("regCancel").onclick = () => $("register").classList.remove("show");
+$("profRename").onclick = () => { $("profile").classList.remove("show"); openRegister(true); };
+$("profClose").onclick = () => $("profile").classList.remove("show");
+$("profSignOut").onclick = async () => { $("profSignOut").disabled = true; await Account.signOut(); location.reload(); };
+// Хуудсыг хаах, өөр апп руу шилжих үед сүүлийн өөрчлөлтийг серверт хадгална
+document.addEventListener("visibilitychange", () => { if (document.hidden) Account.save(); });
+$("boardClose").onclick = () => $("board").classList.remove("show");
+
+function refreshOver() {
+  $("overScore").textContent = "Оноо: " + Score.score;
+  $("overStats").textContent = `${Math.floor(Score.distance)} м · Зоос: ${Score.coins} · Рекорд: ${Score.high}`;
+  $("overNew").style.display = Score.newHigh ? "block" : "none";
+  $("overWallet").textContent = `+${Score.coins} зоос · Нийт: ${Shop.wallet}`;
+  refreshSaveNote();
+  const R = Race.result;
+  $("overRace").textContent = R ? (R.place ? `${R.place}-р байр · ${R.title}` : R.title) + (R.coins ? ` · +${R.coins} зоос` : "") : "";
+  if (Share.vs) $("overStats").textContent += Score.score > Share.vs.score ? ` · ${Share.vs.name}-г давлаа!` : ` · ${Share.vs.name}: ${Share.vs.score}`;
+}
+$("playBtn").onclick = () => Game.startRun(Game.selectedAdaptive);
+let shopTab = "horse";
+function renderShop() {
+  $("shopWallet").textContent = "Зоос: " + Shop.wallet;
+  $("tabHorse").classList.toggle("active", shopTab === "horse");
+  $("tabRider").classList.toggle("active", shopTab === "rider");
+  $("tabMap").classList.toggle("active", shopTab === "map");
+  $("tabPerk").classList.toggle("active", shopTab === "perk");
+  const grid = $("shopGrid"); grid.innerHTML = "";
+  if (shopTab === "perk") { renderPerks(grid); return; }
+  const list = shopTab === "horse" ? HORSES : shopTab === "rider" ? RIDERS : MAPS;
+  const equippedId = shopTab === "horse" ? Shop.horseId : shopTab === "rider" ? Shop.riderId : Shop.mapId;
+  const season = currentSeason();
+  for (const item of list) {
+    const card = document.createElement("div");
+    card.className = "card" + (item.id === equippedId ? " equipped" : "");
+    const cv = document.createElement("canvas"); cv.width = 260; cv.height = 220;
+    const pc = cv.getContext("2d");
+    if (shopTab === "map") drawMapPreview(pc, item);
+    else {
+      const sc = 92, ox = 130, oy = 205;
+      const horse = shopTab === "horse" ? item : Shop.horse, rider = shopTab === "rider" ? item : Shop.rider;
+      pc.save(); pc.translate(ox - 0.05 * sc, oy); pc.scale(sc, -sc); drawFigure(pc, horse, rider, 0.6, 0); pc.restore();
+    }
+    const name = document.createElement("div"); name.className = "name"; name.textContent = item.name;
+    card.append(cv, name);
+    const price = shopTab === "map" ? mapPrice(item) : skinPrice(item);
+    if (item.holiday) {
+      const on = holidayActive(item.holiday), b = document.createElement("div"); b.className = "badge";
+      b.textContent = on ? `${HOLIDAYS[item.holiday].name} · Баярын −30%` : `Тусгай · ${HOLIDAYS[item.holiday].name}`;
+      if (!on) { b.style.background = "rgba(255,255,255,.18)"; b.style.color = "#fff"; }
+      card.append(b);
+      if (item.desc && shopTab !== "map") { const d = document.createElement("div"); d.className = "desc"; d.textContent = item.desc; card.append(d); }
+    }
+    if (shopTab === "map") {
+      if (item.promoFree && !Shop.isOwned(item)) {
+        const b = document.createElement("div"); b.className = "badge"; b.textContent = "Түр үнэгүй!"; card.append(b);
+      }
+      if (item.season && !item.promoFree) {
+        const b = document.createElement("div"); b.className = "badge";
+        b.textContent = item.season === season && item.price > 0 ? `${SEASON_NAMES[item.season]} · Энэ улирлын −30%` : SEASON_NAMES[item.season];
+        if (!(item.season === season && item.price > 0)) { b.style.background = "rgba(255,255,255,.18)"; b.style.color = "#fff"; }
+        card.append(b);
+      }
+      const d = document.createElement("div"); d.className = "desc"; d.textContent = item.desc; card.append(d);
+    }
+    if (shopTab === "horse" && typeof HORSE_ABIL !== "undefined" && HORSE_ABIL[item.id]) {
+      const d = document.createElement("div"); d.className = "desc"; d.textContent = HORSE_ABIL[item.id].name + ": " + HORSE_ABIL[item.id].desc; card.append(d);
+    }
+    const btn = document.createElement("button");
+    if (item.id === equippedId) { btn.textContent = "Сонгогдсон"; btn.disabled = true; btn.className = "secondary"; }
+    else if (Shop.isOwned(item)) { btn.textContent = "Сонгох"; btn.className = "secondary"; btn.onclick = () => { Shop.equip(shopTab, item); Account.save(true); renderShop(); }; }
+    else {
+      const fmt = n => n.toLocaleString("en-US").replace(/,/g, " ");
+      const label = price !== item.price ? `<span class="old">${fmt(item.price)}</span>${fmt(price)} зоос` : `${fmt(price)} зоос`;
+      if (price === 0) { btn.innerHTML = `Үнэгүй авах · <span class="old">${item.price}</span>`; btn.onclick = () => { if (Shop.buy(item, 0)) { Shop.equip(shopTab, item); Account.save(true); Sfx.ensure(); Sfx.life(); } renderShop(); }; }
+      else if (Shop.wallet >= price) { btn.innerHTML = "Авах · " + label; btn.onclick = () => { if (Shop.buy(item, price)) { Shop.equip(shopTab, item); Account.save(true); Sfx.ensure(); Sfx.life(); } renderShop(); }; }
+      else { btn.innerHTML = label; btn.disabled = true; }
+    }
+    card.append(btn); grid.append(card);
+  }
+}
+function renderPerks(grid) {
+  for (const p of PERKS) {
+    const card = document.createElement("div"); card.className = "card";
+    const icon = document.createElement("div"); icon.textContent = p.icon;
+    icon.style.cssText = "font-size:44px;height:70px;display:flex;align-items:center;justify-content:center";
+    const name = document.createElement("div"); name.className = "name"; name.textContent = p.name;
+    const d = document.createElement("div"); d.className = "desc"; d.textContent = p.desc;
+    const info = document.createElement("div"); info.className = "badge";
+    card.append(icon, name, d, info);
+    const price = Shop.perkPrice(p);
+    if (p.kind === "upgrade") {
+      const lv = Shop.level(p.id);
+      info.textContent = `Түвшин ${lv} / ${p.prices.length}`;
+      if (lv === 0) { info.style.background = "rgba(255,255,255,.18)"; info.style.color = "#fff"; }
+    } else {
+      const n = Shop.inv[p.id] | 0;
+      info.textContent = n ? `Байгаа: ${n}` : "Байхгүй";
+      if (!n) { info.style.background = "rgba(255,255,255,.18)"; info.style.color = "#fff"; }
+      if (n) {
+        const t = document.createElement("button"); t.className = "small secondary";
+        t.textContent = Shop.armed[p.id] ? "✓ Дараагийн тоглолтод ашиглана" : "Хадгалж байна (дарж асаа)";
+        t.onclick = () => { Shop.armed[p.id] = !Shop.armed[p.id]; Shop.savePerks(); Account.save(false); renderShop(); };
+        card.append(t);
+      }
+    }
+    const btn = document.createElement("button");
+    if (price === null) { btn.textContent = "Дээд түвшин"; btn.disabled = true; btn.className = "secondary"; }
+    else if (Shop.wallet >= price) { btn.textContent = `Авах · ${price} зоос`; btn.onclick = () => { if (Shop.buyPerk(p)) { Account.save(false); Sfx.ensure(); Sfx.life(); } renderShop(); }; }
+    else { btn.textContent = `${price} зоос`; btn.disabled = true; }
+    card.append(btn); grid.append(card);
+  }
+}
+function drawMapPreview(pc, m) {
+  const sc = 26, ox = 130, oy = 160, Wc = 260, Hc = 220;
+  pc.fillStyle = rgb(m.sky); pc.fillRect(0, 0, Wc, Hc);
+  pc.fillStyle = rgb(m.hill);
+  if (m.city) {
+    for (const [x, w, h] of [[-4.5, 2.2, 4], [-2, 1.8, 5.5], [0.5, 2.4, 3.5], [3, 1.6, 6], [5, 2.2, 4.5]]) {
+      pc.fillStyle = h > 5 ? "#5d6670" : rgb(m.hill); pc.fillRect(ox + (x - w / 2) * sc, oy - h * sc, w * sc, h * sc);
+      pc.fillStyle = "rgba(255,236,170,.7)";
+      for (let r = 0.6; r < h - 0.4; r += 0.7) for (let k = -w / 2 + 0.4; k < w / 2 - 0.3; k += 0.6) pc.fillRect(ox + (x + k) * sc, oy - r * sc - 0.3 * sc, 0.25 * sc, 0.3 * sc);
+    }
+  } else
+  for (const [x, w, h] of [[-4, 6, 3], [1, 7, 4], [6, 6, 3]]) { pc.beginPath(); pc.ellipse(ox + x * sc, oy, w * sc / 2, h * sc / 2, 0, 0, Math.PI * 2); pc.fill(); }
+  pc.fillStyle = rgb(m.ground); pc.fillRect(0, oy, Wc, Hc - oy);
+  const P = (bx) => ({
+    path: fn => { pc.save(); pc.translate(ox + bx * sc, oy); pc.scale(sc, -sc); fn(pc); pc.restore(); },
+    r: (dx, dy, w, h, c) => { pc.fillStyle = c; pc.fillRect(ox + (bx + dx - w / 2) * sc, oy - (dy + h / 2) * sc, w * sc, h * sc); },
+    e: (dx, dy, w, h, c) => { pc.fillStyle = c; pc.beginPath(); pc.ellipse(ox + (bx + dx) * sc, oy - dy * sc, w * sc / 2, h * sc / 2, 0, 0, Math.PI * 2); pc.fill(); }
+  });
+  drawObstacle(m.easy[0], P(-3.2), 0.3, null);
+  drawObstacle(m.mid, P(0.2), 0.3, null);
+  drawObstacle(m.duck, P(3.4), 0.3, null);
+  if (m.weather) {
+    const col = { leaves: "#e0812a", sakura: "#ffc4d6", snow: "#ffffff", rain: "#cfe6ff", sand: "#d8b77a", smog: "rgba(140,138,130,.6)" }[m.weather];
+    pc.fillStyle = col;
+    for (let i = 0; i < 26; i++) { const x = (i * 97) % Wc, y = (i * 53) % (oy - 10); pc.fillRect(x, y, m.weather === "rain" ? 2 : 5, m.weather === "rain" ? 9 : 4); }
+  }
+}
+$("shopBtn").onclick = () => { shopTab = "horse"; renderShop(); $("shop").classList.add("show"); };
+$("tabHorse").onclick = () => { shopTab = "horse"; renderShop(); };
+$("tabRider").onclick = () => { shopTab = "rider"; renderShop(); };
+$("tabMap").onclick = () => { shopTab = "map"; renderShop(); };
+$("tabPerk").onclick = () => { shopTab = "perk"; renderShop(); };
+$("closeShop").onclick = () => { $("shop").classList.remove("show"); refreshMenu(); };
+function refreshMute() { $("muteBtn").textContent = Sfx.muted ? "🔇" : "🔊"; }
+$("muteBtn").onclick = () => { Sfx.muted = !Sfx.muted; store.set("morin_muted", Sfx.muted ? "1" : "0"); Sfx.ensure(); refreshMute(); };
+refreshMute();
+$("condBtn").onclick = () => { Game.selectedAdaptive = !Game.selectedAdaptive; refreshMenu(); };
+$("nyBtn").onclick = () => NewYear.toggle();
+$("quizBtn").onclick = () => Quiz.open();
+$("quizClose").onclick = () => Quiz.close();
+$("dailyBtn").onclick = () => Daily.open();
+$("dailyClose").onclick = () => { $("daily").classList.remove("show"); refreshMenu(); };
+$("albumBtn").onclick = () => Album.open();
+$("albumClose").onclick = () => $("album").classList.remove("show");
+$("modeBtn").onclick = () => Race.toggle();
+$("musicBtn").onclick = () => { Sfx.ensure(); Music.toggle(); };
+$("showDash").onclick = () => Dash.open();
+$("dashClose").onclick = () => $("dash").classList.remove("show");
+$("shareBtn").onclick = () => Share.send();
+for (const b of document.querySelectorAll("#survey .scale button")) b.onclick = () => Survey.pick(b.parentNode.dataset.k, +b.dataset.v);
+$("newPid").onclick = () => { Logger.newParticipant(); refreshMenu(); };
+$("pauseBtn").onclick = () => Game.pause();
+$("resumeBtn").onclick = () => Game.resume();
+$("pauseMenuBtn").onclick = () => Game.goToMenu();
+$("againBtn").onclick = () => Game.startRun(Game.lastAdaptive);
+$("overMenuBtn").onclick = () => Game.goToMenu();
+$("showLog").onclick = () => { $("logBox").value = Logger.csv(); $("logBox").style.display = "block"; $("copyMsg").textContent = ""; $("log").classList.add("show"); };
+$("closeLog").onclick = () => $("log").classList.remove("show");
+$("clearLog").onclick = () => { store.set("morin_runs_csv", ""); $("logBox").value = Logger.csv(); };
+$("copyLog").onclick = async () => {
+  try { await navigator.clipboard.writeText(Logger.csv()); $("copyMsg").textContent = "Хуулагдлаа."; }
+  catch (e) { $("logBox").select(); $("copyMsg").textContent = "Текстийг сонгосон. Ctrl+C / Copy дарна уу."; }
+};
+document.addEventListener("visibilitychange", () => { if (document.hidden) Game.pause(); });

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Морин давхиа — DDA arcade</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div id="rotate">Утсаа хэвтээ эргүүлбэл илүү тохиромжтой</div>
+  <button id="pauseBtn" class="secondary" aria-label="Түр зогсоох">II</button>
+  <button id="muteBtn" class="secondary" aria-label="Дуу">🔊</button>
+
+  <div id="menu" class="overlay show">
+    <div id="acct"><span class="who" id="acctWho">Бүртгэл ачааллаж байна…</span>
+      <button class="small" id="acctReg" style="display:none">Бүртгүүлэх</button>
+      <button class="small secondary" id="acctProfile" style="display:none">Профайл</button>
+      <button class="small secondary" id="acctBoard" style="display:none">Шилдэг тоглогчид</button>
+    </div>
+    <div id="acctNote"></div>
+    <div id="nyGreet" style="display:none"></div>
+    <h1>МОРИН ДАВХИА</h1>
+    <div class="sub">Тал нутгаар давхиж, саад даван, оноо цуглуул</div>
+    <button id="playBtn">ТОГЛОХ</button>
+    <div class="mrow"><button id="shopBtn" class="secondary">Дэлгүүр</button><button id="quizBtn" class="secondary">Танин мэдэхүй</button></div>
+    <div class="mrow"><button id="dailyBtn" class="secondary">Өдрийн сорилт</button><button id="albumBtn" class="secondary">Цомог</button></div>
+    <div class="mrow"><button id="modeBtn" class="secondary">Горим: Энгийн</button><button id="helpBtn" class="secondary">Заавар</button></div>
+    <div class="mrow"><button id="nyBtn" class="secondary">Шинэ жил</button><button id="musicBtn" class="secondary">Хөгжим</button></div>
+    <button id="condBtn" class="secondary small">Хувилбар: A — DDA</button>
+    <div id="vsNote" class="hint"></div>
+    <div id="dailyToast"></div>
+    <div class="wallet" id="menuWallet">Зоос: 0</div>
+    <div class="hint" id="menuPerks"></div>
+    <div class="big" id="menuHigh">Рекорд: 0</div>
+    <div id="pid">Оролцогч: —</div>
+    <div id="corner">
+      <button class="small secondary" id="newPid">Шинэ оролцогч</button>
+      <button class="small secondary" id="showLog">Туршилтын лог</button>
+      <button class="small secondary" id="showDash">Туршилтын самбар</button>
+    </div>
+  </div>
+
+  <div id="paused" class="overlay">
+    <h1>ТҮР ЗОГСООН</h1>
+    <button id="resumeBtn">Үргэлжлүүлэх</button>
+    <button id="pauseHelpBtn" class="secondary">Заавар</button>
+    <button id="pauseMenuBtn" class="secondary">Цэс рүү</button>
+  </div>
+
+  <div id="over" class="overlay">
+    <h1>ТОГЛООМ ДУУСЛАА</h1>
+    <div class="big" id="overScore">Оноо: 0</div>
+    <div class="sub" id="overStats"></div>
+    <div class="big" id="overNew" style="color:#ffd35c">Шинэ рекорд!</div>
+    <div class="wallet" id="overWallet"></div>
+    <div class="ok" id="overSave"></div>
+    <div class="big" id="overRace" style="color:#ffe7a0"></div>
+    <div id="survey" class="panel survey">
+      <div class="sq"><span>Хэр хэцүү байв?</span><span class="scale" data-k="d"><button class="small secondary" data-v="1">1</button><button class="small secondary" data-v="2">2</button><button class="small secondary" data-v="3">3</button><button class="small secondary" data-v="4">4</button><button class="small secondary" data-v="5">5</button></span></div>
+      <div class="sq"><span>Хэр сонирхолтой байв?</span><span class="scale" data-k="f"><button class="small secondary" data-v="1">1</button><button class="small secondary" data-v="2">2</button><button class="small secondary" data-v="3">3</button><button class="small secondary" data-v="4">4</button><button class="small secondary" data-v="5">5</button></span></div>
+      <div class="hint">1 = маш бага, 5 = маш их</div><div class="ok" id="surveyThanks"></div>
+    </div>
+    <div class="mrow"><button id="againBtn">Дахин тоглох</button><button id="shareBtn" class="secondary">Найзаа сорих</button></div>
+    <div class="hint" id="shareNote"></div>
+    <button id="overMenuBtn" class="secondary">Цэс рүү</button>
+  </div>
+
+  <div id="help" class="overlay">
+    <div class="big">Заавар</div>
+    <div id="helpBody">
+      <div><h3>Шинэ боломжууд</h3>
+        <p><b>Өдрийн сорилт:</b> өдөр бүр 3 сорилт, биелүүлбэл зоос. <b>Наадмын уралдаан:</b> «Горим» товчоор асааж, 6 морьтой 2000 м уралдана. Мөргөх бүрт 40 м хоцорно. 1-р байр «Түмний эх», эхний тав «Айргийн тав», сүүлийнх «Баян ходоод».
+        <b>Морины чадвар:</b> зүс бүр өөр чадвартай (дэлгүүрт бичсэн). <b>Үнэт зүйл:</b> тоглолтын үеэр гэрэлтэх боодлыг үсэрч авбал цомогт нэмэгдэнэ.
+        <b>Найзаа сорих:</b> тоглолт дууссаны дараа урилгын холбоос илгээнэ. <b>Асуулга:</b> тоглолт бүрийн дараа хэцүү, сонирхолтой байдлыг 1–5-аар үнэлнэ. <b>Хөгжим:</b> газар бүр өөрийн улирлын ардын хөгжмийн хэв маягтай: зун наадмын богино дуу, намар нүүдлийн уянга, өвөл хөөмийтэй уртын дуу, хавар шувуун жиргээ, говьд тэмээн жингийн уртын дуу, хотод хурдан хэмнэлтэй аялгуу.</p></div>
+      <div class="panel">
+        <h3>Удирдлага</h3>
+        <table>
+          <tr><td>Үсрэх</td><td>Дэлгэц товших · Space, W, дээш сум</td></tr>
+          <tr><td>Давхар үсрэлт</td><td>Агаарт байхдаа дахин товших</td></tr>
+          <tr><td>Бөхийх, хурдан буух</td><td>Дэлгэц дээр доош чирэх · S, доош сум</td></tr>
+          <tr><td>Түр зогсоох</td><td>Баруун дээд II товч · Esc, P</td></tr>
+        </table>
+        <p class="hint" style="margin-top:6px">Утсаа хэвтээ эргүүлж тоглох нь илүү тохиромжтой.</p>
+      </div>
+      <div class="panel">
+        <h3>Саад</h3>
+        <table>
+          <tr><td>Хонь</td><td>Үсэрч давна</td></tr>
+          <tr><td>Чоно</td><td>Үсэрч давна. Бусдаас хурдан гүйдэг</td></tr>
+          <tr><td>Бүргэд</td><td>Өндөрт нисдэг тул бөхийж давна</td></tr>
+        </table>
+        <p style="margin-top:6px">Саад мөргөвөл нэг амь хасагдана. Гурван амиа алдвал тоглоом дуусна.</p>
+      </div>
+      <div class="panel">
+        <h3>Цуглуулах зүйл</h3>
+        <table>
+          <tr><td>Зоос</td><td>+10 оноо. Дэлгүүрт зарцуулна</td></tr>
+          <tr><td>Хадаг</td><td>+1 амь. Ховор гарна, 4 амьтай үед гарахгүй</td></tr>
+          <tr><td>Айраг</td><td>3 секунд хамгаалалттай, хурдан давхина</td></tr>
+        </table>
+      </div>
+      <div class="panel">
+        <h3>Оноо</h3>
+        <table>
+          <tr><td>Туулсан зай</td><td>Метр тутам +1</td></tr>
+          <tr><td>Комбо</td><td>Саадыг дараалан давах тусам оноо ×2, ×3… ×5 хүртэл үржинэ (сайжруулалтаар ×7 хүртэл). Мөргөвөл тасарна</td></tr>
+          <tr><td>«Ойрхон!» бонус</td><td>Саадын яг дээгүүр хавиргаж давбал нэмэлт оноо</td></tr>
+        </table>
+      </div>
+      <div class="panel">
+        <h3>Гэнэтийн үйл явдлууд</h3>
+        <table>
+          <tr><td>Алтан бороо</td><td>Тэнгэрээс зоос орно</td></tr>
+          <tr><td>Зэрлэг адуу</td><td>Тахь сүргээрээ дараалан давхиж ирнэ. Хэмнэлээрээ үсэр. Улаанбаатарын зам дээр оронд нь мотоциклын цуваа ирнэ</td></tr>
+          <tr><td>Хурдны бүс</td><td>Хурд нэмэгдэж, оноо хоёр дахин өснө</td></tr>
+          <tr><td>Шөнө</td><td>Харанхуй болж, зөвхөн ойрхон харагдана</td></tr>
+          <tr><td>Эрдэнэсийн авдар</td><td>Өндөрт гарч ирнэ. Давхар үсэрч авбал 100–200 зоос</td></tr>
+          <tr><td>Солонго</td><td>Комбо хоёр дахин хурдан өснө</td></tr>
+        </table>
+        <p style="margin-top:6px">20–35 секунд тутамд санамсаргүй нэг нь гарна. Мөн саад заримдаа хос, гурвуулаа эсвэл газрын дараа агаарын гэж дараалан ирнэ.</p>
+      </div>
+      <div class="panel">
+        <h3>Нэмэлт эрх</h3>
+        <table>
+          <tr><td>❤ Нэмэлт амь</td><td>4 амьтай эхэлнэ</td></tr>
+          <tr><td>🛡 Бамбай</td><td>Анхны мөргөлтөөс хамгаална</td></tr>
+          <tr><td>🧲 Соронз</td><td>Зоосыг татна</td></tr>
+          <tr><td>✕2 Давхар зоос</td><td>Зоос бүр хоёр тоологдоно</td></tr>
+          <tr><td>⏩ Хурдан эхлэл</td><td>500 м-ээс эхэлнэ</td></tr>
+          <tr><td>✦ Хоёр дахь боломж</td><td>Бүх амиа алдахад нэг удаа сэргэнэ</td></tr>
+          <tr><td>🥛 Айраг удаан, ★ Комбо ахиулах</td><td>Үүрдийн сайжруулалт, түвшин ахина</td></tr>
+        </table>
+        <p style="margin-top:6px">Нэг удаагийн эрх худалдаж авмагц дараагийн тоглолтод автоматаар ашиглагдана. Дэлгүүрийн «Эрх» хэсэгт «Ашиглах / Хадгалах» товчоор сонгоно. Туршилтын үед эрх ашиглахгүй байх нь зөв (DDA-ийн хэмжилтэд нөлөөлнө).</p>
+      </div>
+      <div class="panel">
+        <h3>500 м тутмын шагнал</h3>
+        <p>500 м тутамд нэмэлт оноо авна: 500 м-т +100, 1000 м-т +200, 1500 м-т +300 гэх мэт. Дээд талын шар самбар дараагийн шагнал хүртэл хэр үлдсэнийг харуулна.</p>
+      </div>
+      <div class="panel">
+        <h3>Газрууд (улирлын замууд)</h3>
+        <table>
+          <tr><td>Зуны тал нутаг</td><td>Хонь, чоно, бүргэд</td></tr>
+          <tr><td>Намрын ой</td><td>Унасан мод, баавгай, хэрээ. Навч унана</td></tr>
+          <tr><td>Өвлийн цаст тал</td><td>Цасан овоо, чонын сүрэг, мөстэй мөчир. Цасан шуурга хааяа нүд халхална</td></tr>
+          <tr><td>Хаврын үертэй гол</td><td>Горхи, нүхнээсээ гарч орох тарвага (гарсан үед нь үсэр), галуу</td></tr>
+          <tr><td>Говийн элсэн манхан</td><td>Заг, өндөр тэмээ (давхар үсрэлт тусална), тас. Шороон шуурга</td></tr>
+          <tr><td>Улаанбаатар хот</td><td>Зөвхөн машин: суудлын машин, урт автобус (давхар үсрэлт тусална), хурдан такси. Утаа хааяа нүд халхална</td></tr>
+        </table>
+        <p style="margin-top:6px">Газрыг Дэлгүүрийн «Газар» хэсгээс авна (1500–4000 зоос). Тухайн үеийн улирлын зам 30% хямдралтай. Улаанбаатар хот одоогоор түр үнэгүй.</p>
+      </div>
+      <div class="panel">
+        <h3>Дэлгүүр ба бүртгэл</h3>
+        <p>Цуглуулсан зоосоороо Дэлгүүрээс морины зүс, морьтны хувцас, газар авна. Морь, хувцас зөвхөн гадаад төрхийг өөрчилнө.</p>
+        <p style="margin-top:6px">Бүртгүүлбэл зоос, худалдаж авсан зүйлс, рекорд тань хадгалагдаж, Шилдэг тоглогчдын жагсаалтад нэр тань гарна. Зочноор тоглох үед ахиц зөвхөн энэ браузерт хадгалагдана.</p>
+      </div>
+      <div class="panel">
+        <h3>Хүндрэл ба туршилт</h3>
+        <p>Хувилбар A (DDA): тоглоом таны ур чадварыг 30 секунд тутам хэмжиж, хүндрэлийг автоматаар тааруулна. Сайн тоглох тусам хурдсаж, амь алдвал зөөлөрнө.</p>
+        <p style="margin-top:6px">Хувилбар B (Тогтмол): хүндрэл зөвхөн хугацаагаар тогтмол өснө.</p>
+        <p style="margin-top:6px">Туршилтын үед оролцогч бүрийн өмнө «Шинэ оролцогч» дарна. Үр дүнг «Туршилтын лог» хэсгээс хуулж авна. Газар бүрийн саад өөр тул A, B хувилбарыг харьцуулахдаа бүх оролцогчийг нэг газар дээр тоглуулна.</p>
+      </div>
+    </div>
+    <button class="small secondary" id="helpClose" style="min-width:200px">Ойлголоо</button>
+  </div>
+
+  <div id="register" class="overlay">
+    <div class="big" id="regTitle">Бүртгүүлэх</div>
+    <div class="sub" id="regSub">Тоглогчийн нэрээ сонгоно уу. Оноо, зоос, худалдаж авсан зүйлс тань хадгалагдаж, аль ч төхөөрөмжөөс үргэлжлүүлэн тоглох боломжтой. Нэр тань шилдэг тоглогчдын жагсаалтад харагдана.</div>
+    <input class="name" id="regName" maxlength="16" placeholder="Тоглогчийн нэр" autocomplete="username">
+    <input class="name" id="regPass" type="password" maxlength="64" placeholder="Нууц үг (6+ тэмдэгт)" autocomplete="current-password" style="display:none">
+    <div class="err" id="regErr"></div>
+    <button id="regBtn">Бүртгүүлэх</button>
+    <button id="regSwitch" class="secondary small" style="min-width:200px; display:none">Бүртгэлтэй юу? Нэвтрэх</button>
+    <button id="regCancel" class="secondary small" style="min-width:200px">Зочноор тоглох</button>
+    <div id="regLocal" class="sub" style="display:none"></div>
+  </div>
+
+  <div id="profile" class="overlay">
+    <div class="big" id="profName">Профайл</div>
+    <div class="panel"><table id="profTable"></table></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center">
+      <button class="small secondary" id="profRename">Нэр солих</button>
+      <button class="small secondary" id="profSignOut" style="display:none">Гарах</button>
+      <button class="small secondary" id="profClose">Хаах</button>
+    </div>
+  </div>
+
+  <div id="board" class="overlay">
+    <div class="big">Шилдэг тоглогчид</div>
+    <div class="panel"><table id="boardTable"></table></div>
+    <div class="hint" id="boardNote"></div>
+    <button class="small secondary" id="boardClose" style="min-width:200px">Хаах</button>
+  </div>
+
+  <div id="shop" class="overlay">
+    <div class="big">Дэлгүүр</div>
+    <div class="wallet" id="shopWallet">Зоос: 0</div>
+    <div class="tabs">
+      <button id="tabHorse" class="secondary active">Морины зүс</button>
+      <button id="tabRider" class="secondary">Морьтон</button>
+      <button id="tabMap" class="secondary">Газар</button>
+      <button id="tabPerk" class="secondary">Эрх</button>
+    </div>
+    <div id="shopGrid"></div>
+    <button id="closeShop" class="secondary small" style="min-width:200px">Буцах</button>
+  </div>
+
+  <div id="quiz" class="overlay">
+    <div class="big">Танин мэдэхүйн булан</div>
+    <div class="hint">Газар бүрийн онцлог, ёс заншлын асуултад хариулаад зоос, дараагийн тоглолтод нэмэлт амь, оноо аваарай.</div>
+    <div id="quizTopics" class="qtopics"></div>
+    <div class="wallet" id="quizStat"></div>
+    <div id="quizBox" class="panel qbox"></div>
+    <button id="quizClose" class="secondary small" style="min-width:200px">Буцах</button>
+  </div>
+
+  <div id="daily" class="overlay">
+    <div class="big">Өдрийн сорилт</div>
+    <div class="hint">Өдөр бүр 3 шинэ сорилт. Биелүүлбэл зоос авна, шөнө дунд шинэчлэгдэнэ.</div>
+    <div id="dailyList" class="panel"></div>
+    <button id="dailyClose" class="secondary small" style="min-width:200px">Буцах</button>
+  </div>
+
+  <div id="album" class="overlay">
+    <div class="big">Үнэт зүйлсийн цомог</div>
+    <div class="wallet" id="albumStat"></div>
+    <div id="albumGrid"></div>
+    <button id="albumClose" class="secondary small" style="min-width:200px">Буцах</button>
+  </div>
+
+  <div id="dash" class="overlay">
+    <div class="big">Туршилтын самбар: A ба B</div>
+    <div class="panel"><table id="dashTable"></table></div>
+    <canvas id="dashChart" width="480" height="200"></canvas>
+    <div class="hint" id="dashNote"></div>
+    <button id="dashClose" class="secondary small" style="min-width:200px">Буцах</button>
+  </div>
+
+  <div id="log" class="overlay">
+    <div class="big">Туршилтын лог (runs.csv)</div>
+    <div class="hint">Энэ браузерт хадгалагдсан тоглолтууд. Хуулаад Excel эсвэл Google Sheets-д буулгана.</div>
+    <textarea id="logBox" readonly></textarea>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center">
+      <button class="small" id="copyLog">Хуулах</button>
+      <button class="small secondary" id="clearLog">Цэвэрлэх</button>
+      <button class="small secondary" id="closeLog">Хаах</button>
+    </div>
+    <div class="hint" id="copyMsg"></div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/dda.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/events.js"></script>
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/input.js"></script>
+<script src="js/art.js"></script>
+<script src="js/animals.js"></script>
+<script src="js/objects.js"></script>
+<script src="js/culture.js"></script>
+<script src="js/newyear.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/skins.js"></script>
+<script src="js/player.js"></script>
+<script src="js/obstacles.js"></script>
+<script src="js/difficulty.js"></script>
+<script src="js/score.js"></script>
+<script src="js/logger.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/countries.js"></script>
+<script src="js/surprises.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/firebasedb.js"></script>
+<script src="js/localdb.js"></script>
+<script src="js/account.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

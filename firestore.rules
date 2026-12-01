@@ -1,0 +1,67 @@
+rules_version = '2';
+
+// Морин давхиа — Firestore-ийн хамгаалалтын дүрэм (төсөл: morin-aylal-1e99a)
+// Байршуулах: npx -y firebase-tools@latest deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isUser(uid) { return signedIn() && request.auth.uid == uid; }
+    // Нэр, нууц үгээр нэвтэрсэн (нэргүй зочин биш) хэрэглэгч
+    function isMember(uid) { return isUser(uid) && request.auth.token.firebase.sign_in_provider == "password"; }
+    function str(v, max) { return v is string && v.size() <= max; }
+
+    // Хувийн профайл (зоос, худалдан авалт, рекорд): зөвхөн эзэн нь уншиж, бичнэ
+    match /data/users/{uid}/{docId} {
+      allow read, delete: if isMember(uid);
+      allow create, update: if isMember(uid)
+        && docId == "profile"
+        && request.resource.data.keys().size() <= 40
+        && str(request.resource.data.nickname, 16)
+        && request.resource.data.wallet is int && request.resource.data.wallet >= 0
+        && request.resource.data.owned is list && request.resource.data.owned.size() <= 100;
+    }
+
+    // Шилдэг тоглогчдын жагсаалт: бүгд уншина, хүн бүр зөвхөн өөрийн мөрийг бичнэ
+    match /players/{uid} {
+      allow read: if true;
+      allow create, update: if isMember(uid)
+        && request.resource.data.keys().hasOnly(["nickname", "highScore", "horse", "rider", "runs", "updatedAt"])
+        && str(request.resource.data.nickname, 16) && request.resource.data.nickname.size() >= 2
+        && request.resource.data.highScore is int && request.resource.data.highScore >= 0
+        && str(request.resource.data.horse, 32) && str(request.resource.data.rider, 32)
+        && request.resource.data.runs is int && request.resource.data.runs >= 0
+        && str(request.resource.data.updatedAt, 40);
+      allow delete: if isMember(uid);
+    }
+
+    // Тоглогчийн нэр давхардуулахгүй: шинээр үүсгэх, эсвэл зөвхөн эзэн нь устгана (эзнийг солихгүй)
+    match /names/{key} {
+      allow read: if true;
+      allow create: if signedIn() && key.size() <= 128
+        && request.resource.data.keys().hasOnly(["owner"])
+        && request.resource.data.owner == request.auth.uid;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+    }
+
+    // Тоглолтын дараах үнэлгээ (1–5): зөвхөн нэмнэ
+    match /ratings/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(["uid", "runKey", "difficulty", "fun", "at"])
+        && request.resource.data.uid == request.auth.uid
+        && str(request.resource.data.runKey, 80) && str(request.resource.data.at, 40)
+        && request.resource.data.difficulty is int && request.resource.data.difficulty >= 0 && request.resource.data.difficulty <= 5
+        && request.resource.data.fun is int && request.resource.data.fun >= 0 && request.resource.data.fun <= 5;
+      allow read, update, delete: if false;
+    }
+
+    // Туршилтын лог: тоглогч (зочин ч гэсэн) зөвхөн нэмнэ, хэн ч уншихгүй/өөрчлөхгүй (судлаач консолоос үзнэ)
+    match /runs/{runId} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().size() <= 60;
+      allow read, update, delete: if false;
+    }
+  }
+}
