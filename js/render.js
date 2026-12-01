@@ -17,7 +17,12 @@ function resize() {
   const hint = document.getElementById("rotate");
   if (hint) hint.style.display = W < H ? "block" : "none";
 }
+// Босоо утсан дээр CSS тоглоомыг 90° эргүүлсэн эсэх (style.css-ийн media query-тэй ижил нөхцөл)
+const forcedLandscape = () => matchMedia("(orientation: portrait) and (pointer: coarse)").matches;
 window.addEventListener("resize", resize);
+// iOS Safari эргүүлсний дараа хэмжээг хоцорч мэдээлдэг тул дахин тооцно
+window.addEventListener("orientationchange", () => { resize(); setTimeout(resize, 250); setTimeout(resize, 700); });
+if (window.visualViewport) visualViewport.addEventListener("resize", resize);
 resize();
 const sx = x => (x - camX + halfW) * unit;
 const sy = y => (5 - y) * unit;
