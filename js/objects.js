@@ -125,6 +125,10 @@ function drawCoin(c, t, v = 5) {
       faint(c, 0.6, () => stroke(c, [[Math.cos(a) * R * 1.1, Math.sin(a) * R * 1.1], [Math.cos(a) * L, Math.sin(a) * L]], 0.02, "#fffbe0", false)); }
   }
   c.save(); c.scale(sq, 1);
+  if (typeof AtlasSprite !== "undefined" && AtlasSprite.ok) {                                    // зурмал зоос
+    AtlasSprite.item(c, "coin" + v, R * 2.1);
+    c.restore();
+  } else {
   oval(c, 0.03, -0.012, R, R, k.rim);                                                            // зузаан ирмэг
   ball(c, 0, 0, R, R, k.face, 0, 1.5, 0.7);
   c.beginPath(); c.arc(0, 0, R * 0.84, 0, Math.PI * 2); c.lineWidth = R * 0.07; c.strokeStyle = k.rim; c.stroke();
@@ -132,6 +136,7 @@ function drawCoin(c, t, v = 5) {
   faint(c, 0.6, () => oval(c, -R * 0.42, R * 0.5, R * 0.28, R * 0.12, "#fffbe0", -0.7));
   c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.lineWidth = R * 0.06; c.strokeStyle = "rgba(40,20,6,.75)"; c.stroke();   // гадна хүрээ
   c.restore();
+  }
   const s = String(v), fs = R * (s.length <= 2 ? 1.0 : s.length === 3 ? 0.8 : 0.62);
   c.save(); c.scale(1, -1); c.textAlign = "center"; c.textBaseline = "middle";
   c.font = `900 ${fs}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
@@ -140,6 +145,7 @@ function drawCoin(c, t, v = 5) {
   c.restore();
 }
 function drawHadag(c, t) {
+  if (typeof AtlasSprite !== "undefined" && AtlasSprite.ok) { faint(c, 0.25, () => oval(c, 0, 0, 0.6, 0.36, "#bfe3ff")); AtlasSprite.item(c, "hadagI", 0.95, Math.sin(t * 5) * 0.03); return; }
   const w = Math.sin(t * 5) * 0.04;
   const H = [[-0.4, 0.1 + w], [-0.1, 0.16], [0.2, 0.12 - w], [0.42, 0.14 + w], [0.4, -0.12 + w], [0.15, -0.14 - w], [-0.15, -0.1], [-0.42, -0.12 - w]];
   faint(c, 0.25, () => oval(c, 0, 0, 0.6, 0.36, "#bfe3ff"));                             // туяа
@@ -151,6 +157,7 @@ function drawHadag(c, t) {
   for (let i = -4; i <= 4; i++) stroke(c, [[i * 0.09, -0.12], [i * 0.09 + 0.012 + w * 0.3, -0.18], [i * 0.09, -0.24]], 0.012, "#e6f3ff");
 }
 function drawAirag(c) {
+  if (typeof AtlasSprite !== "undefined" && AtlasSprite.ok) { AtlasSprite.item(c, "airagI", 0.66); return; }
   // модон аяга: мөнгөн хээтэй, дүүрэн айраг
   const BOWL = [[-0.3, 0.08], [-0.24, -0.12], [0.0, -0.18], [0.24, -0.12], [0.3, 0.08]];
   form(c, BOWL, "#b06a2e", { kt: 1.25, kb: 0.55 });
@@ -169,6 +176,7 @@ function drawAirag(c) {
 }
 function drawChest(c, t) {
   faint(c, 0.22 + 0.1 * Math.sin(t * 6), () => oval(c, 0, 0, 0.7, 0.55, "#fff3b0"));     // туяа
+  if (typeof AtlasSprite !== "undefined" && AtlasSprite.ok) { AtlasSprite.item(c, "chestI", 0.9); return; }
   const BOX = [[-0.4, -0.25], [-0.42, 0.05], [0.42, 0.05], [0.4, -0.25]], LID = [[-0.42, 0.05], [-0.38, 0.22], [0.0, 0.3], [0.38, 0.22], [0.42, 0.05]];
   form(c, BOX, "#8a5a2b", { kb: 0.6 });
   inside(c, BOX, () => { for (let i = 0; i < 4; i++) stroke(c, [[-0.42, -0.18 + i * 0.065], [0.42, -0.18 + i * 0.065]], 0.007, "rgba(40,22,8,.5)", false); });
