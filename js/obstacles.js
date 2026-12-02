@@ -53,12 +53,12 @@ function drawObstacle(type, P, t, o) {
     case "marmot": P.path(c => drawMarmot(c, o ? marmotUp(o) : true)); break;
     case "geese": P.path(c => { c.save(); c.translate(-0.35, -0.02); drawBird(c, t, BIRDS.goose); c.restore(); c.save(); c.translate(0.38, 0.08); drawBird(c, t, { ...BIRDS.goose, ph: 1.7 }); c.restore(); }); break;
     case "saxaul": P.path(c => drawSaxaul(c)); break;
-    case "horse": P.path(c => drawTakhi(c, t)); break;
+    case "horse": P.path(c => { if (!ObSprite.draw(c, "takhi", t)) drawTakhi(c, t); }); break;
     case "moto": P.path(c => drawMoto(c, t)); break;
     case "car": P.path(c => drawCar(c, t, o && o.color)); break;
     case "taxi": P.path(c => drawTaxi(c, t)); break;
     case "bus": P.path(c => drawBus(c, t)); break;
-    case "camel": P.path(c => drawCamel(c, t)); break;
+    case "camel": P.path(c => { if (!ObSprite.draw(c, "camel", t)) drawCamel(c, t); }); break;
   }
 }
 
