@@ -324,7 +324,14 @@ function groundItem(c, kind, g, G) {
 
 // Улаанбаатар: орон сууцны байшингууд (тагт, цонх, дээврийн антен) ба асфальт зам
 function drawCity(blocks, hillRGB, night) {
-  const g0 = CFG.GroundY;
+  const g0 = CFG.GroundY, mid = Shop.map.id;
+  if (typeof CitySprite !== "undefined" && CitySprite.has(mid)) {        // тухайн улсын орон сууцны зураг
+    blocks.forEach((b) => {
+      const i = b.i, x = b.x + camX, nm = mid + (i % CITY_SETS[mid]), [w, h] = CitySprite.size(nm, 2.6 + (i % 3) * 0.6 + 0.4);
+      ctx.save(); ctx.translate(sx(x), sy(g0)); ctx.scale(unit, -unit); CitySprite.draw(ctx, nm, 0, w, h, night); ctx.restore();
+    });
+    return;
+  }
   blocks.forEach((b) => {
     const i = b.i, x = b.x + camX, w = 2.6 + (i % 3) * 0.6, h = 2.2 + ((i * 7) % 5) * 0.7;
     const base = i % 3 === 0 ? [0.62, 0.6, 0.56] : i % 3 === 1 ? hillRGB : [0.5, 0.47, 0.45], B = mix(base, [0.05, 0.07, 0.15], night * 0.45);

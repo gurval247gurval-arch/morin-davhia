@@ -260,3 +260,44 @@ const AtlasSprite = {
 };
 AtlasSprite.load();
 window.addEventListener("load", () => AtlasSprite.install());
+
+// ---------------------------------------------------------------------
+// Улс бүрийн орон сууц (img/city.webp). Хотын газарт ар талын байшингуудыг,
+// бусад газарт (Араб, Хятад, Япон) ар дэвсгэрийн дүрс болгон гаргана.
+// ---------------------------------------------------------------------
+const CITY_R = {"japan0": [0, 0, 166, 340], "japan1": [168, 0, 282, 340], "japan2": [452, 0, 283, 277], "japan3": [737, 0, 189, 340], "korea0": [928, 0, 195, 340], "korea1": [1125, 0, 201, 340], "korea2": [1328, 0, 183, 340], "korea3": [1513, 0, 231, 340], "russia0": [1746, 0, 292, 340], "russia1": [2040, 0, 277, 340], "russia2": [0, 342, 301, 340], "russia3": [303, 342, 234, 340], "china0": [539, 342, 195, 340], "china1": [736, 342, 340, 314], "china2": [1078, 342, 191, 340], "china3": [1271, 342, 160, 340], "arab0": [1433, 342, 323, 340], "arab1": [1758, 342, 340, 304], "arab2": [2100, 342, 155, 340], "arab3": [2257, 342, 174, 340]};
+const CITY_SETS = { japan: 4, korea: 4, russia: 4, china: 4, arab: 4 };
+const CitySprite = {
+  img: null, ok: false, dark: {},
+  load() { const im = new Image(); im.onload = () => { this.ok = true; this.makeDark(); }; im.src = "img/city.webp"; this.img = im; },
+  // шөнийн бараан хувилбар (нэг удаа)
+  makeDark() {
+    try { for (const k in CITY_R) { const r = CITY_R[k], cv = document.createElement("canvas"); cv.width = r[2]; cv.height = r[3];
+      const g = cv.getContext("2d"); g.drawImage(this.img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+      g.globalCompositeOperation = "source-atop"; g.fillStyle = "#0b1226"; g.fillRect(0, 0, r[2], r[3]);
+      g.globalCompositeOperation = "source-over"; g.globalAlpha = 0.9;
+      for (let i = 0; i < 26; i++) { g.fillStyle = i % 3 ? "#ffd98a" : "#ffeebb"; g.fillRect(rnd(i * 13 + k.length) * r[2] * 0.8 + r[2] * 0.1, rnd(i * 29 + k.charCodeAt(0)) * r[3] * 0.75 + r[3] * 0.1, Math.max(2, r[2] * 0.035), Math.max(2, r[3] * 0.025)); }
+      this.dark[k] = cv; } } catch (e) {}
+  },
+  has(id) { return this.ok && !!CITY_SETS[id]; },
+  size(name, maxW) { const r = CITY_R[name]; let h = r[3] / 340 * 5.0, w = h * r[2] / r[3]; if (w > maxW) { h *= maxW / w; w = maxW; } return [w, h]; },
+  // локал нэгжээр (y дээш), (cx, 0) — газрын гол цэг
+  draw(c, name, cx, w, h, night = 0) {
+    const r = CITY_R[name];
+    c.save(); c.translate(cx - w / 2, h); c.scale(w / r[2], -h / r[3]);
+    c.drawImage(this.img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+    if (night > 0.05 && this.dark[name]) { c.globalAlpha = Math.min(0.85, night); c.drawImage(this.dark[name], 0, 0); }
+    c.restore();
+  },
+  install() {
+    if (typeof PROP_FN === "undefined") return;
+    for (const id of ["arab", "china", "japan"]) for (let q = 0; q < 4; q++) {
+      const nm = id + q; PROP_FN["bld_" + nm] = (c) => { if (!this.ok) return; const [w, h] = this.size(nm, 3.2); this.draw(c, nm, 0, w * 0.8, h * 0.8); };
+    }
+    if (typeof MAPS !== "undefined") for (const m of MAPS) if (["arab", "china", "japan"].includes(m.id) && m.props && !m.props.some(k => k.startsWith("bld_"))) {
+      const out = []; m.props.forEach((k, i) => { out.push(k); out.push("bld_" + m.id + (i % 4)); }); m.props = out;
+    }
+  },
+};
+CitySprite.load();
+window.addEventListener("load", () => CitySprite.install());
