@@ -62,7 +62,7 @@ const Album = {
       const d = document.createElement("div"); d.className = "desc"; d.textContent = has ? r.fact : "Тоглолтын үеэр гэрэлтэж харагдах үнэт зүйлийг үсэрч аваарай.";
       card.append(cv, n, d); g.append(card);
     }
-    $("album").classList.add("show");
+    Collect.show("album");
   },
 };
 

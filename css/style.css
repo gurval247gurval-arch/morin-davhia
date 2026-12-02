@@ -116,7 +116,7 @@ body.festive #menu h1 { text-shadow: 0 0 16px rgba(160, 210, 255, .55), 0 3px 0 
 #menu { gap: 8px; }
 #dailyToast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #2f7a4a; color: #fff; padding: 8px 16px; border-radius: 10px; font-weight: 800; opacity: 0; transition: opacity .4s; pointer-events: none; }
 #vsNote { color: #ffe08a; font-weight: 700; }
-#daily, #album, #dash { justify-content: flex-start; padding-top: 16px; background: rgba(15,22,33,.94); overflow-y: auto; gap: 10px; }
+#daily, #dash { justify-content: flex-start; padding-top: 16px; background: rgba(15,22,33,.94); overflow-y: auto; gap: 10px; }
 .drow { padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,.12); text-align: left; }
 .drow .dtxt { font-weight: 800; font-size: 16px; }
 .drow .dbar { height: 8px; background: rgba(255,255,255,.15); border-radius: 4px; margin: 6px 0; overflow: hidden; }
@@ -178,7 +178,11 @@ body.festive #menu h1 { text-shadow: 0 0 16px rgba(160, 210, 255, .55), 0 3px 0 
 @media (max-height: 430px) { .bd-pname { font-size: 13px; } .bd-pscore { font-size: 14px; } .bd-row { padding: 5px 8px; font-size: 13.5px; } .bd-card { gap: 5px; padding: 8px 12px; } }
 
 /* ---------- Ахиц: уяа сойлго, зүс, медаль ---------- */
-#train, #coats, #medals { background: rgba(15, 22, 33, .97); overflow-y: auto; justify-content: flex-start; }
+#collect { background: rgba(15, 22, 33, .97); overflow-y: auto; justify-content: flex-start; padding-top: 16px; gap: 10px; }
+.col-sec { display: none; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.col-sec.on { display: flex; }
+.tabs { flex-wrap: wrap; justify-content: center; }
+#trainSec { flex-direction: column; align-items: center; gap: 10px; width: 100%; max-height: calc(100vh - 170px); overflow-y: auto; }
 .tr-wrap { display: flex; gap: 14px; align-items: center; width: min(94vw, 760px); }
 #trainHorse canvas { width: 200px; height: 150px; border-radius: 12px; background: linear-gradient(#8cc7f2, #bfe0f7 70%, #6bad4d 70%); }
 #trainList { flex: 1; display: flex; flex-direction: column; gap: 8px; }

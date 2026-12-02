@@ -231,8 +231,29 @@ function coatPreview(coat, locked) {
   try { drawFigure(pc, coat, RIDERS[0], 0.6, 0); } catch (e) {}
   pc.restore(); return cv;
 }
+// ===== Цуглуулга: Зүс, Цомог, Медаль нэг цонхонд табаар =====
+const Collect = {
+  tab: "coats",
+  show(k) {
+    this.tab = k;
+    const map = { coats: ["colTabCoats", "colCoats"], album: ["colTabAlbum", "colAlbum"], medals: ["colTabMedals", "colMedals"] };
+    for (const [key, [tab, sec]] of Object.entries(map)) {
+      $(tab).classList.toggle("active", key === k);
+      $(sec).classList.toggle("on", key === k);
+    }
+    $("collect").classList.add("show");
+  },
+  open(k = this.tab) {
+    if (k === "album") Album.open();
+    else if (k === "medals") ProgUI.openMedals();
+    else ProgUI.openCoats();
+  },
+  close() { $("collect").classList.remove("show"); refreshMenu(); },
+};
 const ProgUI = {
-  openTrain() {
+  // Уяа сойлгыг дэлгүүрийн «Уяа сойлго» табаар нээнэ
+  openTrain() { shopTab = "train"; renderShop(); $("shop").classList.add("show"); },
+  renderTrain() {
     const g = $("trainList"); g.innerHTML = "";
     $("trainWallet").textContent = `Зоос: ${Shop.wallet.toLocaleString("en-US")} · Сойлгын нийт түвшин: ${Train.total()}/${TRAIN.length * TRAIN_MAX}`;
     const pv = $("trainHorse"); pv.innerHTML = ""; pv.append(coatPreview(Shop.horse, false));
@@ -243,10 +264,9 @@ const ProgUI = {
       row.innerHTML = `<div class="tr-ic">${t.icon}</div><div class="tr-mid"><div class="tr-name">${t.name} <span class="tr-lv">${l}/${TRAIN_MAX}</span></div><div class="tr-pips">${pips}</div><div class="tr-desc">${t.desc}</div></div>`;
       const b = document.createElement("button"); b.className = "small"; b.textContent = max ? "Дээд түвшин" : `Сойх · ${price.toLocaleString("en-US")}`;
       b.disabled = max || Shop.wallet < price;
-      b.onclick = () => { if (Train.buy(t.id)) { Sfx.ensure(); Sfx.life(); Prog.check(); Account.save(true); this.openTrain(); refreshMenu(); } };
+      b.onclick = () => { if (Train.buy(t.id)) { Sfx.ensure(); Sfx.life(); Prog.check(); Account.save(true); renderShop(); refreshMenu(); } };
       row.append(b); g.append(row);
     }
-    $("train").classList.add("show");
   },
   openCoats() {
     const g = $("coatGrid"); g.innerHTML = ""; const all = Coats.all();
@@ -264,7 +284,7 @@ const ProgUI = {
       }
       g.append(card);
     }
-    $("coats").classList.add("show");
+    Collect.show("coats");
   },
   openMedals() {
     const t = titleFor(Score.high), nx = nextTitle(Score.high);
@@ -280,7 +300,7 @@ const ProgUI = {
       g.append(d);
     }
     $("medCount").textContent = `${Prog.medals.length}/${MEDALS.length} медаль`;
-    $("medals").classList.add("show");
+    Collect.show("medals");
   },
   // Шилдэг тоглогчдын самбарт "Аймгууд" таб
   async boardAimag() {
@@ -290,7 +310,7 @@ const ProgUI = {
       const list = await Account.leaderboardAll(), agg = {};
       for (const p of list) if (p.aimag && AIMAGS.includes(p.aimag)) (agg[p.aimag] = agg[p.aimag] || []).push(p.highScore | 0);
       const rows = Object.entries(agg).map(([a, xs]) => ({ a, n: xs.length, sum: xs.sort((x, y) => y - x).slice(0, 10).reduce((s, v) => s + v, 0) })).sort((x, y) => y.sum - x.sum);
-      $("boardNote").textContent = rows.length ? "Аймгийн оноо = тухайн аймгийн шилдэг 10 тоглогчийн рекордын нийлбэр" : "Одоохондоо аймгаа сонгосон тоглогч алга. «Цол, медаль» хэсгээс аймгаа сонгоорой!";
+      $("boardNote").textContent = rows.length ? "Аймгийн оноо = тухайн аймгийн шилдэг 10 тоглогчийн рекордын нийлбэр" : "Одоохондоо аймгаа сонгосон тоглогч алга. «Цуглуулга → Медаль» хэсгээс аймгаа сонгоорой!";
       const MED = ["🥇", "🥈", "🥉"];
       rows.forEach((r, i) => {
         const d = document.createElement("div"); d.className = "bd-row" + (r.a === Prog.aimag ? " me" : "");
@@ -301,12 +321,11 @@ const ProgUI = {
     } catch (e) { $("boardNote").textContent = "Жагсаалтыг ачаалж чадсангүй."; }
   },
 };
-$("trainBtn").onclick = () => ProgUI.openTrain();
-$("trainClose").onclick = () => $("train").classList.remove("show");
-$("coatsBtn").onclick = () => ProgUI.openCoats();
-$("coatsClose").onclick = () => $("coats").classList.remove("show");
-$("medalsBtn").onclick = () => ProgUI.openMedals();
-$("medalsClose").onclick = () => $("medals").classList.remove("show");
+$("collectBtn").onclick = () => Collect.open("coats");
+$("colTabCoats").onclick = () => Collect.open("coats");
+$("colTabAlbum").onclick = () => Collect.open("album");
+$("colTabMedals").onclick = () => Collect.open("medals");
+$("collectClose").onclick = () => Collect.close();
 // Самбарын табууд
 {
   const ob = openBoard;
@@ -322,8 +341,8 @@ $("medalsClose").onclick = () => $("medals").classList.remove("show");
     rm();
     const t = titleFor(Score.high), el = $("menuTitle"); if (el) el.textContent = `🎖 ${t}` + (Prog.aimag ? ` · ${Prog.aimag}` : "");
     const s = $("seasonText"); if (s) s.textContent = Season.text() ? "· " + Season.text() : "";
-    const cb = $("coatsBtn"); if (cb) cb.textContent = `🎨 Зүс ${Coats.count()}/${Coats.all().length}`;
-    const mb = $("medalsBtn"); if (mb) mb.textContent = `🏅 Медаль ${Prog.medals.length}/${MEDALS.length}`;
+    $("colTabCoats").textContent = `🎨 Зүс ${Coats.count()}/${Coats.all().length}`;
+    $("colTabMedals").textContent = `🏅 Медаль ${Prog.medals.length}/${MEDALS.length}`;
   };
 }
 Prog.check();
