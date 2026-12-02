@@ -169,3 +169,26 @@ const FigSprite = {
   },
 };
 FigSprite.load();
+
+// ---------------------------------------------------------------------
+// Саадын зурмал sprite-ууд (хонь, чоно, бүргэд ...). Зөвхөн зурдаг тул пикселийг уншихгүй — file:// дээр ч ажиллана.
+// ax, ay — кадр доторх зангуу цэг (px), X0, Y0 — тэр цэгийн байрлал (нэгж), u — нэг px хэдэн нэгж
+// ---------------------------------------------------------------------
+const OBS_SPR = {"sheep": {"frames": 4, "cw": 280, "ch": 213, "ax": 135.49, "ay": 211.66, "u": 0.00379, "X0": 0.0, "Y0": 0, "fps": 7}, "wolf": {"frames": 6, "cw": 380, "ch": 192, "ax": 176.45, "ay": 191.16, "u": 0.00474, "X0": 0.05, "Y0": 0, "fps": 12}, "eagle": {"frames": 4, "cw": 440, "ch": 502, "ax": 119.62, "ay": 229.54, "u": 0.00336, "X0": -0.5, "Y0": 1.24, "fps": 8}};
+const ObSprite = {
+  img: {}, ok: {},
+  load() {
+    for (const k in OBS_SPR) { const im = new Image(); im.onload = () => { this.ok[k] = true; }; im.src = "img/" + k + ".webp"; this.img[k] = im; }
+  },
+  has(k) { return !!this.ok[k]; },
+  // ph — кадрын шилжилт (олон амьтан нэг зэрэг алхахгүй байхын тулд), dx — хэвтээ шилжилт (нэгж)
+  draw(c, k, t, ph = 0, dx = 0) {
+    if (!this.ok[k]) return false;
+    const m = OBS_SPR[k], n = m.frames, f = Math.floor((((t || 0) * m.fps + ph) % n + n) % n);
+    c.save(); c.translate(m.X0 + dx, m.Y0); c.scale(m.u, -m.u);
+    c.drawImage(this.img[k], f * m.cw, 0, m.cw, m.ch, -m.ax, -m.ay, m.cw, m.ch);
+    c.restore();
+    return true;
+  },
+};
+ObSprite.load();

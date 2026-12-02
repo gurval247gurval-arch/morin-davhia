@@ -37,10 +37,12 @@ function drawObstacle(type, P, t, o) {
   const R = P.r, E = P.e;
   switch (type) {
     case "stone": R(0, 0.35, 0.9, 0.7, "#80808a"); R(-0.05, 0.62, 0.55, 0.25, "#9e9ea3"); break;
-    case "sheep": P.path(c => drawSheep(c, t, o ? o.t * 3 : 0)); break;
-    case "wolf": P.path(c => drawWolf(c, t)); break;
-    case "wolfpack": P.path(c => { c.save(); c.translate(0.6, 0); drawWolf(c, t, 1.3); c.restore(); c.save(); c.translate(-0.55, 0); drawWolf(c, t); c.restore(); }); break;
-    case "eagle": P.path(c => drawBird(c, t, BIRDS.eagle)); break;
+    case "sheep": P.path(c => { if (!ObSprite.draw(c, "sheep", t, o ? o.t * 3 : 0)) drawSheep(c, t, o ? o.t * 3 : 0); }); break;
+    case "wolf": P.path(c => { if (!ObSprite.draw(c, "wolf", t)) drawWolf(c, t); }); break;
+    case "wolfpack": P.path(c => {
+      if (ObSprite.has("wolf")) { ObSprite.draw(c, "wolf", t, 2.5, 0.62); ObSprite.draw(c, "wolf", t, 0, -0.55); return; }
+      c.save(); c.translate(0.6, 0); drawWolf(c, t, 1.3); c.restore(); c.save(); c.translate(-0.55, 0); drawWolf(c, t); c.restore(); }); break;
+    case "eagle": P.path(c => { if (!ObSprite.draw(c, "eagle", t)) drawBird(c, t, BIRDS.eagle); }); break;
     case "vulture": P.path(c => drawBird(c, t, BIRDS.vulture)); break;
     case "log": P.path(c => drawLog(c)); break;
     case "bear": P.path(c => drawBear(c, t)); break;
