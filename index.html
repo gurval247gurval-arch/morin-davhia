@@ -42,9 +42,7 @@
     <div class="big" id="menuHigh">Рекорд: 0</div>
     <div id="pid">Оролцогч: —</div>
     <div id="corner">
-      <button class="small secondary" id="newPid">Шинэ оролцогч</button>
-      <button class="small secondary" id="showLog">Туршилтын лог</button>
-      <button class="small secondary" id="showDash">Туршилтын самбар</button>
+      <button class="small secondary" id="researchBtn">🔬 Туршилт</button>
     </div>
   </div>
 
@@ -79,7 +77,7 @@
       <div><h3>Шинэ боломжууд</h3>
         <p><b>Өдрийн сорилт:</b> өдөр бүр 3 сорилт, биелүүлбэл зоос. <b>Наадмын уралдаан:</b> Тохиргоо → «Горим» товчоор асааж, 6 морьтой 2000 м уралдана. Мөргөх бүрт 40 м хоцорно. 1-р байр «Түмний эх», эхний тав «Айргийн тав», сүүлийнх «Баян ходоод».
         <b>Морины чадвар:</b> зүс бүр өөр чадвартай (дэлгүүрт бичсэн). <b>Үнэт зүйл:</b> тоглолтын үеэр гэрэлтэх боодлыг үсэрч авбал цомогт нэмэгдэнэ.
-        <b>Найзаа сорих:</b> тоглолт дууссаны дараа урилгын холбоос илгээнэ. <b>Асуулга:</b> тоглолт бүрийн дараа хэцүү, сонирхолтой байдлыг 1–5-аар үнэлнэ. <b>Хөгжим:</b> газар бүр өөрийн улирлын ардын хөгжмийн хэв маягтай: зун наадмын богино дуу, намар нүүдлийн уянга, өвөл хөөмийтэй уртын дуу, хавар шувуун жиргээ, говьд тэмээн жингийн уртын дуу, хотод хурдан хэмнэлтэй аялгуу.</p></div>
+        <b>Найзаа сорих:</b> тоглолт дууссаны дараа урилгын холбоос илгээнэ. <b>Асуулга:</b> тоглолт бүрийн дараа хэцүү, сонирхолтой байдлыг 1–5-аар үнэлнэ. <b>Хөгжим:</b> газар бүр өөрийн улирлын ардын хөгжмийн хэв маягтай: зун наадмын богино дуу, намар нүүдлийн уянга, өвөл хөөмийтэй уртын дуу, хавар шувуун жиргээ, говьд тэмээн жингийн уртын дуу, хотод хурдан хэмнэлтэй аялгуу. Гадаад орнуудад тухайн орны олны танил ардын дуу эгшиглэнэ: Япон «Сакура, сакура», Хятад «Мөлихуа», Солонгос «Ариран», Орос «Коробейники», Америк «Oh! Susanna».</p></div>
       <div class="panel">
         <h3>Удирдлага</h3>
         <table>
@@ -165,7 +163,7 @@
         <h3>Хүндрэл ба туршилт</h3>
         <p>Хувилбар A (DDA): тоглоом таны ур чадварыг 30 секунд тутам хэмжиж, хүндрэлийг автоматаар тааруулна. Сайн тоглох тусам хурдсаж, амь алдвал зөөлөрнө.</p>
         <p style="margin-top:6px">Хувилбар B (Тогтмол): хүндрэл зөвхөн хугацаагаар тогтмол өснө.</p>
-        <p style="margin-top:6px">Туршилтын үед оролцогч бүрийн өмнө «Шинэ оролцогч» дарна. Үр дүнг «Туршилтын лог» хэсгээс хуулж авна. Газар бүрийн саад өөр тул A, B хувилбарыг харьцуулахдаа бүх оролцогчийг нэг газар дээр тоглуулна.</p>
+        <p style="margin-top:6px">Туршилтын үед оролцогч бүрийн өмнө баруун доод «🔬 Туршилт» → «Шинэ оролцогч» дарна. Үр дүнг мөн тэндээс «Туршилтын лог»-оор хуулж авна. Газар бүрийн саад өөр тул A, B хувилбарыг харьцуулахдаа бүх оролцогчийг нэг газар дээр тоглуулна.</p>
       </div>
     </div>
     <button class="small secondary" id="helpClose" style="min-width:200px">Ойлголоо</button>
@@ -222,13 +220,24 @@
     <button id="quizClose" class="secondary small" style="min-width:200px">Буцах</button>
   </div>
 
+  <div id="research" class="overlay">
+    <div class="big">Туршилт (судлаачид)</div>
+    <div class="hint" id="researchPid">Оролцогч: —</div>
+    <div class="panel settings-list">
+      <div class="srow"><span>Хүндрэлийн хувилбар</span><button id="condBtn" class="secondary small">Хувилбар: A — DDA</button></div>
+      <div class="srow"><span>Дараагийн хүн оролцох бол</span><button id="newPid" class="secondary small">Шинэ оролцогч</button></div>
+      <div class="srow"><span>Тоглолт бүрийн өгөгдөл (CSV)</span><button id="showLog" class="secondary small">Туршилтын лог</button></div>
+      <div class="srow"><span>A ба B-г харьцуулсан график</span><button id="showDash" class="secondary small">Туршилтын самбар</button></div>
+    </div>
+    <button id="researchClose" class="secondary small" style="min-width:200px">Буцах</button>
+  </div>
+
   <div id="settings" class="overlay">
     <div class="big">Тохиргоо</div>
     <div class="panel settings-list">
       <div class="srow"><span>Тоглох горим</span><button id="modeBtn" class="secondary small">Горим: Энгийн</button></div>
       <div class="srow"><span>Ардын хөгжим</span><button id="musicBtn" class="secondary small">Хөгжим</button></div>
       <div class="srow"><span>Шинэ жилийн чимэглэл</span><button id="nyBtn" class="secondary small">Шинэ жил</button></div>
-      <div class="srow"><span>Туршилтын хувилбар</span><button id="condBtn" class="secondary small">Хувилбар: A — DDA</button></div>
       <div class="srow"><span>Тоглоомын дүрэм</span><button id="helpBtn" class="secondary small">Заавар</button></div>
     </div>
     <button id="settingsClose" class="secondary small" style="min-width:200px">Буцах</button>

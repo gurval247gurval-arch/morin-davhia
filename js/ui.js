@@ -9,7 +9,7 @@ function refreshMenu() {
   $("menuWallet").textContent = `Зоос: ${Shop.wallet} · Газар: ${Shop.map.name}`;
   const armed = PERKS.filter(p => p.kind === "once" && Shop.armed[p.id] && (Shop.inv[p.id] | 0) > 0).map(p => p.icon + " " + p.name);
   $("menuPerks").textContent = armed.length ? "Дараагийн тоглолтод: " + armed.join(", ") : "";
-  $("pid").textContent = "Оролцогч: " + Logger.pid + " · хувилбар 12.02-c";
+  $("pid").textContent = "Оролцогч: " + Logger.pid + " · хувилбар 12.02-d";
   $("condBtn").textContent = Game.selectedAdaptive ? "Хувилбар: A — DDA" : "Хувилбар: B — Тогтмол";
   if (typeof Race !== "undefined") {
     $("modeBtn").textContent = Race.mode === "race" ? "Горим: Наадам" : "Горим: Энгийн";
@@ -115,6 +115,8 @@ async function openBoard() {
 $("helpBtn").onclick = () => { $("settings").classList.remove("show"); $("help").classList.add("show"); };
 $("settingsBtn").onclick = () => { refreshMenu(); $("settings").classList.add("show"); };
 $("settingsClose").onclick = () => $("settings").classList.remove("show");
+$("researchBtn").onclick = () => { refreshMenu(); $("researchPid").textContent = "Оролцогч: " + Logger.pid; $("research").classList.add("show"); };
+$("researchClose").onclick = () => $("research").classList.remove("show");
 $("pauseHelpBtn").onclick = () => $("help").classList.add("show");
 $("helpClose").onclick = () => $("help").classList.remove("show");
 $("acctReg").onclick = () => openRegister(false);
@@ -282,17 +284,17 @@ $("albumBtn").onclick = () => Album.open();
 $("albumClose").onclick = () => $("album").classList.remove("show");
 $("modeBtn").onclick = () => Race.toggle();
 $("musicBtn").onclick = () => { Sfx.ensure(); Music.toggle(); };
-$("showDash").onclick = () => Dash.open();
+$("showDash").onclick = () => { $("research").classList.remove("show"); Dash.open(); };
 $("dashClose").onclick = () => $("dash").classList.remove("show");
 $("shareBtn").onclick = () => Share.send();
 for (const b of document.querySelectorAll("#survey .scale button")) b.onclick = () => Survey.pick(b.parentNode.dataset.k, +b.dataset.v);
-$("newPid").onclick = () => { Logger.newParticipant(); refreshMenu(); };
+$("newPid").onclick = () => { Logger.newParticipant(); refreshMenu(); $("researchPid").textContent = "Оролцогч: " + Logger.pid + " (шинэ)"; };
 $("pauseBtn").onclick = () => Game.pause();
 $("resumeBtn").onclick = () => Game.resume();
 $("pauseMenuBtn").onclick = () => Game.goToMenu();
 $("againBtn").onclick = () => Game.startRun(Game.lastAdaptive);
 $("overMenuBtn").onclick = () => Game.goToMenu();
-$("showLog").onclick = () => { $("logBox").value = Logger.csv(); $("logBox").style.display = "block"; $("copyMsg").textContent = ""; $("log").classList.add("show"); };
+$("showLog").onclick = () => { $("research").classList.remove("show"); $("logBox").value = Logger.csv(); $("logBox").style.display = "block"; $("copyMsg").textContent = ""; $("log").classList.add("show"); };
 $("closeLog").onclick = () => $("log").classList.remove("show");
 $("clearLog").onclick = () => { store.set("morin_runs_csv", ""); $("logBox").value = Logger.csv(); };
 $("copyLog").onclick = async () => {

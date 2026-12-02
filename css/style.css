@@ -140,4 +140,4 @@ body.festive #menu h1 { text-shadow: 0 0 16px rgba(160, 210, 255, .55), 0 3px 0 
 .srow { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .srow span { font-size: clamp(14px, 2.4vh, 17px); }
 .srow button { min-width: 170px; }
-#settings { background: rgba(15,22,33,.94); gap: 12px; }
+#settings, #research { background: rgba(15,22,33,.94); gap: 12px; }
