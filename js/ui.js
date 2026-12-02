@@ -9,7 +9,7 @@ function refreshMenu() {
   $("menuWallet").textContent = `Зоос: ${Shop.wallet} · Газар: ${Shop.map.name}`;
   const armed = PERKS.filter(p => p.kind === "once" && Shop.armed[p.id] && (Shop.inv[p.id] | 0) > 0).map(p => p.icon + " " + p.name);
   $("menuPerks").textContent = armed.length ? "Дараагийн тоглолтод: " + armed.join(", ") : "";
-  $("pid").textContent = "Оролцогч: " + Logger.pid + " · хувилбар 12.02-n";
+  $("pid").textContent = "Оролцогч: " + Logger.pid + " · хувилбар 12.02-o";
   $("condBtn").textContent = Game.selectedAdaptive ? "Хувилбар: A — DDA" : "Хувилбар: B — Тогтмол";
   if (typeof Race !== "undefined") {
     $("modeBtn").textContent = Race.mode === "race" ? "Горим: Наадам" : "Горим: Энгийн";
