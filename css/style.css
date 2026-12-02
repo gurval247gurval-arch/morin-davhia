@@ -134,3 +134,10 @@ body.festive #menu h1 { text-shadow: 0 0 16px rgba(160, 210, 255, .55), 0 3px 0 
 .survey .scale { display: flex; gap: 4px; }
 .survey .scale button { width: 38px; padding: .35em 0; }
 .survey .scale button.active { background: #f2b134; color: #2b1d07; box-shadow: 0 3px 0 #a8741a; }
+
+/* Тохиргооны цонх */
+.settings-list { display: flex; flex-direction: column; gap: 10px; min-width: min(420px, 86vw); }
+.srow { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.srow span { font-size: clamp(14px, 2.4vh, 17px); }
+.srow button { min-width: 170px; }
+#settings { background: rgba(15,22,33,.94); gap: 12px; }

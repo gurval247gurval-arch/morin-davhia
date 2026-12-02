@@ -24,9 +24,11 @@ const NewYear = {
     document.body.classList.toggle("festive", this.on);
   },
   // Газар бүрийн арын дэвсгэрт шинэ жилийн чимэглэл холино
+  // Өвлийн өвгөн, цасан хүн, гацуур зөвхөн цастай газар (өвөл) болон хотуудад
+  showsOn(m) { return !!m && (m.city || m.season === "winter" || m.id === "winter"); },
   props(m) {
     const p = m.props || [];
-    if (!this.on || !p.length) return p;
+    if (!this.on || !p.length || !this.showsOn(m)) return p;
     if (m.id === "ub") return ["govPalace", "nyTreeBig", "dramaTheatre", "santa", "templeMuseum", "iceSculpt"];
     if (m.city) return [p[0], "nyTreeBig", p[1], "santa", p[2], p[3] || p[0]];
     return ["nyTree", p[1] || p[0], p[2] || p[0], "santa", p[4] || p[0], "snowman"];
@@ -53,7 +55,7 @@ const NewYear = {
   },
   // Тэнгэрт: Env.drawBack-ийн од зурсны дараа, уулын өмнө
   drawSky(t) {
-    if (!this.on) return;
+    if (!this.on || !this.showsOn(Shop.map)) return;
     const night = typeof Env !== "undefined" ? Env.night : 0, k = 0.35 + 0.65 * night;
     ctx.save(); ctx.globalCompositeOperation = "lighter";
     for (const r of this.fw) { ctx.globalAlpha = 0.8 * k; ctx.fillStyle = `hsl(${r.hue},90%,75%)`; ctx.beginPath(); ctx.arc(r.x * W, r.y * H, 2, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(r.x * W - 0.7, r.y * H, 1.4, 14); }
@@ -73,7 +75,7 @@ const NewYear = {
       for (const f of this.flakes) { ctx.globalAlpha = 0.55 + 0.35 * f.s / 1.5; ctx.beginPath(); ctx.arc(f.x * W, f.y * H, 1 + f.s * 1.4, 0, Math.PI * 2); ctx.fill(); }
       ctx.globalAlpha = 1;
     }
-    this.drawGarland(t);
+    if (this.showsOn(Shop.map)) this.drawGarland(t);
   },
   drawGarland(t) {
     const night = typeof Env !== "undefined" ? Env.night : 0, seg = Math.max(160, W / 6), sag = Math.min(22, H * 0.035);

@@ -34,9 +34,7 @@
     <button id="playBtn">ТОГЛОХ</button>
     <div class="mrow"><button id="shopBtn" class="secondary">Дэлгүүр</button><button id="quizBtn" class="secondary">Танин мэдэхүй</button></div>
     <div class="mrow"><button id="dailyBtn" class="secondary">Өдрийн сорилт</button><button id="albumBtn" class="secondary">Цомог</button></div>
-    <div class="mrow"><button id="modeBtn" class="secondary">Горим: Энгийн</button><button id="helpBtn" class="secondary">Заавар</button></div>
-    <div class="mrow"><button id="nyBtn" class="secondary">Шинэ жил</button><button id="musicBtn" class="secondary">Хөгжим</button></div>
-    <button id="condBtn" class="secondary small">Хувилбар: A — DDA</button>
+    <div class="mrow"><button id="settingsBtn" class="secondary">⚙ Тохиргоо</button></div>
     <div id="vsNote" class="hint"></div>
     <div id="dailyToast"></div>
     <div class="wallet" id="menuWallet">Зоос: 0</div>
@@ -79,7 +77,7 @@
     <div class="big">Заавар</div>
     <div id="helpBody">
       <div><h3>Шинэ боломжууд</h3>
-        <p><b>Өдрийн сорилт:</b> өдөр бүр 3 сорилт, биелүүлбэл зоос. <b>Наадмын уралдаан:</b> «Горим» товчоор асааж, 6 морьтой 2000 м уралдана. Мөргөх бүрт 40 м хоцорно. 1-р байр «Түмний эх», эхний тав «Айргийн тав», сүүлийнх «Баян ходоод».
+        <p><b>Өдрийн сорилт:</b> өдөр бүр 3 сорилт, биелүүлбэл зоос. <b>Наадмын уралдаан:</b> Тохиргоо → «Горим» товчоор асааж, 6 морьтой 2000 м уралдана. Мөргөх бүрт 40 м хоцорно. 1-р байр «Түмний эх», эхний тав «Айргийн тав», сүүлийнх «Баян ходоод».
         <b>Морины чадвар:</b> зүс бүр өөр чадвартай (дэлгүүрт бичсэн). <b>Үнэт зүйл:</b> тоглолтын үеэр гэрэлтэх боодлыг үсэрч авбал цомогт нэмэгдэнэ.
         <b>Найзаа сорих:</b> тоглолт дууссаны дараа урилгын холбоос илгээнэ. <b>Асуулга:</b> тоглолт бүрийн дараа хэцүү, сонирхолтой байдлыг 1–5-аар үнэлнэ. <b>Хөгжим:</b> газар бүр өөрийн улирлын ардын хөгжмийн хэв маягтай: зун наадмын богино дуу, намар нүүдлийн уянга, өвөл хөөмийтэй уртын дуу, хавар шувуун жиргээ, говьд тэмээн жингийн уртын дуу, хотод хурдан хэмнэлтэй аялгуу.</p></div>
       <div class="panel">
@@ -222,6 +220,18 @@
     <div class="wallet" id="quizStat"></div>
     <div id="quizBox" class="panel qbox"></div>
     <button id="quizClose" class="secondary small" style="min-width:200px">Буцах</button>
+  </div>
+
+  <div id="settings" class="overlay">
+    <div class="big">Тохиргоо</div>
+    <div class="panel settings-list">
+      <div class="srow"><span>Тоглох горим</span><button id="modeBtn" class="secondary small">Горим: Энгийн</button></div>
+      <div class="srow"><span>Ардын хөгжим</span><button id="musicBtn" class="secondary small">Хөгжим</button></div>
+      <div class="srow"><span>Шинэ жилийн чимэглэл</span><button id="nyBtn" class="secondary small">Шинэ жил</button></div>
+      <div class="srow"><span>Туршилтын хувилбар</span><button id="condBtn" class="secondary small">Хувилбар: A — DDA</button></div>
+      <div class="srow"><span>Тоглоомын дүрэм</span><button id="helpBtn" class="secondary small">Заавар</button></div>
+    </div>
+    <button id="settingsClose" class="secondary small" style="min-width:200px">Буцах</button>
   </div>
 
   <div id="daily" class="overlay">

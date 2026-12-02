@@ -9,7 +9,7 @@ function refreshMenu() {
   $("menuWallet").textContent = `Зоос: ${Shop.wallet} · Газар: ${Shop.map.name}`;
   const armed = PERKS.filter(p => p.kind === "once" && Shop.armed[p.id] && (Shop.inv[p.id] | 0) > 0).map(p => p.icon + " " + p.name);
   $("menuPerks").textContent = armed.length ? "Дараагийн тоглолтод: " + armed.join(", ") : "";
-  $("pid").textContent = "Оролцогч: " + Logger.pid + " · хувилбар 12.02-b";
+  $("pid").textContent = "Оролцогч: " + Logger.pid + " · хувилбар 12.02-c";
   $("condBtn").textContent = Game.selectedAdaptive ? "Хувилбар: A — DDA" : "Хувилбар: B — Тогтмол";
   if (typeof Race !== "undefined") {
     $("modeBtn").textContent = Race.mode === "race" ? "Горим: Наадам" : "Горим: Энгийн";
@@ -112,7 +112,9 @@ async function openBoard() {
     });
   } catch (e) { $("boardNote").textContent = "Жагсаалтыг ачаалж чадсангүй."; }
 }
-$("helpBtn").onclick = () => $("help").classList.add("show");
+$("helpBtn").onclick = () => { $("settings").classList.remove("show"); $("help").classList.add("show"); };
+$("settingsBtn").onclick = () => { refreshMenu(); $("settings").classList.add("show"); };
+$("settingsClose").onclick = () => $("settings").classList.remove("show");
 $("pauseHelpBtn").onclick = () => $("help").classList.add("show");
 $("helpClose").onclick = () => $("help").classList.remove("show");
 $("acctReg").onclick = () => openRegister(false);
