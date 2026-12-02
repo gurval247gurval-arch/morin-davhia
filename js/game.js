@@ -19,6 +19,7 @@ const Game = {
     if (s === "menu") refreshAccount();
   },
   startRun(adaptive) {
+    if (typeof FigSprite !== "undefined") FigSprite.prewarm(Shop.horse, Shop.rider);
     this.lastAdaptive = adaptive; this.runTime = 0;
     Sfx.ensure(); FX.clear();
     const used = Shop.consumePerks();

@@ -86,7 +86,7 @@ const Player = {
     if (this.landT > 0) { const q = this.landT / 0.18; sxk = 1 + 0.1 * q; syk = 1 - 0.13 * q; }
     else if (this.vy > 4) { sxk = 0.96; syk = 1.05; }
     const tilt = this.y > 0 ? Math.max(-0.18, Math.min(0.18, this.vy * 0.012)) : 0;
-    const mo = { wind: Math.min(1, Game.worldSpeed / 14) * (this.y > 0 ? 1 : 0.8), lean: -tilt * 0.6 };
+    const mo = { wind: Math.min(1, Game.worldSpeed / 14) * (this.y > 0 ? 1 : 0.8), lean: -tilt * 0.6, air: !(this.y <= 0 && !this.ducking) };
     ctx.save();
     ctx.globalAlpha = a;
     ctx.translate(sx(bx), sy(by));

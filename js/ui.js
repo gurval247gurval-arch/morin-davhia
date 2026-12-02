@@ -9,7 +9,7 @@ function refreshMenu() {
   $("menuWallet").textContent = `Зоос: ${Shop.wallet} · Газар: ${Shop.map.name}`;
   const armed = PERKS.filter(p => p.kind === "once" && Shop.armed[p.id] && (Shop.inv[p.id] | 0) > 0).map(p => p.icon + " " + p.name);
   $("menuPerks").textContent = armed.length ? "Дараагийн тоглолтод: " + armed.join(", ") : "";
-  $("pid").textContent = "Оролцогч: " + Logger.pid + " · хувилбар 12.02-e";
+  $("pid").textContent = "Оролцогч: " + Logger.pid + " · хувилбар 12.02-f";
   $("condBtn").textContent = Game.selectedAdaptive ? "Хувилбар: A — DDA" : "Хувилбар: B — Тогтмол";
   if (typeof Race !== "undefined") {
     $("modeBtn").textContent = Race.mode === "race" ? "Горим: Наадам" : "Горим: Энгийн";
@@ -166,7 +166,8 @@ function renderShop() {
     else {
       const sc = 92, ox = 130, oy = 205;
       const horse = shopTab === "horse" ? item : Shop.horse, rider = shopTab === "rider" ? item : Shop.rider;
-      pc.save(); pc.translate(ox - 0.05 * sc, oy); pc.scale(sc, -sc); drawFigure(pc, horse, rider, 0.6, 0); pc.restore();
+      const cx = typeof FigSprite !== "undefined" && FigSprite.ready ? (FIG_X0 + FIG_X1) / 2 : 0.05;   // зураг картын голд байх
+      pc.save(); pc.translate(ox - cx * sc, oy); pc.scale(sc, -sc); drawFigure(pc, horse, rider, 0.6, 0); pc.restore();
     }
     const name = document.createElement("div"); name.className = "name"; name.textContent = item.name;
     card.append(cv, name);

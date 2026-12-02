@@ -1,6 +1,6 @@
 // sw.js — Морин давхиа-г интернэтгүй ч нээгддэг апп болгоно (зөвхөн өөрийн файлууд; Firebase-ийн хүсэлтэд хүрэхгүй)
-const CACHE = "morin-v2";
-const FILES = ["./", "index.html", "manifest.webmanifest", "css/style.css", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
+const CACHE = "morin-v3";
+const FILES = ["./", "index.html", "manifest.webmanifest", "css/style.css", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "img/figure.webp", "img/figure_cls.png",
   "js/config.js",
   "js/dda.js",
   "js/storage.js",
@@ -18,6 +18,7 @@ const FILES = ["./", "index.html", "manifest.webmanifest", "css/style.css", "ico
   "js/extras.js",
   "js/shop.js",
   "js/skins.js",
+  "js/sprites.js",
   "js/player.js",
   "js/obstacles.js",
   "js/difficulty.js",
