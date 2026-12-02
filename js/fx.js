@@ -32,7 +32,8 @@ const FX = {
       const a = Math.min(1, p.life / p.max * 2), px = p.size * unit;
       ctx.globalAlpha = a; ctx.font = `800 ${px}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillText(p.text, sx(p.x) + 2, sy(p.y) + 2);
+      ctx.lineJoin = "round"; ctx.lineWidth = Math.max(3, px * 0.2); ctx.strokeStyle = "rgba(30,16,4,.9)";   // тод харагдах хар хүрээ
+      ctx.strokeText(p.text, sx(p.x), sy(p.y));
       ctx.fillStyle = p.color; ctx.fillText(p.text, sx(p.x), sy(p.y));
       ctx.globalAlpha = 1;
     }

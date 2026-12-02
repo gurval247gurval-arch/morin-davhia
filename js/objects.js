@@ -116,25 +116,27 @@ function rollCoin() {
   return 5;
 }
 function drawCoin(c, t, v = 5) {
-  const k = coinType(v), R = k.r, sq = Math.abs(Math.cos(t * 4)); // эргэлдэх мэт
+  // Зоос: зөөлөн эргэлдэнэ (тоо үргэлж уншигдана), тоо нь бүдүүн хар хүрээтэй цагаан
+  const k = coinType(v), R = k.r * 1.22, sq = 0.84 + 0.16 * Math.abs(Math.cos(t * 3));
   if (k.rare) {                                                                                  // ховор зоосны туяа
     const p = 0.5 + 0.5 * Math.sin(t * 6);
     faint(c, 0.25 + 0.2 * p, () => oval(c, 0, 0, R * 1.9, R * 1.9, k.glow));
     for (let i = 0; i < 4; i++) { const a = t * 1.5 + i * Math.PI / 2, L = R * (1.6 + 0.4 * p);
       faint(c, 0.6, () => stroke(c, [[Math.cos(a) * R * 1.1, Math.sin(a) * R * 1.1], [Math.cos(a) * L, Math.sin(a) * L]], 0.02, "#fffbe0", false)); }
   }
-  c.save(); c.scale(0.35 + 0.65 * sq, 1);
-  oval(c, 0.025, -0.01, R, R, k.rim);                                                            // зузаан ирмэг
+  c.save(); c.scale(sq, 1);
+  oval(c, 0.03, -0.012, R, R, k.rim);                                                            // зузаан ирмэг
   ball(c, 0, 0, R, R, k.face, 0, 1.5, 0.7);
-  c.beginPath(); c.arc(0, 0, R * 0.82, 0, Math.PI * 2); c.lineWidth = 0.016; c.strokeStyle = k.rim; c.stroke();
-  c.beginPath(); c.arc(0, 0, R * 0.72, 0, Math.PI * 2); c.lineWidth = 0.006; c.strokeStyle = k.hi; c.stroke();
-  if (sq > 0.35) {                                                                               // нүүрэн талын тоо
-    c.save(); c.scale(1, -1); c.textAlign = "center"; c.textBaseline = "middle";
-    c.font = `900 ${(v >= 100 ? (v >= 1000 ? 0.15 : 0.17) : 0.2) * (R / 0.23)}px system-ui, sans-serif`;
-    c.lineWidth = 0.03; c.strokeStyle = k.rim; c.strokeText(String(v), 0, 0.01); c.fillStyle = k.hi; c.fillText(String(v), 0, 0.01);
-    c.restore();
-  }
-  faint(c, 0.75, () => oval(c, -R * 0.4, R * 0.48, R * 0.3, R * 0.13, "#fffbe0", -0.7));
+  c.beginPath(); c.arc(0, 0, R * 0.84, 0, Math.PI * 2); c.lineWidth = R * 0.07; c.strokeStyle = k.rim; c.stroke();
+  c.beginPath(); c.arc(0, 0, R * 0.74, 0, Math.PI * 2); c.lineWidth = R * 0.025; c.strokeStyle = k.hi; c.stroke();
+  faint(c, 0.6, () => oval(c, -R * 0.42, R * 0.5, R * 0.28, R * 0.12, "#fffbe0", -0.7));
+  c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.lineWidth = R * 0.06; c.strokeStyle = "rgba(40,20,6,.75)"; c.stroke();   // гадна хүрээ
+  c.restore();
+  const s = String(v), fs = R * (s.length <= 2 ? 1.0 : s.length === 3 ? 0.8 : 0.62);
+  c.save(); c.scale(1, -1); c.textAlign = "center"; c.textBaseline = "middle";
+  c.font = `900 ${fs}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  c.lineJoin = "round"; c.lineWidth = fs * 0.3; c.strokeStyle = "#2b1606"; c.strokeText(s, 0, fs * 0.07);
+  c.fillStyle = "#ffffff"; c.fillText(s, 0, fs * 0.07);
   c.restore();
 }
 function drawHadag(c, t) {

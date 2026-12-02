@@ -159,7 +159,7 @@ const Spawner = {
     if (type === "coin") {
       const n = Shop.active.double ? 2 : 1, ct = coinType(v);
       Sfx.coin(); FX.burst(x, y, ct.rare ? 26 : 6, ct.glow, ct.rare ? 7 : 3, ct.rare ? 5 : 2, 0.1, ct.rare ? 0.9 : 0.4);
-      FX.pop((ct.rare ? "Ховор зоос! " : "") + "+" + v * n, x, y + 0.4, ct.glow, ct.rare ? 0.9 : 0.4);
+      FX.pop((ct.rare ? "Ховор зоос! " : "") + "+" + v * n, x, y + 0.45, ct.glow, ct.rare ? 0.75 : 0.55);
       if (ct.rare) { Sfx.life(); FX.kick(0.25); }
       if (n > 1) Score.coins += v; // хоёр дахь нь доорх үйл явдлаар нэмэгдэнэ
     }
