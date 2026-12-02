@@ -37,7 +37,8 @@ const Env = {
     // Үүл: хэд хэдэн бөмбөлгөөс тогтоно
     this.clouds = []; for (let i = 0; i < 6; i++) {
       const w = 1.6 + Math.random() * 1.6, lobes = [];
-      for (let j = 0; j < 5; j++) lobes.push({ dx: (j - 2) * w * 0.24 + (Math.random() - 0.5) * 0.2, dy: (j === 0 || j === 4 ? 0 : 0.12 + Math.random() * 0.22) * w * 0.5, r: w * (j === 0 || j === 4 ? 0.2 : 0.26 + Math.random() * 0.1) });
+      for (let j = 0; j < 8; j++) { const e = j === 0 || j === 7, c = 1 - Math.abs(j - 3.5) / 3.5;
+        lobes.push({ dx: (j - 3.5) * w * 0.15 + (Math.random() - 0.5) * 0.15, dy: (e ? 0 : 0.08 + c * 0.32 + Math.random() * 0.12) * w * 0.5, r: w * (e ? 0.14 : 0.16 + c * 0.14 + Math.random() * 0.06) }); }
       this.clouds.push({ x: -24 + i * 8 + Math.random() * 4, y: 2 + Math.random() * 2.5, w, lobes });
     }
     // Газрын жижиг зүйлс: өвс, цэцэг, чулуу (k — төрөл, v — хувилбар)
@@ -57,7 +58,7 @@ const Env = {
     const m = Shop.map;
     for (const h of this.hills) { h.x -= speed * 0.25 * dt; if (h.x < -24 - 6) h.x += 9 * 6; }
     for (const c of this.clouds) { c.x -= (speed * 0.08 + 0.3) * dt; if (c.x < -26) c.x += 48; }
-    this.mtn += speed * 0.06 * dt; this.scroll += speed * dt;
+    this.mtn += speed * 0.06 * dt; this.scroll += speed * dt; Scenery.tick(speed, dt);
     for (const p of this.props) p.x -= speed * 0.4 * dt;
     for (const p of this.props) if (p.x < -22) { let mx = -1e9; for (const q of this.props) mx = Math.max(mx, q.x); p.x = mx + (m.city ? 9.5 : 8) + Math.random() * 4; }
     // Өдөр шөнийн эргэлт: 1500 м тутамд өдөр → үдэш → шөнө → үүр
@@ -164,50 +165,11 @@ const Env = {
       for (const [dx, dy, rr] of [[-0.3, -0.2, 0.2], [0.25, 0.1, 0.26], [-0.1, 0.42, 0.14], [0.36, -0.42, 0.11], [-0.5, 0.2, 0.1]]) { ctx.beginPath(); ctx.arc(mx + dx * r, my + dy * r, rr * r, 0, Math.PI * 2); ctx.fill(); }
       ctx.globalAlpha = 1;
     }
-    // Үүл: доод тал сүүдэртэй, дээд тал гэрэлтэй бөмбөлгүүд
-    const cLit = rgb(mix(mix([1, 1, 1], bot, 0.12 + this.night * 0.55), [1, 0.75, 0.5], this.warm * 0.35));
-    const cSh = rgb(mix(mix([0.72, 0.78, 0.88], top, 0.25 + this.night * 0.5), [0.75, 0.45, 0.45], this.warm * 0.4));
-    for (const c of this.clouds) {
-      const cx = c.x + camX;
-      ctx.globalAlpha = 0.92;
-      ctx.fillStyle = cSh; ctx.beginPath();
-      for (const l of c.lobes) { ctx.moveTo(sx(cx + l.dx) + l.r * unit, sy(c.y + l.dy - 0.07)); ctx.arc(sx(cx + l.dx), sy(c.y + l.dy - 0.07), l.r * unit, 0, Math.PI * 2); }
-      ctx.rect(sx(cx - c.w * 0.5), sy(c.y + 0.05), c.w * unit, c.w * 0.2 * unit); ctx.fill();
-      ctx.fillStyle = cLit; ctx.beginPath();
-      for (const l of c.lobes) { ctx.moveTo(sx(cx + l.dx + 0.03) + l.r * 0.86 * unit, sy(c.y + l.dy + 0.04)); ctx.arc(sx(cx + l.dx + 0.03), sy(c.y + l.dy + 0.04), l.r * 0.86 * unit, 0, Math.PI * 2); }
-      ctx.fill();
-      // үүлний хавтгай ёроол
-      ctx.fillStyle = cSh; ctx.beginPath(); ctx.ellipse(sx(cx), sy(c.y - c.w * 0.1), c.w * 0.62 * unit, c.w * 0.07 * unit, 0, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    // Алс холын уулс (хамгийн удаан) ба ойрын нуруу — агаарын бүдгэрэлтэй
-    const nightC = [0.05, 0.07, 0.15], winter = m.id === "winter";
-    const far = mix(mix(m.hill, bot, 0.62), nightC, this.night * 0.5);
-    this.drawRidge(this.ridgePts(this.mtn, 2, k => 1.3 + 1.1 * Math.abs(Math.sin(k * 1.7) + 0.6 * Math.sin(k * 0.53) + 0.3 * Math.sin(k * 3.1))),
-      mix(far, top, 0.15), mix(far, bot, 0.45), 0.14, winter ? 1.2 : m.city ? 1.6 : 2.5, winter ? 0.9 : m.city ? 0.4 : 0.75 * (1 - this.night * 0.4));
-    const mid = mix(mix(m.hill, bot, 0.36), nightC, this.night * 0.5);
-    this.drawRidge(this.ridgePts(this.mtn * 2.2 + 40, 1.6, k => 0.75 + 0.75 * Math.abs(Math.sin(k * 1.3 + 2) + 0.5 * Math.sin(k * 2.9))),
-      mid, mix(mid, bot, 0.4), 0.16, winter ? 0.9 : 9, winter ? 0.85 : 0);
-    const hillRGB = mix(this.hill, nightC, this.night * 0.45), hillCol = rgb(hillRGB);
+    // Үүл ба уулс, толгод — scenery.js (зурмал хэв маяг)
+    Scenery.clouds(top, bot);
+    Scenery.back(top, bot);
+    const nightC = [0.05, 0.07, 0.15], hillRGB = mix(this.hill, nightC, this.night * 0.45);
     if (m.city) { this.drawHaze(bot, 0.3); this.drawProps(t, false); drawCity(this.hills, hillRGB, this.night); this.drawProps(t, true); return; }
-    // Толгод: оройдоо гэрэлтэй, суурь руугаа бараан; сэвсгэр бут, сүүдэр
-    for (const h of this.hills) {
-      const cx = sx(h.x + camX), rx = 3.5 * unit, ry = h.h / 2 * unit;
-      const hg = ctx.createLinearGradient(0, horizon - ry, 0, horizon);
-      hg.addColorStop(0, rgb(mix(hillRGB, [1, 1, 0.8], 0.16 * (1 - this.night)))); hg.addColorStop(0.5, hillCol); hg.addColorStop(1, rgb(hillRGB.map(v => v * 0.8)));
-      ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(cx, horizon, rx, ry, 0, Math.PI, Math.PI * 2); ctx.fill();
-      ctx.save(); ctx.clip();
-      ctx.fillStyle = "rgba(10,20,40,.1)"; ctx.beginPath(); ctx.ellipse(cx - rx * 0.45, horizon + ry * 0.1, rx * 0.8, ry * 0.95, 0, 0, Math.PI * 2); ctx.fill(); // сүүдэртэй энгэр
-      if (winter) { ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.ellipse(cx + rx * 0.08, horizon - ry * 0.8, rx * 0.5, ry * 0.3, 0, 0, Math.PI * 2); ctx.fill(); }
-      // энгэрийн бут, мод (алсаас цэг мэт)
-      const bush = m.id === "autumn" ? ["#b8651a", "#d9a22c", "#8a4a16"] : winter ? ["#5d7a6a", "#48604f", "#6f8c7c"] : m.id === "gobi" ? ["#8a7a48", "#9a8a56", "#7a6a3c"] : ["#2f6a34", "#3d7a3a", "#285a30"];
-      if (!winter && m.id !== "gobi") for (let j = 0; j < 7; j++) {
-        const a = Math.PI * (0.12 + 0.76 * rnd(h.i * 31 + j)), rr = 0.35 + 0.6 * rnd(h.i * 17 + j * 3), bx = cx + Math.cos(a) * rx * rr, by = horizon - Math.sin(a) * ry * rr, bs = unit * (0.07 + 0.07 * rnd(j + h.i)) * (1.2 - rr * 0.5);
-        ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.beginPath(); ctx.ellipse(bx - bs * 0.6, by + bs * 0.45, bs * 1.5, bs * 0.3, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = bush[j % 3]; ctx.beginPath(); ctx.ellipse(bx, by, bs * 1.2, bs * 0.7, 0, 0, Math.PI * 2); ctx.ellipse(bx + bs, by + bs * 0.15, bs * 0.9, bs * 0.5, 0, 0, Math.PI * 2); ctx.ellipse(bx + bs * 0.4, by - bs * 0.45, bs * 0.8, bs * 0.5, 0, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.restore();
-    }
     this.drawHaze(bot, 0.22);
     this.drawProps(t);
   },
@@ -256,6 +218,7 @@ const Env = {
       const x = left + ((i * 5.3 - this.scroll * (0.6 + (i % 3) * 0.2)) % 48 + 48) % 48 - 6, y = g0 - 0.5 - (i % 4) * 0.55;
       ctx.fillStyle = i % 2 ? "rgba(255,255,210,.07)" : "rgba(0,30,10,.08)"; ctx.beginPath(); ctx.ellipse(sx(x), sy(y), unit * (2.5 + i % 3), unit * 0.22, 0, 0, Math.PI * 2); ctx.fill();
     }
+    Scenery.groundTex(G, kind);
     // Морьны зам: гишгэгдсэн шороон жим, хурдны мэдрэмж өгөх зураасууд
     const trail = kind === "snow" ? "rgba(150,170,205,.35)" : kind === "sand" ? "rgba(150,110,60,.25)" : "rgba(110,85,50,.3)";
     const tg = ctx.createLinearGradient(0, gTop, 0, gTop + unit * 0.5); tg.addColorStop(0, trail); tg.addColorStop(1, trail.replace(/[\d.]+\)$/, "0)"));

@@ -28,6 +28,7 @@ function frame(now) {
   FX.draw();
   Env.drawWeather(t);
   Env.drawLighting();
+  Scenery.grade();
   NewYear.drawFront(t);
   Surprise.drawOverlay();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
