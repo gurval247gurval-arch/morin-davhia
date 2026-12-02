@@ -192,10 +192,16 @@
   </div>
 
   <div id="board" class="overlay">
-    <div class="big">Шилдэг тоглогчид</div>
-    <div class="panel"><table id="boardTable"></table></div>
-    <div class="hint" id="boardNote"></div>
-    <button class="small secondary" id="boardClose" style="min-width:200px">Хаах</button>
+    <div class="bd-card">
+      <div class="bd-head">
+        <div class="bd-title">🏆 Шилдэг тоглогчид</div>
+        <button class="bd-x" id="boardClose" aria-label="Хаах">✕</button>
+      </div>
+      <div class="bd-podium" id="boardPodium"></div>
+      <div class="bd-list" id="boardTable"></div>
+      <div class="bd-me" id="boardMe"></div>
+      <div class="hint" id="boardNote"></div>
+    </div>
   </div>
 
   <div id="shop" class="overlay">

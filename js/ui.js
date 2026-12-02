@@ -9,7 +9,7 @@ function refreshMenu() {
   $("menuWallet").textContent = `Зоос: ${Shop.wallet} · Газар: ${Shop.map.name}`;
   const armed = PERKS.filter(p => p.kind === "once" && Shop.armed[p.id] && (Shop.inv[p.id] | 0) > 0).map(p => p.icon + " " + p.name);
   $("menuPerks").textContent = armed.length ? "Дараагийн тоглолтод: " + armed.join(", ") : "";
-  $("pid").textContent = "Оролцогч: " + Logger.pid + " · хувилбар 12.02-p";
+  $("pid").textContent = "Оролцогч: " + Logger.pid + " · хувилбар 12.02-q";
   $("condBtn").textContent = Game.selectedAdaptive ? "Хувилбар: A — DDA" : "Хувилбар: B — Тогтмол";
   if (typeof Race !== "undefined") {
     $("modeBtn").textContent = Race.mode === "race" ? "Горим: Наадам" : "Горим: Энгийн";
@@ -98,18 +98,30 @@ function openProfile() {
   $("profile").classList.add("show");
 }
 async function openBoard() {
-  const t = $("boardTable"); t.innerHTML = ""; $("boardNote").textContent = "Ачааллаж байна…";
+  const t = $("boardTable"), pod = $("boardPodium"), me = $("boardMe");
+  t.innerHTML = ""; pod.innerHTML = ""; me.innerHTML = ""; $("boardNote").textContent = "Ачааллаж байна…";
   $("board").classList.add("show");
+  const esc = (x) => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const coat = (id) => { const h = HORSES.find(x => x.id === id) || HORSES[0]; return { name: h.name, col: "rgb(" + h.body.map(v => Math.round(v * 255)).join(",") + ")" }; };
   try {
     const list = await Account.leaderboard();
     $("boardNote").textContent = list.length ? "" : "Одоохондоо бүртгэлтэй тоглогч алга. Анхных нь болоорой!";
-    list.forEach((p, i) => {
-      const tr = document.createElement("tr"); if (p.id === Account.uid) tr.className = "me";
-      const h = HORSES.find(x => x.id === p.horse);
-      const cells = [String(i + 1), String(p.nickname || "Тоглогч"), h ? h.name : "", String(p.highScore | 0)];
-      cells.forEach((c, j) => { const td = document.createElement("td"); td.textContent = c; if (j === 3 || j === 0) td.className = "num"; tr.append(td); });
-      t.append(tr);
-    });
+    const MED = ["🥇", "🥈", "🥉"], ORDER = [1, 0, 2];
+    // Шилдэг 3: тавцан
+    ORDER.forEach(i => { const p = list[i]; if (!p) return; const c = coat(p.horse);
+      const d = document.createElement("div"); d.className = "bd-pod p" + (i + 1) + (p.id === Account.uid ? " me" : "");
+      d.innerHTML = `<div class="bd-medal">${MED[i]}</div><div class="bd-pname">${esc(p.nickname || "Тоглогч")}</div>
+        <div class="bd-horse"><span class="bd-dot" style="background:${c.col}"></span>${esc(c.name)}</div>
+        <div class="bd-pscore">${(p.highScore | 0).toLocaleString("en-US")}</div><div class="bd-step">${i + 1}</div>`;
+      pod.append(d); });
+    // 4-өөс доош
+    list.slice(3).forEach((p, k) => { const i = k + 3, c = coat(p.horse);
+      const r = document.createElement("div"); r.className = "bd-row" + (p.id === Account.uid ? " me" : "");
+      r.innerHTML = `<span class="bd-rank">${i + 1}</span><span class="bd-name">${esc(p.nickname || "Тоглогч")}</span>
+        <span class="bd-horse"><span class="bd-dot" style="background:${c.col}"></span>${esc(c.name)}</span><span class="bd-score">${(p.highScore | 0).toLocaleString("en-US")}</span>`;
+      t.append(r); });
+    const mine = list.findIndex(p => p.id === Account.uid);
+    if (Account.uid) me.textContent = mine >= 0 ? `Таны байр: ${mine + 1}-р байр · ${(list[mine].highScore | 0).toLocaleString("en-US")} оноо` : "Та шилдэг 20-д хараахан ороогүй байна. Хичээгээрэй!";
   } catch (e) { $("boardNote").textContent = "Жагсаалтыг ачаалж чадсангүй."; }
 }
 $("helpBtn").onclick = () => { $("settings").classList.remove("show"); $("help").classList.add("show"); };
