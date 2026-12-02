@@ -174,7 +174,7 @@ FigSprite.load();
 // Саадын зурмал sprite-ууд (хонь, чоно, бүргэд ...). Зөвхөн зурдаг тул пикселийг уншихгүй — file:// дээр ч ажиллана.
 // ax, ay — кадр доторх зангуу цэг (px), X0, Y0 — тэр цэгийн байрлал (нэгж), u — нэг px хэдэн нэгж
 // ---------------------------------------------------------------------
-const OBS_SPR = {"sheep": {"frames": 4, "cw": 280, "ch": 213, "ax": 135.49, "ay": 211.66, "u": 0.00379, "X0": 0.0, "Y0": 0, "fps": 7}, "wolf": {"frames": 6, "cw": 380, "ch": 192, "ax": 176.45, "ay": 191.16, "u": 0.00474, "X0": 0.05, "Y0": 0, "fps": 12}, "eagle": {"frames": 4, "cw": 440, "ch": 502, "ax": 119.62, "ay": 229.54, "u": 0.00336, "X0": -0.5, "Y0": 1.24, "fps": 8}, "takhi": {"frames": 5, "cw": 320, "ch": 197, "ax": 134.64, "ay": 193.68, "u": 0.00567, "X0": 0.0, "Y0": 0, "fps": 11}, "camel": {"frames": 4, "cw": 380, "ch": 300, "ax": 187.71, "ay": 297.74, "u": 0.00661, "X0": 0.0, "Y0": 0, "fps": 6}};
+const OBS_SPR = {"sheep": {"frames": 4, "cw": 280, "ch": 213, "ax": 135.49, "ay": 211.66, "u": 0.00379, "X0": 0.0, "Y0": 0, "fps": 7}, "wolf": {"frames": 6, "cw": 380, "ch": 192, "ax": 176.45, "ay": 191.16, "u": 0.00474, "X0": 0.05, "Y0": 0, "fps": 12}, "eagle": {"frames": 4, "cw": 440, "ch": 502, "ax": 119.62, "ay": 229.54, "u": 0.00336, "X0": -0.5, "Y0": 1.24, "fps": 8}, "takhi": {"frames": 5, "cw": 320, "ch": 197, "ax": 134.64, "ay": 193.68, "u": 0.00567, "X0": 0.0, "Y0": 0, "fps": 11}, "camel": {"frames": 4, "cw": 380, "ch": 300, "ax": 187.71, "ay": 297.74, "u": 0.00661, "X0": 0.0, "Y0": 0, "fps": 6}, "bear": {"frames": 4, "cw": 400, "ch": 254, "ax": 189.0, "ay": 253.57, "u": 0.00522, "X0": 0.0, "Y0": 0.0, "fps": 6}, "marmot": {"frames": 4, "cw": 240, "ch": 248, "ax": 113.18, "ay": 246.57, "u": 0.00351, "X0": 0.0, "Y0": 0.0, "fps": 3}, "crow": {"frames": 4, "cw": 300, "ch": 206, "ax": 158.46, "ay": 108.46, "u": 0.00361, "X0": 0.0, "Y0": 1.2, "fps": 9}, "vulture": {"frames": 4, "cw": 340, "ch": 233, "ax": 175.3, "ay": 130.19, "u": 0.00443, "X0": 0.0, "Y0": 1.22, "fps": 6}, "goose": {"frames": 4, "cw": 320, "ch": 201, "ax": 169.62, "ay": 105.16, "u": 0.00362, "X0": 0.0, "Y0": 1.2, "fps": 8}};
 const ObSprite = {
   img: {}, ok: {},
   load() {
@@ -182,13 +182,72 @@ const ObSprite = {
   },
   has(k) { return !!this.ok[k]; },
   // ph — кадрын шилжилт (олон амьтан нэг зэрэг алхахгүй байхын тулд), dx — хэвтээ шилжилт (нэгж)
-  draw(c, k, t, ph = 0, dx = 0) {
+  draw(c, k, t, ph = 0, dx = 0, dy = 0, frames = null) {
     if (!this.ok[k]) return false;
-    const m = OBS_SPR[k], n = m.frames, f = Math.floor((((t || 0) * m.fps + ph) % n + n) % n);
-    c.save(); c.translate(m.X0 + dx, m.Y0); c.scale(m.u, -m.u);
+    const m = OBS_SPR[k], n = frames ? frames.length : m.frames;
+    let f = Math.floor((((t || 0) * m.fps + ph) % n + n) % n); if (frames) f = frames[f];
+    c.save(); c.translate(m.X0 + dx, m.Y0 + dy); c.scale(m.u, -m.u);
     c.drawImage(this.img[k], f * m.cw, 0, m.cw, m.ch, -m.ax, -m.ay, m.cw, m.ch);
     c.restore();
     return true;
   },
 };
 ObSprite.load();
+
+// ---------------------------------------------------------------------
+// Атлас: машин, чулуу, мод зэрэг хөдөлгөөнгүй саад, ар дэвсгэрийн барилга, дүрсүүд (img/props.webp)
+// ---------------------------------------------------------------------
+const ATLAS_R = {"kremlin": [0, 0, 208, 512], "tvTower": [210, 0, 159, 512], "liberty": [371, 0, 200, 512], "empireState": [573, 0, 173, 512], "goldenGate": [748, 0, 267, 512], "namsan": [1017, 0, 272, 498], "pagoda": [1291, 0, 233, 460], "pagodaJp": [1526, 0, 257, 450], "sakura": [0, 514, 434, 406], "stBasil": [436, 514, 260, 405], "tug": [698, 514, 116, 400], "torii": [816, 514, 461, 378], "templeHeaven": [1279, 514, 280, 367], "tower": [1561, 514, 196, 366], "dramaTheatre": [0, 922, 354, 358], "archers": [356, 922, 245, 340], "greatWall": [603, 922, 258, 284], "saxaul": [863, 922, 320, 281], "templeMuseum": [1185, 922, 341, 277], "ovoo": [1528, 922, 281, 268], "moto": [0, 1282, 320, 251], "stone": [322, 1282, 300, 242], "ger": [624, 1282, 337, 239], "natMuseum": [963, 1282, 337, 232], "wrestlers": [1302, 1282, 303, 222], "fuji": [0, 1535, 474, 221], "gerDistrict": [476, 1535, 398, 217], "govPalace": [876, 1535, 497, 215], "gyeongbok": [1375, 1535, 267, 198], "bus": [0, 1758, 460, 190], "hanok": [462, 1758, 268, 179], "herd": [732, 1758, 301, 175], "taxi": [1035, 1758, 360, 172], "log": [1397, 1758, 360, 167], "branch": [0, 1950, 371, 166], "car": [373, 1950, 360, 154], "river": [735, 1950, 377, 143], "snowpile": [1114, 1950, 340, 119]};
+// хуучин кодын зурагтай ижил хэмжээнд: [атласын нэр, x0, y0, өргөн, өндөр] (дүрсийн локал нэгжээр)
+const PROP_FIT = {"ger": ["ger", -1.04, 0, 2.08, 1.475], "wrestlers": ["wrestlers", -0.369, -0.02, 1.137, 0.833], "herd": ["herd", -0.299, -0.02, 1.347, 0.783], "tug": ["tug", -0.309, -0.017, 0.619, 2.133], "archers": ["archers", -0.112, -0.02, 0.625, 0.867], "govPalace": ["govPalace", -3.246, 0, 6.742, 2.917], "tower": ["tower", -0.678, 0, 1.34, 2.502], "natMuseum": ["natMuseum", -2.162, 0, 4.358, 3.0], "dramaTheatre": ["dramaTheatre", -1.36, 0, 2.719, 2.75], "templeMuseum": ["templeMuseum", -1.847, -0.017, 3.693, 3.0], "gerDistrict": ["gerDistrict", -1.783, 0, 3.515, 1.917], "greatWall": ["greatWall", -1.048, -0.02, 2.18, 2.4], "pagoda": ["pagoda", -1.068, -0.017, 2.136, 4.217], "templeHeaven": ["templeHeaven", -1.138, -0.017, 2.276, 2.983], "kremlin": ["kremlin", -1.273, -0.017, 2.546, 6.267], "stBasil": ["stBasil", -1.407, -0.017, 2.814, 4.383], "liberty": ["liberty", -0.924, -0.017, 1.849, 4.733], "empireState": ["empireState", -1.2, 0, 2.4, 7.103], "goldenGate": ["goldenGate", -1.121, 0, 2.242, 4.3], "gyeongbok": ["gyeongbok", -2.124, -0.017, 4.248, 3.15], "namsan": ["namsan", -1.684, -1.2, 3.368, 6.167], "hanok": ["hanok", -1.085, -0.017, 2.171, 1.45], "fuji": ["fuji", -3.753, 0, 7.507, 3.5], "torii": ["torii", -1.372, -0.017, 2.744, 2.25], "sakura": ["sakura", -1.182, -0.02, 2.38, 2.226], "pagodaJp": ["pagodaJp", -1.08, -0.017, 2.16, 3.782], "ovoo": ["ovoo", -0.742, -0.017, 1.5, 1.431], "ovooWorship": ["ovoo", -0.538, -0.017, 1.643, 1.567]};
+const OBS_FIT = {"car": [1.78, 0], "taxi": [1.7, 0], "bus": [2.7, 0], "moto": [1.45, 0], "stone": [0.95, 0], "log": [1.75, 0], "snowpile": [1.45, -0.02, 0.66], "branch": [1.6, 0.95], "saxaul": [1.02, -0.02], "river": [1.9, -0.1, 0.24]};
+const AtlasSprite = {
+  img: null, ok: false, cars: {},
+  load() { const im = new Image(); im.onload = () => { this.ok = true; }; im.src = "img/props.webp"; this.img = im; },
+  // (x0, y0) — зүүн доод булан, w×h — хэмжээ (локал нэгж, y дээш)
+  draw(c, name, x0, y0, w, h, src) {
+    const r = ATLAS_R[name]; if (!r) return;
+    c.save(); c.translate(x0, y0 + h); c.scale(w / r[2], -h / r[3]);
+    if (src) c.drawImage(src, 0, 0); else c.drawImage(this.img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+    c.restore();
+  },
+  // Саадыг газар дээр голлуулж зурна
+  obs(c, name, src) {
+    const f = OBS_FIT[name], r = ATLAS_R[name]; if (!f || !r) return;
+    const w = f[0], h = f[2] || w * r[3] / r[2];
+    this.draw(c, name, -w / 2, f[1], w, h, src);
+  },
+  // Машины өнгийг сольсон хувилбар (улаан будгийг тухайн өнгөөр). Пиксел уншиж чадахгүй бол улаанаар нь
+  car(color) {
+    if (!color || /^#c0392b$/i.test(color)) return null;
+    if (this.cars[color] !== undefined) return this.cars[color];
+    let cv = null;
+    try {
+      const r = ATLAS_R.car; cv = document.createElement("canvas"); cv.width = r[2]; cv.height = r[3];
+      const g = cv.getContext("2d"); g.drawImage(this.img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+      const d = g.getImageData(0, 0, r[2], r[3]), p = d.data;
+      const T = [parseInt(color.slice(1, 3), 16) / 255, parseInt(color.slice(3, 5), 16) / 255, parseInt(color.slice(5, 7), 16) / 255];
+      for (let i = 0; i < p.length; i += 4) {
+        const R = p[i], G = p[i + 1], B = p[i + 2], mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+        if (!p[i + 3] || mx < 50 || R !== mx || (mx - mn) / mx < 0.45 || Math.max(G, B) > R * 0.62) continue;   // зөвхөн улаан будаг
+        const k = (0.299 * R + 0.587 * G + 0.114 * B) / 255 / 0.3;
+        p[i] = Math.min(255, T[0] * k * 255); p[i + 1] = Math.min(255, T[1] * k * 255); p[i + 2] = Math.min(255, T[2] * k * 255);
+      }
+      g.putImageData(d, 0, 0);
+    } catch (e) { cv = null; }
+    this.cars[color] = cv;
+    return cv;
+  },
+  // Ар дэвсгэрийн хуучин зургуудыг шинэ зургаар солино (бүх скрипт ачаалагдсаны дараа)
+  install() {
+    if (typeof PROP_FN === "undefined") return;
+    for (const k in PROP_FIT) {
+      const orig = PROP_FN[k]; if (!orig || orig.__spr) continue;
+      const [name, x0, y0, w, h] = PROP_FIT[k];
+      const fn = (c, t) => { if (AtlasSprite.ok) AtlasSprite.draw(c, name, x0, y0, w, h); else orig(c, t); };
+      fn.__spr = true; PROP_FN[k] = fn;
+    }
+  },
+};
+AtlasSprite.load();
+window.addEventListener("load", () => AtlasSprite.install());

@@ -36,28 +36,30 @@ const obHeight = o => o.type === "marmot" ? (marmotUp(o) ? 0.8 : 0.12) : OB[o.ty
 function drawObstacle(type, P, t, o) {
   const R = P.r, E = P.e;
   switch (type) {
-    case "stone": R(0, 0.35, 0.9, 0.7, "#80808a"); R(-0.05, 0.62, 0.55, 0.25, "#9e9ea3"); break;
+    case "stone": if (AtlasSprite.ok) P.path(c => AtlasSprite.obs(c, "stone")); else { R(0, 0.35, 0.9, 0.7, "#80808a"); R(-0.05, 0.62, 0.55, 0.25, "#9e9ea3"); } break;
     case "sheep": P.path(c => { if (!ObSprite.draw(c, "sheep", t, o ? o.t * 3 : 0)) drawSheep(c, t, o ? o.t * 3 : 0); }); break;
     case "wolf": P.path(c => { if (!ObSprite.draw(c, "wolf", t)) drawWolf(c, t); }); break;
     case "wolfpack": P.path(c => {
       if (ObSprite.has("wolf")) { ObSprite.draw(c, "wolf", t, 2.5, 0.62); ObSprite.draw(c, "wolf", t, 0, -0.55); return; }
       c.save(); c.translate(0.6, 0); drawWolf(c, t, 1.3); c.restore(); c.save(); c.translate(-0.55, 0); drawWolf(c, t); c.restore(); }); break;
     case "eagle": P.path(c => { if (!ObSprite.draw(c, "eagle", t)) drawBird(c, t, BIRDS.eagle); }); break;
-    case "vulture": P.path(c => drawBird(c, t, BIRDS.vulture)); break;
-    case "log": P.path(c => drawLog(c)); break;
-    case "bear": P.path(c => drawBear(c, t)); break;
-    case "crow": P.path(c => drawBird(c, t, BIRDS.crow)); break;
-    case "snowpile": P.path(c => drawSnowpile(c)); break;
-    case "branch": P.path(c => drawBranch(c, t)); break;
-    case "river": P.path(c => drawRiver(c, t)); break;
-    case "marmot": P.path(c => drawMarmot(c, o ? marmotUp(o) : true)); break;
-    case "geese": P.path(c => { c.save(); c.translate(-0.35, -0.02); drawBird(c, t, BIRDS.goose); c.restore(); c.save(); c.translate(0.38, 0.08); drawBird(c, t, { ...BIRDS.goose, ph: 1.7 }); c.restore(); }); break;
-    case "saxaul": P.path(c => drawSaxaul(c)); break;
+    case "vulture": P.path(c => { if (!ObSprite.draw(c, "vulture", t)) drawBird(c, t, BIRDS.vulture); }); break;
+    case "log": P.path(c => AtlasSprite.ok ? AtlasSprite.obs(c, "log") : drawLog(c)); break;
+    case "bear": P.path(c => { if (!ObSprite.draw(c, "bear", t)) drawBear(c, t); }); break;
+    case "crow": P.path(c => { if (!ObSprite.draw(c, "crow", t)) drawBird(c, t, BIRDS.crow); }); break;
+    case "snowpile": P.path(c => AtlasSprite.ok ? AtlasSprite.obs(c, "snowpile") : drawSnowpile(c)); break;
+    case "branch": P.path(c => AtlasSprite.ok ? AtlasSprite.obs(c, "branch") : drawBranch(c, t)); break;
+    case "river": P.path(c => AtlasSprite.ok ? AtlasSprite.obs(c, "river") : drawRiver(c, t)); break;
+    case "marmot": P.path(c => { const up = o ? marmotUp(o) : true; if (!(up && ObSprite.draw(c, "marmot", t, 0, 0, 0, [0, 1]))) drawMarmot(c, up); }); break;
+    case "geese": P.path(c => {
+      if (ObSprite.has("goose")) { ObSprite.draw(c, "goose", t, 1.7, 0.4, 0.08); ObSprite.draw(c, "goose", t, 0, -0.38, -0.04); return; }
+      c.save(); c.translate(-0.35, -0.02); drawBird(c, t, BIRDS.goose); c.restore(); c.save(); c.translate(0.38, 0.08); drawBird(c, t, { ...BIRDS.goose, ph: 1.7 }); c.restore(); }); break;
+    case "saxaul": P.path(c => AtlasSprite.ok ? AtlasSprite.obs(c, "saxaul") : drawSaxaul(c)); break;
     case "horse": P.path(c => { if (!ObSprite.draw(c, "takhi", t)) drawTakhi(c, t); }); break;
-    case "moto": P.path(c => drawMoto(c, t)); break;
-    case "car": P.path(c => drawCar(c, t, o && o.color)); break;
-    case "taxi": P.path(c => drawTaxi(c, t)); break;
-    case "bus": P.path(c => drawBus(c, t)); break;
+    case "moto": P.path(c => AtlasSprite.ok ? AtlasSprite.obs(c, "moto") : drawMoto(c, t)); break;
+    case "car": P.path(c => AtlasSprite.ok ? AtlasSprite.obs(c, "car", AtlasSprite.car(o && o.color)) : drawCar(c, t, o && o.color)); break;
+    case "taxi": P.path(c => AtlasSprite.ok ? AtlasSprite.obs(c, "taxi") : drawTaxi(c, t)); break;
+    case "bus": P.path(c => AtlasSprite.ok ? AtlasSprite.obs(c, "bus") : drawBus(c, t)); break;
     case "camel": P.path(c => { if (!ObSprite.draw(c, "camel", t)) drawCamel(c, t); }); break;
   }
 }
