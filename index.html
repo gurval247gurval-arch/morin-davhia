@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Морин давхиа">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Морин давхиа — DDA arcade</title>
-<link rel="stylesheet" href="css/style.css?v=12.02-r">
+<link rel="stylesheet" href="css/style.css?v=12.02-s">
 </head>
 <body>
 <div id="wrap">
@@ -32,9 +32,10 @@
     <h1>МОРИН ДАВХИА</h1>
     <div class="sub">Тал нутгаар давхиж, саад даван, оноо цуглуул</div>
     <button id="playBtn">ТОГЛОХ</button>
-    <div class="mrow"><button id="shopBtn" class="secondary">Дэлгүүр</button><button id="quizBtn" class="secondary">Танин мэдэхүй</button></div>
-    <div class="mrow"><button id="dailyBtn" class="secondary">Өдрийн сорилт</button><button id="albumBtn" class="secondary">Цомог</button></div>
-    <div class="mrow"><button id="settingsBtn" class="secondary">⚙ Тохиргоо</button></div>
+    <div class="mrow"><button id="shopBtn" class="secondary">Дэлгүүр</button><button id="trainBtn" class="secondary">🐎 Уяа сойлго</button><button id="quizBtn" class="secondary">Танин мэдэхүй</button></div>
+    <div class="mrow"><button id="dailyBtn" class="secondary">Өдрийн сорилт</button><button id="coatsBtn" class="secondary">🎨 Зүс</button><button id="albumBtn" class="secondary">Цомог</button></div>
+    <div class="mrow"><button id="medalsBtn" class="secondary">🏅 Медаль</button><button id="settingsBtn" class="secondary">⚙ Тохиргоо</button></div>
+    <div id="seasonNote"><span id="menuTitle"></span> <span id="seasonText"></span></div>
     <div id="vsNote" class="hint"></div>
     <div id="dailyToast"></div>
     <div class="wallet" id="menuWallet">Зоос: 0</div>
@@ -197,12 +198,37 @@
         <div class="bd-title">🏆 Шилдэг тоглогчид</div>
         <button class="bd-x" id="boardClose" aria-label="Хаах">✕</button>
       </div>
+      <div class="bd-tabs"><button id="bdTabP" class="active">Тоглогчид</button><button id="bdTabA">Аймгууд</button></div>
       <div class="bd-podium" id="boardPodium"></div>
       <div class="bd-list" id="boardTable"></div>
       <div class="bd-me" id="boardMe"></div>
       <div class="hint" id="boardNote"></div>
     </div>
   </div>
+
+  <div id="train" class="overlay">
+    <div class="big">🐎 Уяа сойлго</div>
+    <div class="wallet" id="trainWallet"></div>
+    <div class="tr-wrap"><div id="trainHorse"></div><div id="trainList"></div></div>
+    <div class="hint">Сойлго бүх мориндоо үйлчилнэ. Морины өөрийн чадвар дээр нэмэгдэнэ.</div>
+    <button id="trainClose" class="secondary small" style="min-width:200px">Буцах</button>
+  </div>
+  <div id="coats" class="overlay">
+    <div class="big">🎨 Морины зүсний цомог</div>
+    <div class="hint" id="coatStat"></div>
+    <div id="coatGrid"></div>
+    <button id="coatsClose" class="secondary small" style="min-width:200px">Буцах</button>
+  </div>
+  <div id="medals" class="overlay">
+    <div class="big">🏅 Цол, медаль</div>
+    <div id="medTitle"></div>
+    <div class="md-aimag">Миний аймаг: <select id="aimagSel"></select></div>
+    <div class="hint" id="medStats"></div>
+    <div class="hint" id="medCount"></div>
+    <div id="medGrid"></div>
+    <button id="medalsClose" class="secondary small" style="min-width:200px">Буцах</button>
+  </div>
+  <div id="progToast"></div>
 
   <div id="shop" class="overlay">
     <div class="big">Дэлгүүр</div>
@@ -284,41 +310,42 @@
   </div>
 </div>
 
-<script src="js/config.js?v=12.02-r"></script>
-<script src="js/dda.js?v=12.02-r"></script>
-<script src="js/storage.js?v=12.02-r"></script>
-<script src="js/events.js?v=12.02-r"></script>
-<script src="js/render.js?v=12.02-r"></script>
-<script src="js/audio.js?v=12.02-r"></script>
-<script src="js/fx.js?v=12.02-r"></script>
-<script src="js/input.js?v=12.02-r"></script>
-<script src="js/art.js?v=12.02-r"></script>
-<script src="js/animals.js?v=12.02-r"></script>
-<script src="js/objects.js?v=12.02-r"></script>
-<script src="js/culture.js?v=12.02-r"></script>
-<script src="js/newyear.js?v=12.02-r"></script>
-<script src="js/quiz.js?v=12.02-r"></script>
-<script src="js/extras.js?v=12.02-r"></script>
-<script src="js/shop.js?v=12.02-r"></script>
-<script src="js/skins.js?v=12.02-r"></script>
-<script src="js/sprites.js?v=12.02-r"></script>
-<script src="js/player.js?v=12.02-r"></script>
-<script src="js/obstacles.js?v=12.02-r"></script>
-<script src="js/difficulty.js?v=12.02-r"></script>
-<script src="js/score.js?v=12.02-r"></script>
-<script src="js/logger.js?v=12.02-r"></script>
-<script src="js/maps.js?v=12.02-r"></script>
-<script src="js/countries.js?v=12.02-r"></script>
-<script src="js/scenery.js?v=12.02-r"></script>
-<script src="js/surprises.js?v=12.02-r"></script>
-<script src="js/firebase-config.js?v=12.02-r"></script>
-<script src="js/firebasedb.js?v=12.02-r"></script>
-<script src="js/localdb.js?v=12.02-r"></script>
-<script src="js/account.js?v=12.02-r"></script>
-<script src="js/game.js?v=12.02-r"></script>
-<script src="js/ui.js?v=12.02-r"></script>
-<script src="js/hud.js?v=12.02-r"></script>
-<script src="js/main.js?v=12.02-r"></script>
+<script src="js/config.js?v=12.02-s"></script>
+<script src="js/dda.js?v=12.02-s"></script>
+<script src="js/storage.js?v=12.02-s"></script>
+<script src="js/events.js?v=12.02-s"></script>
+<script src="js/render.js?v=12.02-s"></script>
+<script src="js/audio.js?v=12.02-s"></script>
+<script src="js/fx.js?v=12.02-s"></script>
+<script src="js/input.js?v=12.02-s"></script>
+<script src="js/art.js?v=12.02-s"></script>
+<script src="js/animals.js?v=12.02-s"></script>
+<script src="js/objects.js?v=12.02-s"></script>
+<script src="js/culture.js?v=12.02-s"></script>
+<script src="js/newyear.js?v=12.02-s"></script>
+<script src="js/quiz.js?v=12.02-s"></script>
+<script src="js/extras.js?v=12.02-s"></script>
+<script src="js/shop.js?v=12.02-s"></script>
+<script src="js/skins.js?v=12.02-s"></script>
+<script src="js/sprites.js?v=12.02-s"></script>
+<script src="js/player.js?v=12.02-s"></script>
+<script src="js/obstacles.js?v=12.02-s"></script>
+<script src="js/difficulty.js?v=12.02-s"></script>
+<script src="js/score.js?v=12.02-s"></script>
+<script src="js/logger.js?v=12.02-s"></script>
+<script src="js/maps.js?v=12.02-s"></script>
+<script src="js/countries.js?v=12.02-s"></script>
+<script src="js/scenery.js?v=12.02-s"></script>
+<script src="js/surprises.js?v=12.02-s"></script>
+<script src="js/firebase-config.js?v=12.02-s"></script>
+<script src="js/firebasedb.js?v=12.02-s"></script>
+<script src="js/localdb.js?v=12.02-s"></script>
+<script src="js/account.js?v=12.02-s"></script>
+<script src="js/game.js?v=12.02-s"></script>
+<script src="js/ui.js?v=12.02-s"></script>
+<script src="js/hud.js?v=12.02-s"></script>
+<script src="js/progress.js?v=12.02-s"></script>
+<script src="js/main.js?v=12.02-s"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

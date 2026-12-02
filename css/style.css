@@ -176,3 +176,36 @@ body.festive #menu h1 { text-shadow: 0 0 16px rgba(160, 210, 255, .55), 0 3px 0 
 .bd-me { flex: none; font-size: 13px; color: #cfe0ff; }
 .bd-me:empty { display: none; }
 @media (max-height: 430px) { .bd-pname { font-size: 13px; } .bd-pscore { font-size: 14px; } .bd-row { padding: 5px 8px; font-size: 13.5px; } .bd-card { gap: 5px; padding: 8px 12px; } }
+
+/* ---------- Ахиц: уяа сойлго, зүс, медаль ---------- */
+#train, #coats, #medals { background: rgba(15, 22, 33, .97); overflow-y: auto; justify-content: flex-start; }
+.tr-wrap { display: flex; gap: 14px; align-items: center; width: min(94vw, 760px); }
+#trainHorse canvas { width: 200px; height: 150px; border-radius: 12px; background: linear-gradient(#8cc7f2, #bfe0f7 70%, #6bad4d 70%); }
+#trainList { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.tr-row { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.07); border-radius: 12px; padding: 8px 10px; text-align: left; }
+.tr-ic { font-size: 26px; width: 34px; text-align: center; }
+.tr-mid { flex: 1; min-width: 0; }
+.tr-name { font-weight: 800; } .tr-lv { color: #ffd35c; font-size: 13px; margin-left: 4px; }
+.tr-pips { display: flex; gap: 4px; margin: 3px 0; } .pip { width: 22px; height: 7px; border-radius: 4px; background: rgba(255,255,255,.18); } .pip.on { background: linear-gradient(90deg, #ffd35c, #f2a22a); }
+.tr-desc { font-size: 12px; opacity: .8; }
+.tr-row button { min-width: 120px; margin: 0; }
+#coatGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; width: min(94vw, 900px); }
+#coatGrid .card canvas { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+#coatGrid .card.locked { opacity: .75; }
+#medTitle .md-title { font-size: 22px; font-weight: 900; color: #ffd35c; } #medTitle .md-next { font-size: 13px; opacity: .85; }
+.md-aimag { font-size: 14px; } .md-aimag select { font-size: 15px; padding: 5px 8px; border-radius: 8px; background: #22314d; color: #fff; border: 1px solid #c99a2a; }
+#medGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; width: min(94vw, 860px); }
+.md-card { background: rgba(255,255,255,.06); border: 2px solid rgba(255,255,255,.1); border-radius: 12px; padding: 8px; filter: grayscale(1); opacity: .65; }
+.md-card.got { filter: none; opacity: 1; border-color: #c99a2a; background: linear-gradient(180deg, rgba(255,211,92,.16), rgba(255,255,255,.04)); }
+.md-ic { font-size: 28px; } .md-name { font-weight: 800; font-size: 14px; } .md-desc { font-size: 12px; opacity: .8; } .md-rw { font-size: 12px; color: #ffd35c; margin-top: 3px; }
+#menuTitle { color: #ffd35c; font-weight: 700; }
+#seasonNote { font-size: 13px; color: #ffe9a8; background: rgba(201,154,42,.18); border: 1px solid rgba(201,154,42,.5); border-radius: 10px; padding: 4px 10px; max-width: 92vw; }
+#seasonNote { font-size: 12.5px; padding: 3px 10px; }
+#progToast { position: fixed; left: 50%; top: 12px; transform: translate(-50%, -150%); background: #1c2a44; border: 2px solid #c99a2a; color: #ffe27a; font-weight: 800;
+  padding: 8px 16px; border-radius: 12px; z-index: 50; transition: transform .35s; pointer-events: none; max-width: 90vw; }
+#progToast.show { transform: translate(-50%, 0); }
+.bd-tabs { display: flex; gap: 6px; justify-content: center; flex: none; }
+.bd-tabs button { min-width: 0; padding: 5px 16px; font-size: 14px; border-radius: 20px; margin: 0; background: rgba(255,255,255,.1); color: #fff; box-shadow: none; border: none; }
+.bd-tabs button.active { background: #c99a2a; color: #1a1205; font-weight: 800; }
+.bd-ttl { display: block; font-size: 11px; font-weight: 600; color: #b9c8e6; opacity: .9; }
+@media (max-height: 430px) { .tr-wrap { flex-direction: column; } #trainHorse canvas { width: 150px; height: 112px; } }

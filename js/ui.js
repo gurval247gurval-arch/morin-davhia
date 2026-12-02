@@ -9,7 +9,7 @@ function refreshMenu() {
   $("menuWallet").textContent = `Зоос: ${Shop.wallet} · Газар: ${Shop.map.name}`;
   const armed = PERKS.filter(p => p.kind === "once" && Shop.armed[p.id] && (Shop.inv[p.id] | 0) > 0).map(p => p.icon + " " + p.name);
   $("menuPerks").textContent = armed.length ? "Дараагийн тоглолтод: " + armed.join(", ") : "";
-  $("pid").textContent = "Оролцогч: " + Logger.pid + " · хувилбар 12.02-r";
+  $("pid").textContent = "Оролцогч: " + Logger.pid + " · хувилбар 12.02-s";
   $("condBtn").textContent = Game.selectedAdaptive ? "Хувилбар: A — DDA" : "Хувилбар: B — Тогтмол";
   if (typeof Race !== "undefined") {
     $("modeBtn").textContent = Race.mode === "race" ? "Горим: Наадам" : "Горим: Энгийн";
@@ -102,7 +102,7 @@ async function openBoard() {
   t.innerHTML = ""; pod.innerHTML = ""; me.innerHTML = ""; $("boardNote").textContent = "Ачааллаж байна…";
   $("board").classList.add("show");
   const esc = (x) => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const coat = (id) => { const h = HORSES.find(x => x.id === id) || HORSES[0]; return { name: h.name, col: "rgb(" + h.body.map(v => Math.round(v * 255)).join(",") + ")" }; };
+  const coat = (id) => { const h = HORSES.find(x => x.id === id) || (typeof COATS !== "undefined" && COATS.find(x => x.id === id)) || HORSES[0]; return { name: h.name, col: "rgb(" + h.body.map(v => Math.round(v * 255)).join(",") + ")" }; };
   try {
     const list = await Account.leaderboard();
     $("boardNote").textContent = list.length ? "" : "Одоохондоо бүртгэлтэй тоглогч алга. Анхных нь болоорой!";
@@ -117,7 +117,7 @@ async function openBoard() {
     // 4-өөс доош
     list.slice(3).forEach((p, k) => { const i = k + 3, c = coat(p.horse);
       const r = document.createElement("div"); r.className = "bd-row" + (p.id === Account.uid ? " me" : "");
-      r.innerHTML = `<span class="bd-rank">${i + 1}</span><span class="bd-name">${esc(p.nickname || "Тоглогч")}</span>
+      r.innerHTML = `<span class="bd-rank">${i + 1}</span><span class="bd-name">${esc(p.nickname || "Тоглогч")}${typeof titleFor === "function" ? `<span class="bd-ttl">${esc(titleFor(p.highScore))}${p.aimag ? " · " + esc(p.aimag) : ""}</span>` : ""}</span>
         <span class="bd-horse"><span class="bd-dot" style="background:${c.col}"></span>${esc(c.name)}</span><span class="bd-score">${(p.highScore | 0).toLocaleString("en-US")}</span>`;
       t.append(r); });
     const mine = list.findIndex(p => p.id === Account.uid);

@@ -26,12 +26,13 @@ service cloud.firestore {
     match /players/{uid} {
       allow read: if true;
       allow create, update: if isMember(uid)
-        && request.resource.data.keys().hasOnly(["nickname", "highScore", "horse", "rider", "runs", "updatedAt"])
+        && request.resource.data.keys().hasOnly(["nickname", "highScore", "horse", "rider", "runs", "updatedAt", "aimag"])
         && str(request.resource.data.nickname, 16) && request.resource.data.nickname.size() >= 2
         && request.resource.data.highScore is int && request.resource.data.highScore >= 0
         && str(request.resource.data.horse, 32) && str(request.resource.data.rider, 32)
         && request.resource.data.runs is int && request.resource.data.runs >= 0
-        && str(request.resource.data.updatedAt, 40);
+        && str(request.resource.data.updatedAt, 40)
+        && (!("aimag" in request.resource.data) || str(request.resource.data.aimag, 24));
       allow delete: if isMember(uid);
     }
 
