@@ -36,17 +36,222 @@ const RELICS = [
   { id: "yatga", name: "Ятга", fact: "Олон утастай, хуруугаар тоглодог уламжлалт хөгжим." },
   { id: "ayaga", name: "Мөнгөн аяга", fact: "Айраг, сүүг мөнгөн аягаар хүндэтгэн барьдаг." },
 ];
+// ---------- Үнэт зүйлсийн нарийвчилсан зураг ----------
+// c: y дээш, хэмжээ ~1 нэгж, төв (0, 0.5). Зураг нь (-0.75…0.75, 0…1) хүрээнд багтана.
+const RL = {
+  lin(c, x0, y0, x1, y1, stops) { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; },
+  rad(c, x, y, r0, r1, stops) { const g = c.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; },
+  fill(c, style, line, lw = 0.015) { c.fillStyle = style; c.fill(); if (line) { c.lineWidth = lw; c.strokeStyle = line; c.stroke(); } },
+  line(c, pts, w, col, cap = "round") { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.lineWidth = w; c.lineCap = cap; c.lineJoin = "round"; c.strokeStyle = col; c.stroke(); },
+  dot(c, x, y, r, col) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = col; c.fill(); },
+  shine(c, x, y, rx, ry, rot = -0.5, a = 0.55) { c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); c.fillStyle = `rgba(255,255,255,${a})`; c.fill(); },
+  GOLD: [[0, "#fff1b0"], [0.35, "#f2c64a"], [0.7, "#b8861c"], [1, "#7a5510"]],
+  SILVER: [[0, "#ffffff"], [0.35, "#dfe4ec"], [0.7, "#9aa3b2"], [1, "#5d6675"]],
+  // Өлзий хээний энгийн хувилбар: ромбо, цэгүүд
+  hee(c, x0, x1, y, h, col) {
+    const n = Math.max(3, Math.round((x1 - x0) / (h * 1.6))), w = (x1 - x0) / n;
+    for (let i = 0; i < n; i++) {
+      const cx = x0 + w * (i + 0.5);
+      c.beginPath(); c.moveTo(cx, y + h / 2); c.lineTo(cx + w * 0.32, y); c.lineTo(cx, y - h / 2); c.lineTo(cx - w * 0.32, y); c.closePath();
+      c.lineWidth = h * 0.18; c.strokeStyle = col; c.stroke(); RL.dot(c, cx, y, h * 0.12, col);
+    }
+  },
+};
 function drawRelicIcon(c, id, t) {
-  // c: y дээш, хэмжээ ~1 нэгж, төв (0, 0.5)
-  const gold = "#e8b830", silver = "#d9dde4", wood = "#8a5a2a";
-  if (id === "shagai") { ball(c, 0, 0.5, 0.36, 0.26, "#f2e6cc", 0, 1.3, 0.7); oval(c, -0.12, 0.52, 0.08, 0.06, "#c9b08a"); oval(c, 0.14, 0.46, 0.06, 0.05, "#c9b08a"); }
-  else if (id === "huurug") { ball(c, 0, 0.42, 0.24, 0.3, "#3f9a7a", 0, 1.4, 0.6); form(c, [[-0.07, 0.7], [-0.07, 0.8], [0.07, 0.8], [0.07, 0.7]], "#c2281e", { line: 0 }); oval(c, 0, 0.84, 0.09, 0.05, "#d94a3a"); }
-  else if (id === "huur") { form(c, [[-0.2, 0.05], [-0.22, 0.4], [0.22, 0.4], [0.2, 0.05]], wood, { line: 0.01 }); stroke(c, [[0, 0.4], [0, 0.85]], 0.06, "#5a3a1a", false); ball(c, 0.06, 0.92, 0.09, 0.07, "#5a3a1a", 0.4); stroke(c, [[-0.03, 0.08], [-0.03, 0.85]], 0.01, "#eee"); stroke(c, [[0.03, 0.08], [0.03, 0.85]], 0.01, "#eee"); }
-  else if (id === "emeel") { form(c, [[-0.4, 0.3], [-0.3, 0.6], [-0.1, 0.45], [0.15, 0.45], [0.32, 0.62], [0.4, 0.3]], "#b8301f", { line: 0.01 }); stroke(c, [[-0.36, 0.33], [0, 0.3], [0.36, 0.33]], 0.05, silver); for (const x of [-0.2, 0, 0.2]) oval(c, x, 0.33, 0.035, 0.035, gold); }
-  else if (id === "tashuur") { stroke(c, [[-0.35, 0.15], [0.15, 0.65]], 0.07, wood, false); stroke(c, [[0.15, 0.65], [0.3, 0.85], [0.42, 0.7], [0.36, 0.55]], 0.025, "#3a2a1a"); oval(c, -0.35, 0.15, 0.05, 0.05, silver); }
-  else if (id === "toono") { c.beginPath(); c.arc(0, 0.5, 0.36, 0, Math.PI * 2); c.lineWidth = 0.08; c.strokeStyle = "#c2281e"; c.stroke(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + (t || 0) * 0.2; stroke(c, [[0, 0.5], [Math.cos(a) * 0.33, 0.5 + Math.sin(a) * 0.33]], 0.04, "#e8a030", false); } oval(c, 0, 0.5, 0.08, 0.08, gold); }
-  else if (id === "yatga") { form(c, [[-0.45, 0.3], [-0.42, 0.42], [0.42, 0.5], [0.45, 0.38]], wood, { line: 0.01 }); for (let k = 0; k < 6; k++) stroke(c, [[-0.38, 0.38 + k * 0.004], [0.4, 0.44 + k * 0.004]], 0.006, "#f4f1ea", false); for (let k = 0; k < 6; k++) oval(c, -0.25 + k * 0.1, 0.42 + k * 0.007, 0.02, 0.03, gold); }
-  else if (id === "ayaga") { form(c, [[-0.32, 0.6], [-0.22, 0.25], [0.22, 0.25], [0.32, 0.6]], silver, { line: 0.01 }); stroke(c, [[-0.32, 0.6], [0.32, 0.6]], 0.04, gold, false); stroke(c, [[-0.26, 0.4], [0.26, 0.4]], 0.02, gold, false); }
+  const R = RL;
+  c.save(); c.lineJoin = "round"; c.lineCap = "round";
+  if (id === "shagai") {
+    // Хоёр шагай: том нь «морь» талаараа, жижиг нь «хонь» талаараа
+    const bone = (x, y, s, rot) => {
+      c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
+      c.beginPath();
+      c.moveTo(-0.42, 0.02);
+      c.bezierCurveTo(-0.5, 0.22, -0.36, 0.36, -0.2, 0.3);
+      c.bezierCurveTo(-0.1, 0.27, -0.05, 0.36, 0.06, 0.36);
+      c.bezierCurveTo(0.3, 0.38, 0.5, 0.24, 0.46, 0.02);
+      c.bezierCurveTo(0.44, -0.2, 0.26, -0.3, 0.06, -0.26);
+      c.bezierCurveTo(-0.04, -0.24, -0.1, -0.3, -0.22, -0.28);
+      c.bezierCurveTo(-0.4, -0.26, -0.46, -0.12, -0.42, 0.02);
+      c.closePath();
+      R.fill(c, R.rad(c, -0.1, 0.14, 0.02, 0.6, [[0, "#fffaf0"], [0.5, "#efdfbd"], [1, "#b99a68"]]), "#7d6440", 0.018);
+      // ховил, хотгор
+      c.beginPath(); c.ellipse(-0.2, 0.02, 0.1, 0.14, 0.3, 0, Math.PI * 2); c.fillStyle = R.rad(c, -0.2, 0.02, 0.01, 0.14, [[0, "#9c7c4c"], [1, "rgba(200,170,120,0.2)"]]); c.fill();
+      c.beginPath(); c.ellipse(0.2, -0.02, 0.12, 0.08, -0.2, 0, Math.PI * 2); c.fillStyle = R.rad(c, 0.2, -0.02, 0.01, 0.12, [[0, "#a78553"], [1, "rgba(200,170,120,0.15)"]]); c.fill();
+      c.beginPath(); c.moveTo(-0.02, 0.3); c.quadraticCurveTo(0.04, 0.02, -0.04, -0.22); c.lineWidth = 0.02; c.strokeStyle = "rgba(120,90,50,.6)"; c.stroke();
+      R.shine(c, 0.12, 0.2, 0.12, 0.04, -0.2, 0.7);
+      c.restore();
+    };
+    bone(-0.12, 0.42, 1.05, -0.12);
+    bone(0.44, 0.2, 0.55, 0.5);
+  } else if (id === "huurug") {
+    // Хаш чулуун хөөрөг, шүрэн таглаа, алтан хүзүүвч
+    c.beginPath();
+    c.moveTo(-0.1, 0.74); c.bezierCurveTo(-0.32, 0.72, -0.36, 0.5, -0.33, 0.36);
+    c.bezierCurveTo(-0.3, 0.16, -0.18, 0.06, 0, 0.06); c.bezierCurveTo(0.18, 0.06, 0.3, 0.16, 0.33, 0.36);
+    c.bezierCurveTo(0.36, 0.5, 0.32, 0.72, 0.1, 0.74); c.closePath();
+    R.fill(c, R.rad(c, -0.1, 0.5, 0.02, 0.45, [[0, "#9be0c0"], [0.45, "#2f9e74"], [1, "#0f4f3a"]]), "#0b3a2b", 0.018);
+    // хашийн судал
+    c.globalAlpha = 0.35; R.line(c, [[-0.24, 0.3], [-0.08, 0.38], [0.06, 0.28], [0.22, 0.34]], 0.015, "#e8fff4"); R.line(c, [[-0.2, 0.52], [0, 0.46], [0.18, 0.56]], 0.01, "#e8fff4"); c.globalAlpha = 1;
+    // гол хэсгийн алтан хээтэй дугуй
+    c.beginPath(); c.ellipse(0, 0.4, 0.13, 0.16, 0, 0, Math.PI * 2); c.lineWidth = 0.025; c.strokeStyle = R.lin(c, -0.13, 0.5, 0.13, 0.3, R.GOLD); c.stroke();
+    R.dot(c, 0, 0.4, 0.035, "#e8b830");
+    R.shine(c, -0.18, 0.5, 0.05, 0.12, 0.3, 0.45);
+    // хүзүү, хүзүүвч
+    c.beginPath(); c.rect(-0.1, 0.72, 0.2, 0.07); R.fill(c, R.lin(c, -0.1, 0, 0.1, 0, R.GOLD), "#6b4a0c", 0.01);
+    R.hee(c, -0.09, 0.09, 0.755, 0.04, "#7a5510");
+    // шүрэн таглаа
+    c.beginPath(); c.ellipse(0, 0.84, 0.11, 0.07, 0, 0, Math.PI * 2); R.fill(c, R.rad(c, -0.03, 0.87, 0.01, 0.12, [[0, "#ff9a86"], [0.5, "#e0402c"], [1, "#8c1a10"]]), "#6a120a", 0.012);
+    R.shine(c, -0.04, 0.87, 0.035, 0.015, 0, 0.7);
+    // халбага иш
+    R.line(c, [[0.06, 0.9], [0.14, 0.98]], 0.018, "#c9a24a");
+  } else if (id === "huur") {
+    // Морин хуур: дөрвөлжин их бие, урт иш, морин толгой
+    c.save(); c.rotate(-0.18);
+    // нум (ар талд)
+    R.line(c, [[-0.5, 0.18], [0.42, 0.42]], 0.02, "#6b4524"); R.line(c, [[-0.48, 0.15], [0.4, 0.39]], 0.008, "#f2ead8");
+    // иш
+    c.beginPath(); c.rect(-0.035, 0.4, 0.07, 0.5); R.fill(c, R.lin(c, -0.035, 0, 0.035, 0, [[0, "#3d220e"], [0.5, "#7a4a22"], [1, "#3d220e"]]));
+    // их бие
+    c.beginPath(); c.moveTo(-0.2, 0.04); c.lineTo(-0.23, 0.42); c.lineTo(0.23, 0.42); c.lineTo(0.2, 0.04); c.closePath();
+    R.fill(c, R.lin(c, -0.23, 0, 0.23, 0, [[0, "#5a3010"], [0.25, "#b0702e"], [0.55, "#d79a52"], [1, "#6a3a14"]]), "#2e1a08", 0.016);
+    c.beginPath(); c.rect(-0.17, 0.08, 0.34, 0.3); c.lineWidth = 0.012; c.strokeStyle = "rgba(255,220,150,.45)"; c.stroke();
+    // дуу гарах нүх (хээ)
+    for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * 0.1, 0.3); c.bezierCurveTo(sx * 0.16, 0.26, sx * 0.04, 0.2, sx * 0.1, 0.15); c.lineWidth = 0.014; c.strokeStyle = "#2e1a08"; c.stroke(); }
+    // гүүр, утас
+    c.beginPath(); c.rect(-0.07, 0.17, 0.14, 0.025); R.fill(c, "#f1e2c0", "#6a4a20", 0.006);
+    R.line(c, [[-0.02, 0.06], [-0.015, 0.86]], 0.007, "#f6f2e8"); R.line(c, [[0.02, 0.06], [0.015, 0.86]], 0.007, "#f6f2e8");
+    // чивх
+    for (const [y, sx] of [[0.8, -1], [0.72, 1]]) { R.line(c, [[0, y], [sx * 0.1, y + 0.01]], 0.022, "#4a2a10"); R.dot(c, sx * 0.11, y + 0.01, 0.025, "#7a4a22"); }
+    // морин толгой
+    c.beginPath();
+    c.moveTo(-0.04, 0.88); c.lineTo(-0.05, 0.98); c.bezierCurveTo(-0.05, 1.04, -0.01, 1.08, 0.03, 1.08);
+    c.lineTo(0.02, 1.13); c.lineTo(0.06, 1.08); c.bezierCurveTo(0.12, 1.07, 0.18, 1.02, 0.2, 0.98);
+    c.bezierCurveTo(0.21, 0.95, 0.19, 0.93, 0.16, 0.94); c.bezierCurveTo(0.12, 0.96, 0.08, 0.95, 0.05, 0.92); c.lineTo(0.04, 0.88); c.closePath();
+    R.fill(c, R.lin(c, -0.05, 1.0, 0.2, 1.0, [[0, "#3a1f0a"], [0.5, "#8a5426"], [1, "#4a2a10"]]), "#22130a", 0.012);
+    R.dot(c, 0.07, 1.02, 0.012, "#1a0d05");
+    R.line(c, [[-0.05, 1.0], [-0.07, 0.94], [-0.06, 0.9]], 0.012, "#22130a");
+    c.restore();
+  } else if (id === "emeel") {
+    // Монгол эмээл: өндөр бүүрэг, мөнгөн хавтас, дөрөө, тохом
+    // тохом (эмээлийн доорх эсгий)
+    c.beginPath(); c.moveTo(-0.56, 0.36); c.lineTo(0.56, 0.36); c.lineTo(0.5, 0.06); c.quadraticCurveTo(0, 0.0, -0.5, 0.06); c.closePath();
+    R.fill(c, R.lin(c, 0, 0.36, 0, 0.02, [[0, "#2f5fa8"], [1, "#183a70"]]), "#0e2448", 0.014);
+    R.hee(c, -0.46, 0.46, 0.12, 0.06, "#e8c24a");
+    // дөрөө, дөрөөний шир
+    R.line(c, [[0.02, 0.36], [0.04, 0.02]], 0.035, "#5a2e12");
+    c.beginPath(); c.moveTo(-0.04, 0.0); c.quadraticCurveTo(0.04, 0.12, 0.12, 0.0); c.lineTo(0.1, -0.03); c.lineTo(-0.02, -0.03); c.closePath(); R.fill(c, R.lin(c, -0.04, 0, 0.12, 0, R.SILVER), "#4a5260", 0.01);
+    // эмээлийн суудал
+    c.beginPath(); c.moveTo(-0.42, 0.36); c.quadraticCurveTo(-0.05, 0.3, 0.32, 0.36); c.lineTo(0.3, 0.46); c.quadraticCurveTo(-0.05, 0.4, -0.4, 0.46); c.closePath();
+    R.fill(c, R.lin(c, 0, 0.46, 0, 0.32, [[0, "#d8402c"], [1, "#7c160c"]]), "#4a0c06", 0.012);
+    // урд бүүрэг (өндөр)
+    c.beginPath(); c.moveTo(0.26, 0.36); c.bezierCurveTo(0.28, 0.6, 0.34, 0.78, 0.46, 0.8); c.bezierCurveTo(0.52, 0.8, 0.52, 0.72, 0.48, 0.66); c.bezierCurveTo(0.44, 0.56, 0.44, 0.44, 0.48, 0.36); c.closePath();
+    R.fill(c, R.lin(c, 0.26, 0.8, 0.5, 0.36, R.SILVER), "#4a5260", 0.014);
+    // хойд бүүрэг
+    c.beginPath(); c.moveTo(-0.36, 0.36); c.bezierCurveTo(-0.38, 0.5, -0.44, 0.6, -0.52, 0.62); c.bezierCurveTo(-0.58, 0.62, -0.58, 0.55, -0.54, 0.5); c.bezierCurveTo(-0.5, 0.45, -0.5, 0.4, -0.52, 0.36); c.closePath();
+    R.fill(c, R.lin(c, -0.58, 0.62, -0.36, 0.36, R.SILVER), "#4a5260", 0.014);
+    // мөнгөн хавтасны алтан товруу, хээ
+    for (const [x, y, r] of [[0.4, 0.62, 0.04], [0.37, 0.46, 0.03], [-0.47, 0.5, 0.03]]) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); R.fill(c, R.rad(c, x - r / 3, y + r / 3, 0.002, r, R.GOLD), "#6b4a0c", 0.006); }
+    c.beginPath(); c.moveTo(0.31, 0.4); c.bezierCurveTo(0.33, 0.6, 0.38, 0.72, 0.45, 0.75); c.lineWidth = 0.01; c.strokeStyle = "#e8c24a"; c.stroke();
+    // суудлын оёдол
+    c.setLineDash([0.025, 0.02]); R.line(c, [[-0.36, 0.42], [-0.05, 0.37], [0.26, 0.42]], 0.008, "#ffd9a0"); c.setLineDash([]);
+    R.shine(c, 0.33, 0.62, 0.02, 0.09, 0.2, 0.6);
+  } else if (id === "tashuur") {
+    // Ташуур: мөнгөн цагираг бүхий иш, шилбүүр, цацаг
+    c.save(); c.rotate(-0.55);
+    // иш
+    c.beginPath(); c.rect(-0.04, 0.02, 0.08, 0.62); R.fill(c, R.lin(c, -0.04, 0, 0.04, 0, [[0, "#3e2410"], [0.45, "#a26a34"], [1, "#4a2a12"]]), "#22130a", 0.01);
+    // мөнгөн бариул, цагирагууд
+    c.beginPath(); c.rect(-0.05, 0.02, 0.1, 0.12); R.fill(c, R.lin(c, -0.05, 0, 0.05, 0, R.SILVER), "#4a5260", 0.008);
+    R.hee(c, -0.045, 0.045, 0.08, 0.05, "#7a5510");
+    for (const y of [0.26, 0.42, 0.58]) { c.beginPath(); c.rect(-0.048, y, 0.096, 0.035); R.fill(c, R.lin(c, -0.048, 0, 0.048, 0, R.GOLD), "#6b4a0c", 0.006); }
+    // бугуйвч оосор
+    c.beginPath(); c.ellipse(0, -0.04, 0.05, 0.08, 0, 0, Math.PI * 2); c.lineWidth = 0.018; c.strokeStyle = "#5a2e12"; c.stroke();
+    // шилбүүр (сүлжмэл арьс)
+    c.beginPath(); c.moveTo(0, 0.64); c.bezierCurveTo(0.02, 0.84, 0.2, 0.92, 0.3, 0.82); c.bezierCurveTo(0.38, 0.74, 0.3, 0.62, 0.22, 0.66);
+    c.lineWidth = 0.032; c.strokeStyle = "#3a1e0c"; c.stroke();
+    c.setLineDash([0.02, 0.02]); c.lineWidth = 0.014; c.strokeStyle = "#8a5226"; c.stroke(); c.setLineDash([]);
+    // цацаг
+    for (let k = -2; k <= 2; k++) R.line(c, [[0.22, 0.66], [0.16 + k * 0.025, 0.54 - Math.abs(k) * 0.01]], 0.012, k % 2 ? "#c2281e" : "#e04a36");
+    c.restore();
+  } else if (id === "toono") {
+    // Тооно: улаан цагираг, хэрээ (муруй хөндлөвч), унины нүхнүүд, тэнгэр харагдана
+    const cy = 0.5, R0 = 0.42, R1 = 0.3;
+    c.beginPath(); c.arc(0, cy, R1, 0, Math.PI * 2); c.fillStyle = R.rad(c, 0, cy + 0.1, 0.02, R1, [[0, "#e9f6ff"], [1, "#7ab6e6"]]); c.fill();
+    // хэрээ: хоёр хос муруй
+    c.save(); c.beginPath(); c.arc(0, cy, R1, 0, Math.PI * 2); c.clip();
+    for (const s of [-1, 1]) {
+      for (const o of [-0.06, 0.06]) {
+        c.beginPath(); c.moveTo(-R1, cy + o); c.quadraticCurveTo(0, cy + o + s * 0.08, R1, cy + o); c.lineWidth = 0.04; c.strokeStyle = "#c8551e"; c.stroke();
+        c.beginPath(); c.moveTo(o, cy - R1); c.quadraticCurveTo(o + s * 0.08, cy, o, cy + R1); c.stroke();
+      }
+    }
+    c.restore();
+    // цагираг
+    c.beginPath(); c.arc(0, cy, R0, 0, Math.PI * 2); c.arc(0, cy, R1, 0, Math.PI * 2, true);
+    R.fill(c, R.rad(c, -0.1, cy + 0.12, 0.05, R0 + 0.05, [[0, "#ff8a5a"], [0.5, "#d0381e"], [1, "#7a160a"]]), "#4a0c06", 0.014);
+    // хээ
+    c.beginPath(); c.arc(0, cy, (R0 + R1) / 2, 0, Math.PI * 2); c.lineWidth = 0.012; c.strokeStyle = "#f2c64a"; c.setLineDash([0.04, 0.025]); c.stroke(); c.setLineDash([]);
+    // унины нүхнүүд
+    for (let k = 0; k < 20; k++) { const a = k * Math.PI / 10 + (t || 0) * 0.05; R.dot(c, Math.cos(a) * (R0 - 0.018), cy + Math.sin(a) * (R0 - 0.018), 0.012, "#3a0a04"); }
+    // гэрлийн туяа
+    c.globalAlpha = 0.25; c.beginPath(); c.moveTo(-0.12, cy); c.lineTo(0.12, cy); c.lineTo(0.3, -0.05); c.lineTo(-0.3, -0.05); c.closePath(); c.fillStyle = "#fff6c0"; c.fill(); c.globalAlpha = 1;
+    R.shine(c, -0.2, cy + 0.26, 0.08, 0.025, -0.6, 0.5);
+  } else if (id === "yatga") {
+    // Ятга: налуу харагдах урт их бие, олон утас, гүүрнүүд
+    c.save(); c.rotate(0.12);
+    // хажуу хана
+    c.beginPath(); c.moveTo(-0.66, 0.3); c.lineTo(0.62, 0.3); c.lineTo(0.62, 0.2); c.lineTo(-0.66, 0.2); c.closePath(); R.fill(c, R.lin(c, 0, 0.3, 0, 0.2, [[0, "#6a3a14"], [1, "#3a1e08"]]), "#22130a", 0.01);
+    R.hee(c, -0.6, 0.56, 0.25, 0.06, "#e8c24a");
+    // дээд тал
+    c.beginPath(); c.moveTo(-0.66, 0.3); c.quadraticCurveTo(-0.02, 0.5, 0.62, 0.3); c.lineTo(0.62, 0.3); c.closePath();
+    c.beginPath(); c.moveTo(-0.66, 0.3); c.bezierCurveTo(-0.3, 0.46, 0.3, 0.46, 0.62, 0.3); c.lineTo(0.62, 0.42); c.bezierCurveTo(0.3, 0.58, -0.3, 0.58, -0.66, 0.42); c.closePath();
+    R.fill(c, R.lin(c, 0, 0.58, 0, 0.3, [[0, "#e0a964"], [0.5, "#b67434"], [1, "#7a4418"]]), "#3a1e08", 0.012);
+    // толгойн хэсэг
+    c.beginPath(); c.ellipse(-0.66, 0.36, 0.04, 0.08, 0, 0, Math.PI * 2); R.fill(c, R.lin(c, -0.7, 0, -0.62, 0, R.GOLD), "#6b4a0c", 0.008);
+    // утас, гүүр
+    for (let k = 0; k < 9; k++) {
+      const f = k / 8, yA = 0.33 + f * 0.08, yB = 0.33 + f * 0.08;
+      c.beginPath(); c.moveTo(-0.6, yA); c.bezierCurveTo(-0.3, yA + 0.1, 0.3, yB + 0.1, 0.56, yB); c.lineWidth = 0.005; c.strokeStyle = "rgba(255,250,235,.9)"; c.stroke();
+      const bx = -0.36 + f * 0.62, by = yA + 0.095 - Math.abs(bx) * 0.02;
+      c.beginPath(); c.moveTo(bx - 0.018, by - 0.012); c.lineTo(bx, by + 0.016); c.lineTo(bx + 0.018, by - 0.012); c.closePath(); R.fill(c, "#fff3d6", "#8a6a30", 0.004);
+    }
+    c.restore();
+  } else if (id === "ayaga") {
+    // Мөнгөн аяга: модон аягыг мөнгөөр бүрсэн, алтан хээ, сүүтэй
+    // хөл
+    c.beginPath(); c.moveTo(-0.14, 0.18); c.lineTo(-0.2, 0.06); c.lineTo(0.2, 0.06); c.lineTo(0.14, 0.18); c.closePath(); R.fill(c, R.lin(c, -0.2, 0, 0.2, 0, R.SILVER), "#4a5260", 0.01);
+    c.beginPath(); c.rect(-0.2, 0.04, 0.4, 0.035); R.fill(c, R.lin(c, -0.2, 0, 0.2, 0, R.GOLD), "#6b4a0c", 0.006);
+    // их бие
+    c.beginPath(); c.moveTo(-0.44, 0.66); c.bezierCurveTo(-0.42, 0.36, -0.28, 0.18, 0, 0.18); c.bezierCurveTo(0.28, 0.18, 0.42, 0.36, 0.44, 0.66); c.closePath();
+    R.fill(c, R.lin(c, -0.44, 0, 0.44, 0, [[0, "#5d6675"], [0.2, "#dfe4ec"], [0.38, "#ffffff"], [0.6, "#b8c0cc"], [1, "#4e5664"]]), "#3a4250", 0.014);
+    // модон дотор тал харагдах зураас
+    c.beginPath(); c.moveTo(-0.38, 0.5); c.quadraticCurveTo(0, 0.42, 0.38, 0.5); c.lineWidth = 0.06; c.strokeStyle = R.lin(c, -0.38, 0, 0.38, 0, R.GOLD); c.stroke();
+    R.hee(c, -0.32, 0.32, 0.465, 0.04, "#7a5510");
+    // доод гоёлын хээ
+    for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * 0.06, 0.24); c.bezierCurveTo(sx * 0.2, 0.26, sx * 0.24, 0.36, sx * 0.14, 0.38); c.bezierCurveTo(sx * 0.08, 0.38, sx * 0.08, 0.32, sx * 0.13, 0.32); c.lineWidth = 0.014; c.strokeStyle = "#c9962a"; c.stroke(); }
+    // ам, сүү
+    c.beginPath(); c.ellipse(0, 0.66, 0.44, 0.08, 0, 0, Math.PI * 2); R.fill(c, R.lin(c, -0.44, 0, 0.44, 0, R.GOLD), "#6b4a0c", 0.01);
+    c.beginPath(); c.ellipse(0, 0.665, 0.39, 0.055, 0, 0, Math.PI * 2); c.fillStyle = R.rad(c, -0.1, 0.67, 0.01, 0.4, [[0, "#ffffff"], [1, "#efe6d2"]]); c.fill();
+    R.shine(c, -0.26, 0.42, 0.03, 0.12, 0.4, 0.6);
+  }
+  c.restore();
+}
+// Цомгийн картын дэвсгэр: музейн хилэн тавцан, гэрлийн туяа, сүүдэр
+function drawRelicCard(pc, id, has) {
+  const W = pc.canvas.width, H = pc.canvas.height;
+  const bg = pc.createRadialGradient(W / 2, H * 0.25, 4, W / 2, H * 0.45, W * 0.75);
+  bg.addColorStop(0, has ? "#3d5a8c" : "#2a3346"); bg.addColorStop(1, has ? "#141c30" : "#10141e");
+  pc.fillStyle = bg; pc.fillRect(0, 0, W, H);
+  if (has) { const sp = pc.createLinearGradient(0, 0, 0, H); sp.addColorStop(0, "rgba(255,240,190,.22)"); sp.addColorStop(1, "rgba(255,240,190,0)"); pc.fillStyle = sp; pc.beginPath(); pc.moveTo(W * 0.38, 0); pc.lineTo(W * 0.62, 0); pc.lineTo(W * 0.85, H); pc.lineTo(W * 0.15, H); pc.closePath(); pc.fill(); }
+  // тавцан
+  const py = H * 0.9; pc.fillStyle = has ? "#5a3a20" : "#2a2420"; pc.beginPath(); pc.ellipse(W / 2, py, W * 0.36, H * 0.07, 0, 0, Math.PI * 2); pc.fill();
+  pc.fillStyle = has ? "#7a5232" : "#35302a"; pc.beginPath(); pc.ellipse(W / 2, py - 3, W * 0.36, H * 0.06, 0, 0, Math.PI * 2); pc.fill();
+  pc.fillStyle = "rgba(0,0,0,.35)"; pc.beginPath(); pc.ellipse(W / 2, py - 4, W * 0.26, H * 0.035, 0, 0, Math.PI * 2); pc.fill();
+  pc.save(); pc.translate(W / 2, py - 6); pc.scale(W * 0.6, -W * 0.6);
+  if (!has) pc.filter = "brightness(0) opacity(0.6)";
+  drawRelicIcon(pc, id, 0);
+  pc.restore();
+  if (!has) { pc.fillStyle = "rgba(255,255,255,.55)"; pc.font = `bold ${Math.round(H * 0.28)}px sans-serif`; pc.textAlign = "center"; pc.textBaseline = "middle"; pc.fillText("?", W / 2, H * 0.48); }
 }
 const Album = {
   have: new Set(JSON.parse(store.get("morin_relics", "[]"))),
@@ -56,8 +261,8 @@ const Album = {
     $("albumStat").textContent = `Цуглуулсан: ${this.have.size}/${RELICS.length}` + (this.have.size === RELICS.length ? " · Бүрэн цуглуулга!" : "");
     for (const r of RELICS) {
       const has = this.have.has(r.id), card = document.createElement("div"); card.className = "card" + (has ? "" : " locked");
-      const cv = document.createElement("canvas"); cv.width = 160; cv.height = 120; const pc = cv.getContext("2d");
-      pc.save(); pc.translate(80, 110); pc.scale(100, -100); if (!has) pc.filter = "grayscale(1) brightness(0.35)"; drawRelicIcon(pc, r.id, 0); pc.restore();
+      const cv = document.createElement("canvas"); cv.width = 320; cv.height = 240; const pc = cv.getContext("2d");
+      drawRelicCard(pc, r.id, has);
       const n = document.createElement("div"); n.className = "name"; n.textContent = has ? r.name : "???";
       const d = document.createElement("div"); d.className = "desc"; d.textContent = has ? r.fact : "Тоглолтын үеэр гэрэлтэж харагдах үнэт зүйлийг үсэрч аваарай.";
       card.append(cv, n, d); g.append(card);
