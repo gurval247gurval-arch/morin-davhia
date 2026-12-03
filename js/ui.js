@@ -15,7 +15,7 @@ function refreshMenu() {
     $("modeBtn").textContent = Race.mode === "race" ? "Горим: Наадам" : "Горим: Энгийн";
     $("musicBtn").textContent = Music.on ? "Хөгжим: Асаалттай" : "Хөгжим: Унтраалттай";
     $("dailyBtn").textContent = `Өдрийн сорилт ${Daily.count()}/3`;
-    $("albumBtn").textContent = `Цомог ${Album.have.size}/${RELICS.length}`;
+    $("colTabAlbum").textContent = `💎 Цомог ${Album.have.size}/${RELICS.length}`;
     $("vsNote").textContent = Share.vs ? `${Share.vs.name} ${Share.vs.score} оноо авсан байна. Давж үзээрэй!` : "";
   }
 }
@@ -164,7 +164,13 @@ function renderShop() {
   $("tabRider").classList.toggle("active", shopTab === "rider");
   $("tabMap").classList.toggle("active", shopTab === "map");
   $("tabPerk").classList.toggle("active", shopTab === "perk");
+  $("tabTrain").classList.toggle("active", shopTab === "train");
   const grid = $("shopGrid"); grid.innerHTML = "";
+  // Уяа сойлгын таб: барааны торыг нууж, сойлгын жагсаалтыг харуулна
+  const isTrain = shopTab === "train";
+  grid.style.display = isTrain ? "none" : "";
+  $("trainSec").style.display = isTrain ? "flex" : "none";
+  if (isTrain) { if (typeof ProgUI !== "undefined") ProgUI.renderTrain(); return; }
   if (shopTab === "perk") { renderPerks(grid); return; }
   const list = shopTab === "horse" ? HORSES : shopTab === "rider" ? RIDERS : MAPS;
   const equippedId = shopTab === "horse" ? Shop.horseId : shopTab === "rider" ? Shop.riderId : Shop.mapId;
@@ -283,6 +289,7 @@ $("tabHorse").onclick = () => { shopTab = "horse"; renderShop(); };
 $("tabRider").onclick = () => { shopTab = "rider"; renderShop(); };
 $("tabMap").onclick = () => { shopTab = "map"; renderShop(); };
 $("tabPerk").onclick = () => { shopTab = "perk"; renderShop(); };
+$("tabTrain").onclick = () => { shopTab = "train"; renderShop(); };
 $("closeShop").onclick = () => { $("shop").classList.remove("show"); refreshMenu(); };
 function refreshMute() { $("muteBtn").textContent = Sfx.muted ? "🔇" : "🔊"; }
 $("muteBtn").onclick = () => { Sfx.muted = !Sfx.muted; store.set("morin_muted", Sfx.muted ? "1" : "0"); Sfx.ensure(); refreshMute(); };
@@ -293,8 +300,6 @@ $("quizBtn").onclick = () => Quiz.open();
 $("quizClose").onclick = () => Quiz.close();
 $("dailyBtn").onclick = () => Daily.open();
 $("dailyClose").onclick = () => { $("daily").classList.remove("show"); refreshMenu(); };
-$("albumBtn").onclick = () => Album.open();
-$("albumClose").onclick = () => $("album").classList.remove("show");
 $("modeBtn").onclick = () => Race.toggle();
 $("musicBtn").onclick = () => { Sfx.ensure(); Music.toggle(); };
 $("showDash").onclick = () => { $("research").classList.remove("show"); Dash.open(); };
