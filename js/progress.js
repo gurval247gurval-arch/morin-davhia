@@ -274,7 +274,7 @@ const ProgUI = {
     for (const c of all) {
       const has = Coats.owned(c.id), card = document.createElement("div"); card.className = "card" + (has ? "" : " locked") + (Shop.horseId === c.id ? " equipped" : "");
       const n = document.createElement("div"); n.className = "name"; n.textContent = has ? c.name : "???";
-      const d = document.createElement("div"); d.className = "desc"; d.textContent = has ? (c.fact || COAT_FACTS[c.id] || "") : (c.price ? "Дэлгүүрээс худалдаж авна" : "Тоглолтоор олдоно");
+      const d = document.createElement("div"); d.className = "desc"; d.textContent = has ? (c.fact || COAT_FACTS[c.id] || "") : (c.hint || (c.price ? "Дэлгүүрээс худалдаж авна" : "Тоглолтоор олдоно"));
       card.append(coatPreview(c, !has), n, d);
       if (has) {
         const b = document.createElement("button"); b.className = Shop.horseId === c.id ? "" : "secondary";

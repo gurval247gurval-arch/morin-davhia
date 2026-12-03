@@ -213,3 +213,34 @@ body.festive #menu h1 { text-shadow: 0 0 16px rgba(160, 210, 255, .55), 0 3px 0 
 .bd-tabs button.active { background: #c99a2a; color: #1a1205; font-weight: 800; }
 .bd-ttl { display: block; font-size: 11px; font-weight: 600; color: #b9c8e6; opacity: .9; }
 @media (max-height: 430px) { .tr-wrap { flex-direction: column; } #trainHorse canvas { width: 150px; height: 112px; } }
+
+/* ---------- 12-р сарын шинэ боломжууд ---------- */
+#giingooBtn { position: absolute; right: 16px; bottom: 18px; min-width: 0; width: auto; padding: .5em 1em; font-size: 18px; z-index: 6; display: none;
+  background: linear-gradient(#ffd35c, #f2a22a); color: #3a2205; box-shadow: 0 4px 0 #a86a10; border-radius: 999px; }
+#giingooBtn:disabled { background: rgba(30,40,60,.75); color: #cfd8e6; box-shadow: none; }
+#giingooBtn.on { animation: gpulse .4s ease-in-out infinite alternate; }
+@keyframes gpulse { to { transform: scale(1.08); } }
+#foal { background: rgba(15, 22, 33, .97); overflow-y: auto; justify-content: flex-start; padding-top: 16px; gap: 10px; }
+.fo-wrap { display: flex; gap: 16px; align-items: center; width: min(94vw, 760px); }
+#foalPic canvas { width: 260px; height: 195px; border-radius: 14px; border: 2px solid #c99a2a; }
+.fo-info { flex: 1; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.fo-name { display: flex; gap: 8px; } .fo-name input { flex: 1; min-width: 0; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid #c99a2a; background: #22314d; color: #fff; }
+.fo-age { font-size: 24px; font-weight: 900; color: #ffd35c; }
+.fo-info .dbar { height: 10px; background: rgba(255,255,255,.15); border-radius: 5px; overflow: hidden; } .fo-info .dbar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd35c, #f2a22a); }
+.fo-bonus { font-size: 14px; color: #9fe8b8; font-weight: 700; }
+.fo-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: min(94vw, 760px); }
+.fo-step { display: flex; flex-direction: column; gap: 2px; background: rgba(255,255,255,.06); border: 2px solid rgba(255,255,255,.1); border-radius: 10px; padding: 6px; font-size: 12px; opacity: .6; }
+.fo-step b { font-size: 14px; } .fo-step.done { opacity: .9; border-color: #4f9a6a; } .fo-step.now { opacity: 1; border-color: #c99a2a; background: rgba(255,211,92,.14); }
+#shagaiBox { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sh-title { font-weight: 900; font-size: 18px; }
+#shagaiRow { display: flex; gap: 8px; justify-content: center; }
+.sh-one { display: flex; flex-direction: column; align-items: center; font-weight: 800; font-size: 13px; }
+.sh-one canvas { width: 76px; height: 61px; background: radial-gradient(#3d5a8c, #1c2a44); border-radius: 10px; }
+#shagaiRow.rolling .sh-one canvas { animation: shroll .17s linear infinite; }
+@keyframes shroll { 0% { transform: rotate(-12deg) translateY(-3px); } 50% { transform: rotate(10deg) translateY(2px); } 100% { transform: rotate(-12deg) translateY(-3px); } }
+#shagaiRes { min-height: 20px; color: #ffe27a; font-size: 14px; }
+#magtaal { border: 2px solid #c99a2a; background: linear-gradient(180deg, rgba(255,211,92,.14), rgba(255,255,255,.04)); text-align: center; }
+.mg-title { font-weight: 900; font-size: 20px; color: #ffd35c; } .mg-text { white-space: pre-line; font-size: 15px; line-height: 1.55; margin: 6px 0; font-style: italic; }
+#overGhost { color: #c9dcff; font-weight: 700; }
+@media (max-height: 430px) { .fo-wrap { gap: 10px; } #foalPic canvas { width: 180px; height: 135px; } #giingooBtn { font-size: 15px; bottom: 10px; right: 10px; } }
+@media (max-width: 560px) { .fo-wrap { flex-direction: column; } .fo-steps { grid-template-columns: repeat(3, 1fr); } }
