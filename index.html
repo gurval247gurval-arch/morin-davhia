@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Морин давхиа">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Морин давхиа — DDA arcade</title>
-<link rel="stylesheet" href="css/style.css?v=12.03-d">
+<link rel="stylesheet" href="css/style.css?v=12.03-e">
 </head>
 <body>
 <div id="wrap">
@@ -20,6 +20,7 @@
   <div id="rotate">Утсаа хэвтээ эргүүлбэл илүү тохиромжтой</div>
   <button id="pauseBtn" class="secondary" aria-label="Түр зогсоох">II</button>
   <button id="muteBtn" class="secondary" aria-label="Дуу">🔊</button>
+  <button id="giingooBtn" aria-label="Гийнгоо">📣 Гийнгоо</button>
 
   <div id="menu" class="overlay show">
     <div id="acct"><span class="who" id="acctWho">Бүртгэл ачааллаж байна…</span>
@@ -34,7 +35,7 @@
     <button id="playBtn">ТОГЛОХ</button>
     <div class="mrow"><button id="shopBtn" class="secondary">🛒 Дэлгүүр</button><button id="collectBtn" class="secondary">🏆 Цуглуулга</button></div>
     <div class="mrow"><button id="quizBtn" class="secondary">Танин мэдэхүй</button><button id="dailyBtn" class="secondary">Өдрийн сорилт</button></div>
-    <div class="mrow"><button id="settingsBtn" class="secondary">⚙ Тохиргоо</button></div>
+    <div class="mrow"><button id="foalBtn" class="secondary">🐴 Миний хүлэг</button><button id="settingsBtn" class="secondary">⚙ Тохиргоо</button></div>
     <div id="seasonNote"><span id="menuTitle"></span> <span id="seasonText"></span></div>
     <div id="vsNote" class="hint"></div>
     <div id="dailyToast"></div>
@@ -62,6 +63,13 @@
     <div class="wallet" id="overWallet"></div>
     <div class="ok" id="overSave"></div>
     <div class="big" id="overRace" style="color:#ffe7a0"></div>
+    <div id="overGhost" class="hint"></div>
+    <div id="magtaal" class="panel" style="display:none">
+      <div class="mg-title" id="magTitle"></div>
+      <div class="mg-text" id="magText"></div>
+      <div class="mrow"><button id="magShare" class="small">📜 Магтаал хуваалцах</button><button id="magImg" class="small secondary">🖼 Зураг татах</button></div>
+      <div class="hint" id="magNote"></div>
+    </div>
     <div id="survey" class="panel survey">
       <div class="sq"><span>Хэр хэцүү байв?</span><span class="scale" data-k="d"><button class="small secondary" data-v="1">1</button><button class="small secondary" data-v="2">2</button><button class="small secondary" data-v="3">3</button><button class="small secondary" data-v="4">4</button><button class="small secondary" data-v="5">5</button></span></div>
       <div class="sq"><span>Хэр сонирхолтой байв?</span><span class="scale" data-k="f"><button class="small secondary" data-v="1">1</button><button class="small secondary" data-v="2">2</button><button class="small secondary" data-v="3">3</button><button class="small secondary" data-v="4">4</button><button class="small secondary" data-v="5">5</button></span></div>
@@ -75,6 +83,13 @@
   <div id="help" class="overlay">
     <div class="big">Заавар</div>
     <div id="helpBody">
+      <div><h3>12-р сарын шинэ боломжууд</h3>
+        <p><b>🐴 Миний хүлэг:</b> морио нэрлээд давхих тусам Даага → Шүдлэн → Хязаалан → Соёолон → Их нас болж өснө. Нас бүр зайг +1% нэмж, Наадмын уралдааны зайг уртасгана.
+        <b>🎲 Шагай орхих:</b> Өдрийн сорилтын цонхонд өдөрт нэг удаа 4 шагай орхино.
+        <b>📣 Гийнгоо:</b> давхиж байхдаа товчийг (эсвэл G товч) дарахад морь 3.5 секунд хурдална, дараа нь 18 секунд амарна.
+        <b>👻 Сүүдэр уралдаан:</b> өөрийн рекорд эсвэл «Найзаа сорих» холбоосоор ирсэн найзын давхилт хагас тунгалаг морь болж хажууд тань давхина.
+        <b>📜 Магтаал:</b> Наадмын уралдаанд айрагдвал морины тань магтаал гарч ирнэ, хуваалцаж болно.
+        <b>🥮 Цагаан сар:</b> Цагаан сарын үеэр замд ул боов гарна. 30-ыг цуглуулбал «Сүүн цагаан» зүс авна.</p></div>
       <div><h3>Шинэ боломжууд</h3>
         <p><b>Өдрийн сорилт:</b> өдөр бүр 3 сорилт, биелүүлбэл зоос. <b>Наадмын уралдаан:</b> Тохиргоо → «Горим» товчоор асааж, 6 морьтой 2000 м уралдана. Мөргөх бүрт 40 м хоцорно. 1-р байр «Түмний эх», эхний тав «Айргийн тав», сүүлийнх «Баян ходоод».
         <b>Морины чадвар:</b> зүс бүр өөр чадвартай (дэлгүүрт бичсэн). <b>Үнэт зүйл:</b> тоглолтын үеэр гэрэлтэх боодлыг үсэрч авбал цомогт нэмэгдэнэ.
@@ -280,15 +295,40 @@
       <div class="srow"><span>Тоглох горим</span><button id="modeBtn" class="secondary small">Горим: Энгийн</button></div>
       <div class="srow"><span>Ардын хөгжим</span><button id="musicBtn" class="secondary small">Хөгжим</button></div>
       <div class="srow"><span>Шинэ жилийн чимэглэл</span><button id="nyBtn" class="secondary small">Шинэ жил</button></div>
+      <div class="srow"><span>Рекордын сүүдэр морь</span><button id="ghostBtn" class="secondary small">Сүүдэр</button></div>
       <div class="srow"><span>Тоглоомын дүрэм</span><button id="helpBtn" class="secondary small">Заавар</button></div>
     </div>
     <button id="settingsClose" class="secondary small" style="min-width:200px">Буцах</button>
+  </div>
+
+  <div id="foal" class="overlay">
+    <div class="big">🐴 Миний хүлэг</div>
+    <div class="fo-wrap">
+      <div id="foalPic"></div>
+      <div class="fo-info">
+        <div class="fo-name"><input id="foalName" class="name" maxlength="16" placeholder="Хүлгийнхээ нэрийг бичнэ үү"><button id="foalSave" class="small">Хадгалах</button></div>
+        <div id="foalAge" class="fo-age"></div>
+        <div class="dbar"><i id="foalBar"></i></div>
+        <div id="foalNext" class="hint"></div>
+        <div id="foalBonus" class="fo-bonus"></div>
+      </div>
+    </div>
+    <div id="foalSteps" class="fo-steps"></div>
+    <div class="hint">Давхих тусам морь тань нас ахина. Наадмын уралдаанд насныхаа ангиллаар уралдана: нас ахих тусам зам урт, морь хурдан.</div>
+    <button id="foalClose" class="secondary small" style="min-width:200px">Буцах</button>
   </div>
 
   <div id="daily" class="overlay">
     <div class="big">Өдрийн сорилт</div>
     <div class="hint">Өдөр бүр 3 шинэ сорилт. Биелүүлбэл зоос авна, шөнө дунд шинэчлэгдэнэ.</div>
     <div id="dailyList" class="panel"></div>
+    <div id="shagaiBox" class="panel">
+      <div class="sh-title">🎲 Шагай орхих <span class="hint">· өдөрт нэг удаа</span></div>
+      <div id="shagaiRow"></div>
+      <div id="shagaiRes"></div>
+      <button id="shagaiBtn" class="small">Шагай орхих</button>
+      <div class="hint">Морь 250 · Тэмээ 120 · Хонь, ямаа 40 зоос. Дөрвөн морь буувал их хишиг!</div>
+    </div>
     <button id="dailyClose" class="secondary small" style="min-width:200px">Буцах</button>
   </div>
 
@@ -313,42 +353,43 @@
   </div>
 </div>
 
-<script src="js/config.js?v=12.03-d"></script>
-<script src="js/dda.js?v=12.03-d"></script>
-<script src="js/storage.js?v=12.03-d"></script>
-<script src="js/events.js?v=12.03-d"></script>
-<script src="js/render.js?v=12.03-d"></script>
-<script src="js/audio.js?v=12.03-d"></script>
-<script src="js/fx.js?v=12.03-d"></script>
-<script src="js/input.js?v=12.03-d"></script>
-<script src="js/art.js?v=12.03-d"></script>
-<script src="js/animals.js?v=12.03-d"></script>
-<script src="js/objects.js?v=12.03-d"></script>
-<script src="js/culture.js?v=12.03-d"></script>
-<script src="js/newyear.js?v=12.03-d"></script>
-<script src="js/quiz.js?v=12.03-d"></script>
-<script src="js/extras.js?v=12.03-d"></script>
-<script src="js/shop.js?v=12.03-d"></script>
-<script src="js/skins.js?v=12.03-d"></script>
-<script src="js/sprites.js?v=12.03-d"></script>
-<script src="js/player.js?v=12.03-d"></script>
-<script src="js/obstacles.js?v=12.03-d"></script>
-<script src="js/difficulty.js?v=12.03-d"></script>
-<script src="js/score.js?v=12.03-d"></script>
-<script src="js/logger.js?v=12.03-d"></script>
-<script src="js/maps.js?v=12.03-d"></script>
-<script src="js/countries.js?v=12.03-d"></script>
-<script src="js/scenery.js?v=12.03-d"></script>
-<script src="js/surprises.js?v=12.03-d"></script>
-<script src="js/firebase-config.js?v=12.03-d"></script>
-<script src="js/firebasedb.js?v=12.03-d"></script>
-<script src="js/localdb.js?v=12.03-d"></script>
-<script src="js/account.js?v=12.03-d"></script>
-<script src="js/game.js?v=12.03-d"></script>
-<script src="js/ui.js?v=12.03-d"></script>
-<script src="js/hud.js?v=12.03-d"></script>
-<script src="js/progress.js?v=12.03-d"></script>
-<script src="js/main.js?v=12.03-d"></script>
+<script src="js/config.js?v=12.03-e"></script>
+<script src="js/dda.js?v=12.03-e"></script>
+<script src="js/storage.js?v=12.03-e"></script>
+<script src="js/events.js?v=12.03-e"></script>
+<script src="js/render.js?v=12.03-e"></script>
+<script src="js/audio.js?v=12.03-e"></script>
+<script src="js/fx.js?v=12.03-e"></script>
+<script src="js/input.js?v=12.03-e"></script>
+<script src="js/art.js?v=12.03-e"></script>
+<script src="js/animals.js?v=12.03-e"></script>
+<script src="js/objects.js?v=12.03-e"></script>
+<script src="js/culture.js?v=12.03-e"></script>
+<script src="js/newyear.js?v=12.03-e"></script>
+<script src="js/quiz.js?v=12.03-e"></script>
+<script src="js/extras.js?v=12.03-e"></script>
+<script src="js/shop.js?v=12.03-e"></script>
+<script src="js/skins.js?v=12.03-e"></script>
+<script src="js/sprites.js?v=12.03-e"></script>
+<script src="js/player.js?v=12.03-e"></script>
+<script src="js/obstacles.js?v=12.03-e"></script>
+<script src="js/difficulty.js?v=12.03-e"></script>
+<script src="js/score.js?v=12.03-e"></script>
+<script src="js/logger.js?v=12.03-e"></script>
+<script src="js/maps.js?v=12.03-e"></script>
+<script src="js/countries.js?v=12.03-e"></script>
+<script src="js/scenery.js?v=12.03-e"></script>
+<script src="js/surprises.js?v=12.03-e"></script>
+<script src="js/firebase-config.js?v=12.03-e"></script>
+<script src="js/firebasedb.js?v=12.03-e"></script>
+<script src="js/localdb.js?v=12.03-e"></script>
+<script src="js/account.js?v=12.03-e"></script>
+<script src="js/game.js?v=12.03-e"></script>
+<script src="js/ui.js?v=12.03-e"></script>
+<script src="js/hud.js?v=12.03-e"></script>
+<script src="js/progress.js?v=12.03-e"></script>
+<script src="js/shine.js?v=12.03-e"></script>
+<script src="js/main.js?v=12.03-e"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
