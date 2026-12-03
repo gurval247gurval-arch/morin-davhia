@@ -637,3 +637,9 @@ body.eye #c { filter: sepia(.14) saturate(.92) brightness(.93) contrast(.95); }
 
 .rk-btn { background: linear-gradient(180deg, #ffd35c, #e9a91c); color: #2a1a00; font-weight: 900; }
 .ol-rkhead { font-weight: 900; font-size: 18px; color: #ffd35c; }
+
+/* Бүртгэл устгах */
+button.danger { background: linear-gradient(#ff6b5a, #d9412e); color: #fff; box-shadow: 0 4px 0 #8c2216; }
+.danger-link { background: none !important; box-shadow: none !important; color: #ff9a8a !important; text-decoration: underline; min-width: 0 !important; margin-top: 6px; }
+#delAcc a.sub, #register a.sub { color: #9fc4ff; }
+#delAcc { background: rgba(15, 22, 33, .97); }
