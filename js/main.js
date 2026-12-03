@@ -32,7 +32,7 @@ function frame(now) {
   NewYear.drawFront(t);
   Surprise.drawOverlay();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (Game.state === "playing" || Game.state === "paused") { drawHud(t); Extras.drawHud(t); }
+  if (Game.state === "playing" || Game.state === "paused") { drawHud(t); Extras.drawHud(t); Hud.flush(t); }
   Music.tick();
   requestAnimationFrame(frame);
 }

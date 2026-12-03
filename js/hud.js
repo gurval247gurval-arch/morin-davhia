@@ -33,30 +33,59 @@ function drawLives(s) {
     } else heart(x, y, r, "rgba(0,0,0,.25)", "rgba(255,255,255,.7)");
   }
 }
+// ---------------------------------------------------------------------
+// HUD-ийн байршил: бүх бичиг гурван баганад дараалан байрлана (давхцахгүй)
+//   зүүн  — оноо, зай, зоос, комбо, сүүдэр морь
+//   төв   — амь, 500 м-ийн явц, уралдааны зурвас, гийнгоо, том мэдэгдэл (banner)
+//   баруун — идэвхтэй төлөв: гэнэтийн үйл явдал, айраг, эрх, ул боов
+// Бусад файл Hud.left / Hud.right / Hud.center-ээр мөр нэмнэ; main.js нь Hud.flush()-ийг хамгийн сүүлд дуудна.
+// ---------------------------------------------------------------------
+const Hud = {
+  L: [], R: [], C: [],
+  begin() { this.L.length = 0; this.R.length = 0; this.C.length = 0; },
+  left(str, color = "#fff") { this.L.push([str, color]); },
+  right(str, color = "#fff") { this.R.push([str, color]); },
+  center(str, color = "#ffe27a") { this.C.push([str, color]); },
+  flush(t) {
+    const s = H / 720, lh = 28 * s;
+    // Зүүн багана: оноо, зайн мөрийн доор
+    let y = 88 * s;
+    for (const [str, c] of this.L) { text(str, 20 * s, y, 22 * s, "left", c); y += lh; }
+    // Баруун багана: дээд товчнуудын доор
+    y = Math.max(76 * s, 70);
+    const rs = Math.max(20 * s, 13);
+    for (const [str, c] of this.R) { text(str, W - 20 * s, y, rs, "right", c); y += Math.max(lh, rs + 8); }
+    // Төв багана: явцын самбар (уралдаан бол түүний) доор
+    y = (typeof Race !== "undefined" && Race.active ? 136 : 92) * s;
+    for (const [str, c] of this.C) { text(str, W / 2, y, 24 * s, "center", c); y += 32 * s; }
+    // Том мэдэгдэл: төвийн мөрүүдийн доор
+    y = Math.max(y + 8 * s, 132 * s);
+    if (Env.banner && t < Env.bannerUntil) { text(Env.banner, W / 2, y, 46 * s, "center"); y += 60 * s; }
+    if (Surprise.active && t < Surprise.subUntil) text(Surprise.active.sub, W / 2, y, 22 * s, "center", Surprise.active.color);
+  }
+};
 function drawHud(t) {
   const s = H / 720;
+  Hud.begin();
   text(`Оноо: ${Score.score}`, 20 * s, 16 * s, 30 * s);
-  text(`${Math.floor(Score.distance)} м · Зоос: ${Score.coins}`, 20 * s, 54 * s, 24 * s);
-  if (Score.mult > 1) text(`КОМБО ×${Score.mult}`, 20 * s, 88 * s, 26 * s, "left", "#ffb347");
+  text(`${Math.floor(Score.distance)} м · 🪙 ${Score.coins}`, 20 * s, 54 * s, 22 * s);
+  if (Score.mult > 1) Hud.left(`КОМБО ×${Score.mult}`, "#ffb347");
   drawLives(s);
-  // Хянах самбар: дараагийн 500 м-ийн шагнал хүртэлх явц
+  // Дараагийн 500 м-ийн шагнал хүртэлх явц
   const bw = Math.min(300 * s, W * 0.42), bx = W / 2 - bw / 2, by = 50 * s, bh = 12 * s;
   const prog = clamp01((Score.distance - (Score.nextMs - CFG.MilestoneEvery)) / CFG.MilestoneEvery);
   ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(bx, by, bw, bh);
   ctx.fillStyle = "#ffd35c"; ctx.fillRect(bx, by, bw * prog, bh);
   ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1; ctx.strokeRect(bx, by, bw, bh);
-  text(`Дараагийн шагнал: ${Score.nextMs} м (+${CFG.MilestoneBonus * Score.nextMs / CFG.MilestoneEvery})`, W / 2, by + bh + 4 * s, 15 * s, "center", "#fff");
-  if (Player.boosted) text("АЙРАГ! Хамгаалалттай", W / 2, 96 * s, 26 * s, "center", "#ffe48a");
+  text(`${Score.nextMs} м хүртэл · +${CFG.MilestoneBonus * Score.nextMs / CFG.MilestoneEvery}`, W / 2, by + bh + 4 * s, 14 * s, "center", "rgba(255,255,255,.9)");
   if (Player.invuln > 1.2 && Player.boost <= 0) { ctx.fillStyle = `rgba(255,60,40,${(Player.invuln - 1.2) * 1.2})`; ctx.fillRect(0, 0, W, H); }
-  if (Env.banner && t < Env.bannerUntil) text(Env.banner, W / 2, 140 * s, 54 * s, "center");
-  if (Surprise.active) {
-    const ev = Surprise.active;
-    if (t < Surprise.subUntil) text(ev.sub, W / 2, 200 * s, 22 * s, "center", ev.color);
-    text(`${ev.name} ${Math.ceil(Surprise.left)}с`, W - 20 * s, Math.max(76 * s, 66), Math.max(20 * s, 13), "right", ev.color);
-  }
+  // Баруун багана: идэвхтэй төлөвүүд
+  if (Surprise.active) Hud.right(`${Surprise.active.name} ${Math.ceil(Surprise.left)}с`, Surprise.active.color);
+  if (Player.boosted) Hud.right(`🥛 Айраг ${Math.ceil(Player.boost)}с`, "#ffe48a");
   const icons = [];
   if (Player.shield) icons.push("🛡"); if (Player.revive) icons.push("✦"); if (Shop.active.magnet) icons.push("🧲"); if (Shop.active.double) icons.push("✕2");
-  if (icons.length) text(icons.join("  "), W - 20 * s, Math.max(102 * s, 86), Math.max(22 * s, 14), "right", "#fff");
+  if (icons.length) Hud.right(icons.join("  "));
+  // Туршилтын мөр (зөвхөн «🔬 Туршилт» цонхноос асаасан үед)
   if (CFG.ShowDebugOverlay) {
     const d = Difficulty, mode = d.adaptive ? "A / DDA" : "B / Тогтмол";
     text(`[${mode}]  D = ${d.current.toFixed(2)} → ${d.target.toFixed(2)}   K = ${d.lastSkill.toFixed(2)}   Хурд = ${Game.worldSpeed.toFixed(1)}   Цонх #${d.windowIndex} (${Math.floor(d.windowTime)}с)`,

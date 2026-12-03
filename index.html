@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Морин давхиа">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Морин давхиа — DDA arcade</title>
-<link rel="stylesheet" href="css/style.css?v=12.03-e">
+<link rel="stylesheet" href="css/style.css?v=12.03-f">
 </head>
 <body>
 <div id="wrap">
@@ -22,30 +22,47 @@
   <button id="muteBtn" class="secondary" aria-label="Дуу">🔊</button>
   <button id="giingooBtn" aria-label="Гийнгоо">📣 Гийнгоо</button>
 
+  <!-- Цэс: дээд мөр (бүртгэл) · гол хэсэг · доод мөр (оролцогч, туршилт) -->
   <div id="menu" class="overlay show">
-    <div id="acct"><span class="who" id="acctWho">Бүртгэл ачааллаж байна…</span>
-      <button class="small" id="acctReg" style="display:none">Бүртгүүлэх</button>
-      <button class="small secondary" id="acctProfile" style="display:none">Профайл</button>
-      <button class="small secondary" id="acctBoard" style="display:none">Шилдэг тоглогчид</button>
+    <div id="menuTop">
+      <div id="acct"><span class="who" id="acctWho">Бүртгэл ачааллаж байна…</span>
+        <button class="small" id="acctReg" style="display:none">Бүртгүүлэх</button>
+        <button class="small secondary" id="acctProfile" style="display:none">Профайл</button>
+        <button class="small secondary" id="acctBoard" style="display:none">Шилдэг тоглогчид</button>
+        <span id="acctNote" class="note-chip" title=""></span>
+      </div>
     </div>
-    <div id="acctNote"></div>
-    <div id="nyGreet" style="display:none"></div>
-    <h1>МОРИН ДАВХИА</h1>
-    <div class="sub">Тал нутгаар давхиж, саад даван, оноо цуглуул</div>
-    <button id="playBtn">ТОГЛОХ</button>
-    <div class="mrow"><button id="shopBtn" class="secondary">🛒 Дэлгүүр</button><button id="collectBtn" class="secondary">🏆 Цуглуулга</button></div>
-    <div class="mrow"><button id="quizBtn" class="secondary">Танин мэдэхүй</button><button id="dailyBtn" class="secondary">Өдрийн сорилт</button></div>
-    <div class="mrow"><button id="foalBtn" class="secondary">🐴 Миний хүлэг</button><button id="settingsBtn" class="secondary">⚙ Тохиргоо</button></div>
-    <div id="seasonNote"><span id="menuTitle"></span> <span id="seasonText"></span></div>
-    <div id="vsNote" class="hint"></div>
-    <div id="dailyToast"></div>
-    <div class="wallet" id="menuWallet">Зоос: 0</div>
-    <div class="hint" id="menuPerks"></div>
-    <div class="big" id="menuHigh">Рекорд: 0</div>
-    <div id="pid">Оролцогч: —</div>
-    <div id="corner">
+
+    <div id="menuMain">
+      <div id="nyGreet" style="display:none"></div>
+      <h1>МОРИН ДАВХИА</h1>
+      <div class="sub" id="menuSub">Тал нутгаар давхиж, саад даван, оноо цуглуул</div>
+      <div class="mstats">
+        <span class="stat" id="menuWallet">🪙 0</span>
+        <span class="stat" id="menuHigh">🏆 Рекорд 0</span>
+        <span class="stat" id="menuMap">🗺 —</span>
+      </div>
+      <button id="playBtn">ТОГЛОХ</button>
+      <div class="mgrid">
+        <button id="shopBtn" class="secondary">🛒 Дэлгүүр</button>
+        <button id="collectBtn" class="secondary">🏆 Цуглуулга</button>
+        <button id="foalBtn" class="secondary">🐴 Миний хүлэг</button>
+        <button id="dailyBtn" class="secondary">🎯 Өдрийн сорилт</button>
+        <button id="quizBtn" class="secondary">📚 Танин мэдэхүй</button>
+        <button id="settingsBtn" class="secondary">⚙ Тохиргоо</button>
+      </div>
+      <div id="menuNotes">
+        <div id="seasonNote"><span id="menuTitle"></span> <span id="seasonText"></span></div>
+        <div id="menuPerks" class="hint"></div>
+        <div id="vsNote" class="hint"></div>
+      </div>
+    </div>
+
+    <div id="menuBottom">
+      <div id="pid">Оролцогч: —</div>
       <button class="small secondary" id="researchBtn">🔬 Туршилт</button>
     </div>
+    <div id="dailyToast"></div>
   </div>
 
   <div id="paused" class="overlay">
@@ -80,27 +97,18 @@
     <button id="overMenuBtn" class="secondary">Цэс рүү</button>
   </div>
 
-  <div id="help" class="overlay">
+  <div id="help" class="overlay screen">
     <div class="big">Заавар</div>
     <div id="helpBody">
-      <div><h3>12-р сарын шинэ боломжууд</h3>
-        <p><b>🐴 Миний хүлэг:</b> морио нэрлээд давхих тусам Даага → Шүдлэн → Хязаалан → Соёолон → Их нас болж өснө. Нас бүр зайг +1% нэмж, Наадмын уралдааны зайг уртасгана.
-        <b>🎲 Шагай орхих:</b> Өдрийн сорилтын цонхонд өдөрт нэг удаа 4 шагай орхино.
-        <b>📣 Гийнгоо:</b> давхиж байхдаа товчийг (эсвэл G товч) дарахад морь 3.5 секунд хурдална, дараа нь 18 секунд амарна.
-        <b>👻 Сүүдэр уралдаан:</b> өөрийн рекорд эсвэл «Найзаа сорих» холбоосоор ирсэн найзын давхилт хагас тунгалаг морь болж хажууд тань давхина.
-        <b>📜 Магтаал:</b> Наадмын уралдаанд айрагдвал морины тань магтаал гарч ирнэ, хуваалцаж болно.
-        <b>🥮 Цагаан сар:</b> Цагаан сарын үеэр замд ул боов гарна. 30-ыг цуглуулбал «Сүүн цагаан» зүс авна.</p></div>
-      <div><h3>Шинэ боломжууд</h3>
-        <p><b>Өдрийн сорилт:</b> өдөр бүр 3 сорилт, биелүүлбэл зоос. <b>Наадмын уралдаан:</b> Тохиргоо → «Горим» товчоор асааж, 6 морьтой 2000 м уралдана. Мөргөх бүрт 40 м хоцорно. 1-р байр «Түмний эх», эхний тав «Айргийн тав», сүүлийнх «Баян ходоод».
-        <b>Морины чадвар:</b> зүс бүр өөр чадвартай (дэлгүүрт бичсэн). <b>Үнэт зүйл:</b> тоглолтын үеэр гэрэлтэх боодлыг үсэрч авбал цомогт нэмэгдэнэ.
-        <b>Найзаа сорих:</b> тоглолт дууссаны дараа урилгын холбоос илгээнэ. <b>Асуулга:</b> тоглолт бүрийн дараа хэцүү, сонирхолтой байдлыг 1–5-аар үнэлнэ. <b>Хөгжим:</b> газар бүр өөрийн улирлын ардын хөгжмийн хэв маягтай: зун наадмын богино дуу, намар нүүдлийн уянга, өвөл хөөмийтэй уртын дуу, хавар шувуун жиргээ, говьд тэмээн жингийн уртын дуу, хотод хурдан хэмнэлтэй аялгуу. Гадаад орнуудад тухайн орны олны танил ардын дуу эгшиглэнэ: Япон «Сакура, сакура», Хятад «Мөлихуа», Солонгос «Ариран», Орос «Коробейники», Америк «Oh! Susanna».</p></div>
       <div class="panel">
         <h3>Удирдлага</h3>
         <table>
           <tr><td>Үсрэх</td><td>Дэлгэц товших · Space, W, дээш сум</td></tr>
           <tr><td>Давхар үсрэлт</td><td>Агаарт байхдаа дахин товших</td></tr>
           <tr><td>Бөхийх, хурдан буух</td><td>Дэлгэц дээр доош чирэх · S, доош сум</td></tr>
+          <tr><td>Гийнгоо (хурдлах)</td><td>Баруун доод 📣 товч · G</td></tr>
           <tr><td>Түр зогсоох</td><td>Баруун дээд II товч · Esc, P</td></tr>
+          <tr><td>Цонх хаах</td><td>«Буцах» товч · Esc</td></tr>
         </table>
         <p class="hint" style="margin-top:6px">Утсаа хэвтээ эргүүлж тоглох нь илүү тохиромжтой.</p>
       </div>
@@ -171,6 +179,27 @@
         <p style="margin-top:6px">Газрыг Дэлгүүрийн «Газар» хэсгээс авна (1500–4000 зоос). Тухайн үеийн улирлын зам 30% хямдралтай. Улаанбаатар хот одоогоор түр үнэгүй.</p>
       </div>
       <div class="panel">
+        <h3>Нэмэлт боломжууд</h3>
+        <table>
+          <tr><td>🎯 Өдрийн сорилт</td><td>Өдөр бүр 3 сорилт, биелүүлбэл зоос. Шөнө дунд шинэчлэгдэнэ</td></tr>
+          <tr><td>🎲 Шагай орхих</td><td>Өдрийн сорилтын цонхонд өдөрт нэг удаа 4 шагай орхино</td></tr>
+          <tr><td>🐴 Миний хүлэг</td><td>Морио нэрлээд давхих тусам Даага → Шүдлэн → Хязаалан → Соёолон → Их нас болж өснө. Нас бүр зайг +1% нэмнэ</td></tr>
+          <tr><td>📣 Гийнгоо</td><td>Давхиж байхдаа товч (эсвэл G) дарахад морь 3.5 секунд хурдална, дараа нь 18 секунд амарна</td></tr>
+          <tr><td>🏇 Наадмын уралдаан</td><td>Тохиргоо → «Горим» товчоор асааж, 6 морьтой 2000 м уралдана. Мөргөх бүрт 40 м хоцорно. 1-р байр «Түмний эх», эхний тав «Айргийн тав», сүүлийнх «Баян ходоод»</td></tr>
+          <tr><td>📜 Магтаал</td><td>Наадмын уралдаанд айрагдвал морины тань магтаал гарч ирнэ, хуваалцаж болно</td></tr>
+          <tr><td>👻 Сүүдэр уралдаан</td><td>Өөрийн рекорд эсвэл найзын давхилт хагас тунгалаг морь болж хажууд тань давхина</td></tr>
+          <tr><td>🤝 Найзаа сорих</td><td>Тоглолт дууссаны дараа урилгын холбоос илгээнэ</td></tr>
+          <tr><td>🐎 Морины чадвар</td><td>Зүс бүр өөр чадвартай (дэлгүүрт бичсэн)</td></tr>
+          <tr><td>💎 Үнэт зүйл</td><td>Тоглолтын үеэр гэрэлтэх боодлыг үсэрч авбал цомогт нэмэгдэнэ</td></tr>
+          <tr><td>🥮 Цагаан сар</td><td>Цагаан сарын үеэр замд ул боов гарна. 30-ыг цуглуулбал «Сүүн цагаан» зүс авна</td></tr>
+          <tr><td>📝 Асуулга</td><td>Тоглолт бүрийн дараа хэцүү, сонирхолтой байдлыг 1–5-аар үнэлнэ</td></tr>
+        </table>
+      </div>
+      <div class="panel">
+        <h3>Хөгжим</h3>
+        <p>Газар бүр өөрийн улирлын ардын хөгжмийн хэв маягтай: зун наадмын богино дуу, намар нүүдлийн уянга, өвөл хөөмийтэй уртын дуу, хавар шувуун жиргээ, говьд тэмээн жингийн уртын дуу, хотод хурдан хэмнэлтэй аялгуу. Гадаад орнуудад тухайн орны олны танил ардын дуу эгшиглэнэ: Япон «Сакура, сакура», Хятад «Мөлихуа», Солонгос «Ариран», Орос «Коробейники», Америк «Oh! Susanna».</p>
+      </div>
+      <div class="panel">
         <h3>Дэлгүүр ба бүртгэл</h3>
         <p>Цуглуулсан зоосоороо Дэлгүүрээс морины зүс, морьтны хувцас, газар авна. Морь, хувцас зөвхөн гадаад төрхийг өөрчилнө.</p>
         <p style="margin-top:6px">Бүртгүүлбэл зоос, худалдаж авсан зүйлс, рекорд тань хадгалагдаж, Шилдэг тоглогчдын жагсаалтад нэр тань гарна. Зочноор тоглох үед ахиц зөвхөн энэ браузерт хадгалагдана.</p>
@@ -182,10 +211,10 @@
         <p style="margin-top:6px">Туршилтын үед оролцогч бүрийн өмнө баруун доод «🔬 Туршилт» → «Шинэ оролцогч» дарна. Үр дүнг мөн тэндээс «Туршилтын лог»-оор хуулж авна. Газар бүрийн саад өөр тул A, B хувилбарыг харьцуулахдаа бүх оролцогчийг нэг газар дээр тоглуулна.</p>
       </div>
     </div>
-    <button class="small secondary" id="helpClose" style="min-width:200px">Ойлголоо</button>
+    <button class="secondary small back" id="helpClose">Ойлголоо</button>
   </div>
 
-  <div id="register" class="overlay">
+  <div id="register" class="overlay screen">
     <div class="big" id="regTitle">Бүртгүүлэх</div>
     <div class="sub" id="regSub">Тоглогчийн нэрээ сонгоно уу. Оноо, зоос, худалдаж авсан зүйлс тань хадгалагдаж, аль ч төхөөрөмжөөс үргэлжлүүлэн тоглох боломжтой. Нэр тань шилдэг тоглогчдын жагсаалтад харагдана.</div>
     <input class="name" id="regName" maxlength="16" placeholder="Тоглогчийн нэр" autocomplete="username">
@@ -197,17 +226,17 @@
     <div id="regLocal" class="sub" style="display:none"></div>
   </div>
 
-  <div id="profile" class="overlay">
+  <div id="profile" class="overlay screen">
     <div class="big" id="profName">Профайл</div>
     <div class="panel"><table id="profTable"></table></div>
     <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center">
       <button class="small secondary" id="profRename">Нэр солих</button>
       <button class="small secondary" id="profSignOut" style="display:none">Гарах</button>
-      <button class="small secondary" id="profClose">Хаах</button>
+      <button class="small secondary back" id="profClose">Буцах</button>
     </div>
   </div>
 
-  <div id="board" class="overlay">
+  <div id="board" class="overlay screen">
     <div class="bd-card">
       <div class="bd-head">
         <div class="bd-title">🏆 Шилдэг тоглогчид</div>
@@ -222,7 +251,7 @@
   </div>
 
   <!-- Цуглуулга: Зүс + Цомог + Медаль нэг дор -->
-  <div id="collect" class="overlay">
+  <div id="collect" class="overlay screen">
     <div class="big">🏆 Цуглуулга</div>
     <div class="tabs">
       <button id="colTabCoats" class="secondary active">🎨 Зүс</button>
@@ -244,11 +273,11 @@
       <div class="hint" id="medCount"></div>
       <div id="medGrid"></div>
     </div>
-    <button id="collectClose" class="secondary small" style="min-width:200px">Буцах</button>
+    <button class="secondary small back" id="collectClose">Буцах</button>
   </div>
   <div id="progToast"></div>
 
-  <div id="shop" class="overlay">
+  <div id="shop" class="overlay screen">
     <div class="big">Дэлгүүр</div>
     <div class="wallet" id="shopWallet">Зоос: 0</div>
     <div class="tabs">
@@ -265,19 +294,19 @@
       <div class="tr-wrap"><div id="trainHorse"></div><div id="trainList"></div></div>
       <div class="hint">Сойлго бүх мориндоо үйлчилнэ. Морины өөрийн чадвар дээр нэмэгдэнэ.</div>
     </div>
-    <button id="closeShop" class="secondary small" style="min-width:200px">Буцах</button>
+    <button class="secondary small back" id="closeShop">Буцах</button>
   </div>
 
-  <div id="quiz" class="overlay">
+  <div id="quiz" class="overlay screen">
     <div class="big">Танин мэдэхүйн булан</div>
     <div class="hint">Газар бүрийн онцлог, ёс заншлын асуултад хариулаад зоос, дараагийн тоглолтод нэмэлт амь, оноо аваарай.</div>
     <div id="quizTopics" class="qtopics"></div>
     <div class="wallet" id="quizStat"></div>
     <div id="quizBox" class="panel qbox"></div>
-    <button id="quizClose" class="secondary small" style="min-width:200px">Буцах</button>
+    <button class="secondary small back" id="quizClose">Буцах</button>
   </div>
 
-  <div id="research" class="overlay">
+  <div id="research" class="overlay screen">
     <div class="big">Туршилт (судлаачид)</div>
     <div class="hint" id="researchPid">Оролцогч: —</div>
     <div class="panel settings-list">
@@ -285,11 +314,12 @@
       <div class="srow"><span>Дараагийн хүн оролцох бол</span><button id="newPid" class="secondary small">Шинэ оролцогч</button></div>
       <div class="srow"><span>Тоглолт бүрийн өгөгдөл (CSV)</span><button id="showLog" class="secondary small">Туршилтын лог</button></div>
       <div class="srow"><span>A ба B-г харьцуулсан график</span><button id="showDash" class="secondary small">Туршилтын самбар</button></div>
+      <div class="srow"><span>Тоглолтын үеийн DDA мөр (D, K, хурд)</span><button id="dbgBtn" class="secondary small">Нуусан</button></div>
     </div>
-    <button id="researchClose" class="secondary small" style="min-width:200px">Буцах</button>
+    <button class="secondary small back" id="researchClose">Буцах</button>
   </div>
 
-  <div id="settings" class="overlay">
+  <div id="settings" class="overlay screen">
     <div class="big">Тохиргоо</div>
     <div class="panel settings-list">
       <div class="srow"><span>Тоглох горим</span><button id="modeBtn" class="secondary small">Горим: Энгийн</button></div>
@@ -298,10 +328,10 @@
       <div class="srow"><span>Рекордын сүүдэр морь</span><button id="ghostBtn" class="secondary small">Сүүдэр</button></div>
       <div class="srow"><span>Тоглоомын дүрэм</span><button id="helpBtn" class="secondary small">Заавар</button></div>
     </div>
-    <button id="settingsClose" class="secondary small" style="min-width:200px">Буцах</button>
+    <button class="secondary small back" id="settingsClose">Буцах</button>
   </div>
 
-  <div id="foal" class="overlay">
+  <div id="foal" class="overlay screen">
     <div class="big">🐴 Миний хүлэг</div>
     <div class="fo-wrap">
       <div id="foalPic"></div>
@@ -315,10 +345,10 @@
     </div>
     <div id="foalSteps" class="fo-steps"></div>
     <div class="hint">Давхих тусам морь тань нас ахина. Наадмын уралдаанд насныхаа ангиллаар уралдана: нас ахих тусам зам урт, морь хурдан.</div>
-    <button id="foalClose" class="secondary small" style="min-width:200px">Буцах</button>
+    <button class="secondary small back" id="foalClose">Буцах</button>
   </div>
 
-  <div id="daily" class="overlay">
+  <div id="daily" class="overlay screen">
     <div class="big">Өдрийн сорилт</div>
     <div class="hint">Өдөр бүр 3 шинэ сорилт. Биелүүлбэл зоос авна, шөнө дунд шинэчлэгдэнэ.</div>
     <div id="dailyList" class="panel"></div>
@@ -329,67 +359,67 @@
       <button id="shagaiBtn" class="small">Шагай орхих</button>
       <div class="hint">Морь 250 · Тэмээ 120 · Хонь, ямаа 40 зоос. Дөрвөн морь буувал их хишиг!</div>
     </div>
-    <button id="dailyClose" class="secondary small" style="min-width:200px">Буцах</button>
+    <button class="secondary small back" id="dailyClose">Буцах</button>
   </div>
 
-  <div id="dash" class="overlay">
+  <div id="dash" class="overlay screen">
     <div class="big">Туршилтын самбар: A ба B</div>
     <div class="panel"><table id="dashTable"></table></div>
     <canvas id="dashChart" width="480" height="200"></canvas>
     <div class="hint" id="dashNote"></div>
-    <button id="dashClose" class="secondary small" style="min-width:200px">Буцах</button>
+    <button class="secondary small back" id="dashClose">Буцах</button>
   </div>
 
-  <div id="log" class="overlay">
+  <div id="log" class="overlay screen">
     <div class="big">Туршилтын лог (runs.csv)</div>
     <div class="hint">Энэ браузерт хадгалагдсан тоглолтууд. Хуулаад Excel эсвэл Google Sheets-д буулгана.</div>
     <textarea id="logBox" readonly></textarea>
     <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center">
       <button class="small" id="copyLog">Хуулах</button>
       <button class="small secondary" id="clearLog">Цэвэрлэх</button>
-      <button class="small secondary" id="closeLog">Хаах</button>
+      <button class="small secondary back" id="closeLog">Буцах</button>
     </div>
     <div class="hint" id="copyMsg"></div>
   </div>
 </div>
 
-<script src="js/config.js?v=12.03-e"></script>
-<script src="js/dda.js?v=12.03-e"></script>
-<script src="js/storage.js?v=12.03-e"></script>
-<script src="js/events.js?v=12.03-e"></script>
-<script src="js/render.js?v=12.03-e"></script>
-<script src="js/audio.js?v=12.03-e"></script>
-<script src="js/fx.js?v=12.03-e"></script>
-<script src="js/input.js?v=12.03-e"></script>
-<script src="js/art.js?v=12.03-e"></script>
-<script src="js/animals.js?v=12.03-e"></script>
-<script src="js/objects.js?v=12.03-e"></script>
-<script src="js/culture.js?v=12.03-e"></script>
-<script src="js/newyear.js?v=12.03-e"></script>
-<script src="js/quiz.js?v=12.03-e"></script>
-<script src="js/extras.js?v=12.03-e"></script>
-<script src="js/shop.js?v=12.03-e"></script>
-<script src="js/skins.js?v=12.03-e"></script>
-<script src="js/sprites.js?v=12.03-e"></script>
-<script src="js/player.js?v=12.03-e"></script>
-<script src="js/obstacles.js?v=12.03-e"></script>
-<script src="js/difficulty.js?v=12.03-e"></script>
-<script src="js/score.js?v=12.03-e"></script>
-<script src="js/logger.js?v=12.03-e"></script>
-<script src="js/maps.js?v=12.03-e"></script>
-<script src="js/countries.js?v=12.03-e"></script>
-<script src="js/scenery.js?v=12.03-e"></script>
-<script src="js/surprises.js?v=12.03-e"></script>
-<script src="js/firebase-config.js?v=12.03-e"></script>
-<script src="js/firebasedb.js?v=12.03-e"></script>
-<script src="js/localdb.js?v=12.03-e"></script>
-<script src="js/account.js?v=12.03-e"></script>
-<script src="js/game.js?v=12.03-e"></script>
-<script src="js/ui.js?v=12.03-e"></script>
-<script src="js/hud.js?v=12.03-e"></script>
-<script src="js/progress.js?v=12.03-e"></script>
-<script src="js/shine.js?v=12.03-e"></script>
-<script src="js/main.js?v=12.03-e"></script>
+<script src="js/config.js?v=12.03-f"></script>
+<script src="js/dda.js?v=12.03-f"></script>
+<script src="js/storage.js?v=12.03-f"></script>
+<script src="js/events.js?v=12.03-f"></script>
+<script src="js/render.js?v=12.03-f"></script>
+<script src="js/audio.js?v=12.03-f"></script>
+<script src="js/fx.js?v=12.03-f"></script>
+<script src="js/input.js?v=12.03-f"></script>
+<script src="js/art.js?v=12.03-f"></script>
+<script src="js/animals.js?v=12.03-f"></script>
+<script src="js/objects.js?v=12.03-f"></script>
+<script src="js/culture.js?v=12.03-f"></script>
+<script src="js/newyear.js?v=12.03-f"></script>
+<script src="js/quiz.js?v=12.03-f"></script>
+<script src="js/extras.js?v=12.03-f"></script>
+<script src="js/shop.js?v=12.03-f"></script>
+<script src="js/skins.js?v=12.03-f"></script>
+<script src="js/sprites.js?v=12.03-f"></script>
+<script src="js/player.js?v=12.03-f"></script>
+<script src="js/obstacles.js?v=12.03-f"></script>
+<script src="js/difficulty.js?v=12.03-f"></script>
+<script src="js/score.js?v=12.03-f"></script>
+<script src="js/logger.js?v=12.03-f"></script>
+<script src="js/maps.js?v=12.03-f"></script>
+<script src="js/countries.js?v=12.03-f"></script>
+<script src="js/scenery.js?v=12.03-f"></script>
+<script src="js/surprises.js?v=12.03-f"></script>
+<script src="js/firebase-config.js?v=12.03-f"></script>
+<script src="js/firebasedb.js?v=12.03-f"></script>
+<script src="js/localdb.js?v=12.03-f"></script>
+<script src="js/account.js?v=12.03-f"></script>
+<script src="js/game.js?v=12.03-f"></script>
+<script src="js/ui.js?v=12.03-f"></script>
+<script src="js/hud.js?v=12.03-f"></script>
+<script src="js/progress.js?v=12.03-f"></script>
+<script src="js/shine.js?v=12.03-f"></script>
+<script src="js/main.js?v=12.03-f"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

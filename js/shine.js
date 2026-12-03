@@ -250,8 +250,8 @@ const Ghost = {
   },
   hud() {
     const g = this.dist(Game.runTime); if (!g) return;
-    const s = H / 720, diff = Math.round(Score.distance - g.d);
-    text(`👻 ${this.src.name}: ${diff >= 0 ? "+" + diff : diff} м`, 20 * s, (Score.mult > 1 ? 122 : 88) * s, 20 * s, "left", diff >= 0 ? "#9fe8b8" : "#c9dcff");
+    const diff = Math.round(Score.distance - g.d);
+    Hud.left(`👻 ${this.src.name}: ${diff >= 0 ? "+" + diff : diff} м`, diff >= 0 ? "#9fe8b8" : "#c9dcff");
   },
   syncBtn() { const b = $("ghostBtn"); if (b) b.textContent = "Сүүдэр: " + (this.on ? "Асаалттай" : "Унтраалттай"); },
 };
@@ -411,8 +411,8 @@ function drawBoov(c) {
   const dh = Extras.drawHud.bind(Extras);
   Extras.drawHud = function (t) {
     dh(t); Ghost.hud();
-    if (Giingoo.left > 0) text("📣 ГИЙНГОО!", W / 2, (Race.active ? 128 : 96) * (H / 720), 26 * (H / 720), "center", "#ffe27a");
-    if (Boov.active) { const s = H / 720; text(`🥮 ${Math.min(Boov.count, Boov.GOAL)}/${Boov.GOAL}`, W - 20 * s, Math.max(128 * s, 108), Math.max(20 * s, 14), "right", "#fff3d6"); }
+    if (Giingoo.left > 0) Hud.center("📣 ГИЙНГОО!");
+    if (Boov.active) Hud.right(`🥮 ${Math.min(Boov.count, Boov.GOAL)}/${Boov.GOAL}`, "#fff3d6");
   };
   const e = Game.endRun.bind(Game);
   Game.endRun = function () { e(); Ghost.end(); Magtaal.show(); };
@@ -422,7 +422,7 @@ function drawBoov(c) {
   refreshMenu = function () {
     rm();
     const fb = $("foalBtn"); if (fb) fb.textContent = `🐴 ${Foal.name} · ${Foal.age.name}`;
-    const db = $("dailyBtn"); if (db && Shagai.canThrow()) db.textContent += " · 🎲";
+    const db = $("dailyBtn"); if (db && Shagai.canThrow()) db.textContent += " 🎲";
     Ghost.syncBtn();
   };
 }

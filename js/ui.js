@@ -4,17 +4,24 @@
 // =====================================================================
 // UI — цэс, дэлгүүр, заавар, профайл
 // =====================================================================
+// Хувилбарын тэмдэг: шинэчлэл бүрт энд өөрчилнө (мөн sw.js доторх CACHE, index.html доторх ?v=)
+const APP_VERSION = "12.03-f";
+// Туршилтын мөр (D, K, хурд): анхдагчаар нуугдана, «🔬 Туршилт» цонхноос асаана
+CFG.ShowDebugOverlay = store.get("morin_debug", "0") === "1";
+
 function refreshMenu() {
-  $("menuHigh").textContent = "Рекорд: " + Score.high;
-  $("menuWallet").textContent = `Зоос: ${Shop.wallet} · Газар: ${Shop.map.name}`;
+  $("menuWallet").textContent = `🪙 ${Shop.wallet.toLocaleString("en-US").replace(/,/g, " ")}`;
+  $("menuHigh").textContent = `🏆 Рекорд ${Score.high}`;
+  $("menuMap").textContent = `🗺 ${Shop.map.name}`;
   const armed = PERKS.filter(p => p.kind === "once" && Shop.armed[p.id] && (Shop.inv[p.id] | 0) > 0).map(p => p.icon + " " + p.name);
   $("menuPerks").textContent = armed.length ? "Дараагийн тоглолтод: " + armed.join(", ") : "";
-  $("pid").textContent = "Оролцогч: " + Logger.pid + " · хувилбар 12.02-s";
+  $("pid").textContent = "Оролцогч: " + Logger.pid + " · хувилбар " + APP_VERSION;
   $("condBtn").textContent = Game.selectedAdaptive ? "Хувилбар: A — DDA" : "Хувилбар: B — Тогтмол";
+  $("dbgBtn").textContent = CFG.ShowDebugOverlay ? "Харуулж байна" : "Нуусан";
   if (typeof Race !== "undefined") {
     $("modeBtn").textContent = Race.mode === "race" ? "Горим: Наадам" : "Горим: Энгийн";
     $("musicBtn").textContent = Music.on ? "Хөгжим: Асаалттай" : "Хөгжим: Унтраалттай";
-    $("dailyBtn").textContent = `Өдрийн сорилт ${Daily.count()}/3`;
+    $("dailyBtn").textContent = `🎯 Өдрийн сорилт ${Daily.count()}/3`;
     $("colTabAlbum").textContent = `💎 Цомог ${Album.have.size}/${RELICS.length}`;
     $("vsNote").textContent = Share.vs ? `${Share.vs.name} ${Share.vs.score} оноо авсан байна. Давж үзээрэй!` : "";
   }
@@ -26,7 +33,10 @@ function refreshAccount() {
   $("acctProfile").style.display = A.registered ? "inline-block" : "none";
   $("acctBoard").style.display = A.db ? "inline-block" : "none";
   who.textContent = A.mode === "loading" ? "Бүртгэл ачааллаж байна…" : A.registered ? "👤 " + A.profile.nickname : "Зочин";
-  $("acctNote").textContent = A.note || "";
+  // Бүртгэлийн тайлбар: товч чип, товшвол бүтнээр нь харуулна
+  const note = $("acctNote");
+  note.textContent = A.note ? "ⓘ " + A.note : ""; note.title = A.note || "";
+  note.style.display = A.note ? "" : "none";
   refreshMenu();
 }
 function refreshSaveNote() {
@@ -306,7 +316,17 @@ $("showDash").onclick = () => { $("research").classList.remove("show"); Dash.ope
 $("dashClose").onclick = () => $("dash").classList.remove("show");
 $("shareBtn").onclick = () => Share.send();
 for (const b of document.querySelectorAll("#survey .scale button")) b.onclick = () => Survey.pick(b.parentNode.dataset.k, +b.dataset.v);
-$("newPid").onclick = () => { Logger.newParticipant(); refreshMenu(); $("researchPid").textContent = "Оролцогч: " + Logger.pid + " (шинэ)"; };
+$("dbgBtn").onclick = () => { CFG.ShowDebugOverlay = !CFG.ShowDebugOverlay; store.set("morin_debug", CFG.ShowDebugOverlay ? "1" : "0"); refreshMenu(); };
+$("acctNote").onclick = () => $("acctNote").classList.toggle("open");
+// Esc: нээлттэй цонхыг (дэлгүүр, тохиргоо г.м.) хаана. Тоглолтын үеийн түр зогсоолтод нөлөөлөхгүй
+window.addEventListener("keydown", e => {
+  if (e.code !== "Escape") return;
+  const open = [...document.querySelectorAll(".overlay.screen.show")].pop();
+  if (!open) return;
+  const back = open.querySelector(".back, .bd-x");
+  if (back) { back.click(); Input._queuedPause = false; }
+});
+$("newPid").onclick =() => { Logger.newParticipant(); refreshMenu(); $("researchPid").textContent = "Оролцогч: " + Logger.pid + " (шинэ)"; };
 $("pauseBtn").onclick = () => Game.pause();
 $("resumeBtn").onclick = () => Game.resume();
 $("pauseMenuBtn").onclick = () => Game.goToMenu();
