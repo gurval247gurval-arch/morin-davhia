@@ -244,3 +244,9 @@ body.festive #menu h1 { text-shadow: 0 0 16px rgba(160, 210, 255, .55), 0 3px 0 
 #overGhost { color: #c9dcff; font-weight: 700; }
 @media (max-height: 430px) { .fo-wrap { gap: 10px; } #foalPic canvas { width: 180px; height: 135px; } #giingooBtn { font-size: 15px; bottom: 10px; right: 10px; } }
 @media (max-width: 560px) { .fo-wrap { flex-direction: column; } .fo-steps { grid-template-columns: repeat(3, 1fr); } }
+
+/* Бүртгэл устгах */
+button.danger { background: linear-gradient(#ff6b5a, #d9412e); color: #fff; box-shadow: 0 4px 0 #8c2216; }
+.danger-link { background: none !important; box-shadow: none !important; color: #ff9a8a !important; text-decoration: underline; min-width: 0 !important; margin-top: 6px; }
+#delAcc a.sub, #register a.sub { color: #9fc4ff; }
+#delAcc { background: rgba(15, 22, 33, .97); }
