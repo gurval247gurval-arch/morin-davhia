@@ -167,6 +167,30 @@ const Account = {
     LocalUser.signOut(); // энэ төхөөрөмж дээрх нөөц хуулбарыг цэвэрлэнэ (дараагийн хүнд шилжихгүй)
     if (this.pw) { try { await FirebaseBackend.signOut(); } catch (e) {} }
   },
+  // Бүртгэл бүрмөсөн устгах (Google Play-ийн шаардлага): профайл, жагсаалтын мөр, нэр, нэвтрэх эрх,
+  // энэ төхөөрөмж дээрх нөөц хуулбар бүгд устна. Алдаа гарвал Монгол тайлбар буцаана, амжилттай бол null.
+  async deleteAccount(pass) {
+    if (!this.registered) return "Бүртгэлгүй байна.";
+    const nick = (this.profile && this.profile.nickname) || "";
+    if (this.pw) {
+      if (!pass) return "Нууц үгээ оруулна уу.";
+      try { await FirebaseBackend.reauth(nick, pass); } catch (e) { return this.authError(e); }
+    }
+    try {
+      const db = this.db;
+      try { await db.doc("players/" + this.uid).delete(); } catch (e) {}
+      await db.doc(`data/users/${this.uid}/profile`).delete();
+      if (nick) { try { await db.doc("names/" + hexKey(nick)).delete(); } catch (e) {} }
+      if (this.pw) await FirebaseBackend.deleteUser();
+    } catch (e) {
+      console.warn("Бүртгэл устгахад алдаа:", e);
+      return "Устгаж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.";
+    }
+    this.mode = "guest"; this.profile = null; this.saving = true; // дахин хадгалахгүй
+    LocalUser.signOut();
+    try { Object.keys(localStorage).filter(k => k.startsWith("morin_")).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    return null;
+  },
   async writeBoard() {
     const p = this.profile;
     await this.db.doc("players/" + this.uid).set({ nickname: p.nickname, highScore: p.highScore | 0, horse: Shop.horseId, rider: Shop.riderId, runs: p.runs | 0, updatedAt: new Date().toISOString() });

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нууцлалын бодлого — Морин давхиа</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #141c2b; color: #e9eef6; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 20px 60px; }
+  h1 { color: #ffd35c; font-size: 26px; margin: 8px 0 4px; }
+  h2 { color: #ffd35c; font-size: 19px; margin-top: 28px; border-top: 1px solid #2b3a55; padding-top: 18px; }
+  .meta { color: #9fb0cc; font-size: 14px; }
+  a { color: #9fc4ff; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+  th, td { border: 1px solid #2b3a55; padding: 8px; text-align: left; vertical-align: top; }
+  th { background: #1c2a44; }
+  .box { background: #1c2a44; border: 1px solid #c99a2a; border-radius: 10px; padding: 12px 16px; }
+  .back { display: inline-block; margin-bottom: 8px; text-decoration: none; background: #ffd35c; color: #3a2205; font-weight: 800; padding: 8px 16px; border-radius: 999px; }
+  .en { color: #c4cfe0; font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">← Тоглоом руу буцах</a>
+  <h1>Нууцлалын бодлого</h1>
+  <div class="meta">«Морин давхиа» тоглоом · Хүчин төгөлдөр болсон: 2026 оны 12-р сарын 3</div>
+
+  <p>Энэ бодлого нь «Морин давхиа» тоглоомын (вэб хувилбар болон Android апп) ямар өгөгдөл цуглуулдаг, түүнийг юунд ашигладаг, хэрхэн устгуулах талаар тайлбарлана.</p>
+
+  <h2>1. Бид ямар өгөгдөл цуглуулдаг вэ</h2>
+  <table>
+    <tr><th>Өгөгдөл</th><th>Хэзээ</th><th>Юунд ашиглах</th></tr>
+    <tr><td>Тоглогчийн нэр (nickname)</td><td>Бүртгүүлэхэд</td><td>Нэвтрэх, шилдэг тоглогчдын жагсаалтад харуулах</td></tr>
+    <tr><td>Нууц үг</td><td>Бүртгүүлэхэд</td><td>Нэвтрэх. Нууц үгийг Google Firebase Authentication шифрлэн хадгалдаг. Бид харах боломжгүй.</td></tr>
+    <tr><td>Тоглоомын ахиц: зоос, худалдаж авсан зүйлс, рекорд, медаль, зүс, хүлгийн нэр, сонгосон аймаг</td><td>Тоглох явцад</td><td>Ахицыг хадгалж, өөр төхөөрөмжөөс үргэлжлүүлэх</td></tr>
+    <tr><td>Шилдэг тоглогчдын мөр: нэр, рекорд, морь, хувцас, аймаг, тоглолтын тоо</td><td>Рекорд шинэчлэгдэхэд</td><td>Бусад тоглогчдод харагдах жагсаалт</td></tr>
+    <tr><td>Тоглолтын техникийн тэмдэглэл (зай, оноо, мөргөлдөөн, хүндрэлийн тохиргоо, үнэлгээ 1–5) ба нэргүй дугаар</td><td>Тоглолт бүрийн дараа</td><td>Тоглоомын хүндрэлийг тохируулах судалгаа, сайжруулалт</td></tr>
+  </table>
+  <p>Бид таны <b>нэр, утасны дугаар, и-мэйл, байршил, харилцагчид, зураг, микрофон</b> зэрэг хувийн мэдээллийг цуглуулдаггүй. Тоглоомд <b>зар сурталчилгаа байхгүй</b>, өгөгдлийг <b>гуравдагч этгээдэд худалддаггүй</b>.</p>
+
+  <h2>2. Өгөгдөл хаана хадгалагдах вэ</h2>
+  <p>Өгөгдөл Google-ийн <b>Firebase</b> (Authentication, Cloud Firestore) үйлчилгээнд хадгалагдана. Сервертэй холбогдож чадахгүй үед ахиц тань зөвхөн өөрийн төхөөрөмжийн санах ойд (localStorage) түр хадгалагдана. Firebase-ийн нууцлалын нөхцөлийг <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">энд</a> үзнэ үү.</p>
+  <p>Сервертэй харилцах бүх холболт шифрлэгдсэн (HTTPS) байна. Таны хувийн профайлыг зөвхөн та уншиж, өөрчилнө. Шилдэг тоглогчдын жагсаалтад зөвхөн нэр, рекорд тань бусдад харагдана.</p>
+
+  <h2>3. Хадгалах хугацаа</h2>
+  <p>Бүртгэл тань идэвхтэй байх хугацаанд өгөгдлийг хадгална. Бүртгэлээ устгахад профайл, жагсаалтын мөр, нэр, нэвтрэх эрх шууд устна. Нэргүй дугаартай техникийн тэмдэглэлийг хүсэлт ирүүлснээс хойш 30 хоногийн дотор устгана.</p>
+
+  <h2 id="delete">4. Бүртгэл ба өгөгдлөө устгуулах</h2>
+  <div class="box">
+    <p><b>Апп эсвэл вэб хувилбар дотроос (шууд устгана):</b></p>
+    <ol>
+      <li>Тоглоомыг нээгээд нэр, нууц үгээрээ нэвтэрнэ (апп суулгаагүй бол <a href="index.html">вэб хувилбараар</a> орж болно).</li>
+      <li>Дээд талын нэр дээрээ дарж <b>Профайл</b> цонхыг нээнэ.</li>
+      <li><b>Бүртгэл устгах</b> → нууц үгээ оруулаад → <b>Бүрмөсөн устгах</b>.</li>
+    </ol>
+    <p>Профайл, зоос, худалдан авалт, рекорд, медаль, шилдэг тоглогчдын жагсаалт дахь мөр, тоглогчийн нэр, нэвтрэх эрх бүрмөсөн устгагдана.</p>
+    <p><b>И-мэйлээр хүсэлт гаргах:</b> нууц үгээ мартсан эсвэл тоглолтын техникийн тэмдэглэлээ ч устгуулах бол <a href="mailto:CONTACT_EMAIL?subject=Морин%20давхиа%20-%20бүртгэл%20устгах">CONTACT_EMAIL</a> хаягт тоглогчийн нэрээ бичиж илгээнэ үү. 30 хоногийн дотор устгаж, хариу өгнө.</p>
+  </div>
+
+  <h2>5. Хүүхдийн нууцлал</h2>
+  <p>Тоглоом бүх насныханд зориулагдсан боловч бид хүүхдээс хувийн мэдээлэл санаатайгаар цуглуулдаггүй. Бүртгүүлэхэд зөвхөн зохиомол тоглогчийн нэр, нууц үг шаардлагатай. 13 нас хүрээгүй хүүхэд эцэг эх, асран хамгаалагчийн зөвшөөрөлтэйгөөр бүртгүүлнэ. Хүүхэд тань бүртгүүлсэн бөгөөд устгуулах бол дээрх хаягаар холбогдоно уу.</p>
+
+  <h2>6. Өөрчлөлт</h2>
+  <p>Энэ бодлого өөрчлөгдвөл шинэ огноотой хувилбарыг энэ хуудсанд нийтэлнэ.</p>
+
+  <h2>7. Холбоо барих</h2>
+  <p>Асуулт, хүсэлт: <a href="mailto:CONTACT_EMAIL">CONTACT_EMAIL</a></p>
+
+  <h2 lang="en">Privacy Policy (English summary)</h2>
+  <div class="en" lang="en">
+    <p>«Morin Davhia» (Mongolian horse racing game) collects only: a player nickname and password (via Google Firebase Authentication; we never see the password), game progress (coins, items, records, medals), a public leaderboard entry (nickname, best score, horse, rider, province), and anonymous gameplay telemetry used to tune difficulty. We do not collect real names, email, phone, location, contacts, photos or microphone data. There are no ads and no data is sold. Data is stored in Google Firebase and transmitted over HTTPS.</p>
+    <p><b>Account deletion:</b> sign in → Profile → «Бүртгэл устгах» (Delete account) → enter password → confirm. This permanently deletes your profile, leaderboard entry, nickname and login. You can also do this on the web version, or email <a href="mailto:CONTACT_EMAIL">CONTACT_EMAIL</a> with your nickname; requests are completed within 30 days.</p>
+  </div>
+</main>
+</body>
+</html>

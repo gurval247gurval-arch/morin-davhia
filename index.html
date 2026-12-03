@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Морин давхиа">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Морин давхиа — DDA arcade</title>
-<link rel="stylesheet" href="css/style.css?v=12.03-e">
+<link rel="stylesheet" href="css/style.css?v=12.03-f">
 </head>
 <body>
 <div id="wrap">
@@ -195,6 +195,7 @@
     <button id="regSwitch" class="secondary small" style="min-width:200px; display:none">Бүртгэлтэй юу? Нэвтрэх</button>
     <button id="regCancel" class="secondary small" style="min-width:200px">Зочноор тоглох</button>
     <div id="regLocal" class="sub" style="display:none"></div>
+    <a class="sub" href="privacy.html">Бүртгүүлснээр нууцлалын бодлогыг зөвшөөрнө</a>
   </div>
 
   <div id="profile" class="overlay">
@@ -205,6 +206,18 @@
       <button class="small secondary" id="profSignOut" style="display:none">Гарах</button>
       <button class="small secondary" id="profClose">Хаах</button>
     </div>
+    <button class="small danger-link" id="profDelete" style="display:none">Бүртгэл устгах</button>
+  </div>
+
+  <!-- Бүртгэл бүрмөсөн устгах -->
+  <div id="delAcc" class="overlay">
+    <div class="big" style="color:#ff8a7a">Бүртгэл устгах</div>
+    <div class="sub">Таны бүртгэл, зоос, худалдаж авсан зүйлс, рекорд, медаль, шилдэг тоглогчдын жагсаалт дахь мөр тань <b>бүрмөсөн устгагдана</b>. Үүнийг буцаах боломжгүй.</div>
+    <input class="name" id="delPass" type="password" maxlength="64" placeholder="Нууц үгээ оруулж баталгаажуулна уу" autocomplete="current-password">
+    <div class="err" id="delErr"></div>
+    <button id="delConfirm" class="danger">Бүрмөсөн устгах</button>
+    <button id="delCancel" class="secondary small" style="min-width:200px">Болих</button>
+    <a class="sub" href="privacy.html#delete">Нууцлалын бодлого ба өгөгдөл устгах</a>
   </div>
 
   <div id="board" class="overlay">
@@ -296,6 +309,7 @@
       <div class="srow"><span>Ардын хөгжим</span><button id="musicBtn" class="secondary small">Хөгжим</button></div>
       <div class="srow"><span>Шинэ жилийн чимэглэл</span><button id="nyBtn" class="secondary small">Шинэ жил</button></div>
       <div class="srow"><span>Рекордын сүүдэр морь</span><button id="ghostBtn" class="secondary small">Сүүдэр</button></div>
+      <div class="srow"><span>Нууцлал ба өгөгдөл</span><button id="privacyBtn" class="secondary small">Нууцлалын бодлого</button></div>
       <div class="srow"><span>Тоглоомын дүрэм</span><button id="helpBtn" class="secondary small">Заавар</button></div>
     </div>
     <button id="settingsClose" class="secondary small" style="min-width:200px">Буцах</button>
@@ -353,45 +367,45 @@
   </div>
 </div>
 
-<script src="js/config.js?v=12.03-e"></script>
-<script src="js/dda.js?v=12.03-e"></script>
-<script src="js/storage.js?v=12.03-e"></script>
-<script src="js/events.js?v=12.03-e"></script>
-<script src="js/render.js?v=12.03-e"></script>
-<script src="js/audio.js?v=12.03-e"></script>
-<script src="js/fx.js?v=12.03-e"></script>
-<script src="js/input.js?v=12.03-e"></script>
-<script src="js/art.js?v=12.03-e"></script>
-<script src="js/animals.js?v=12.03-e"></script>
-<script src="js/objects.js?v=12.03-e"></script>
-<script src="js/culture.js?v=12.03-e"></script>
-<script src="js/newyear.js?v=12.03-e"></script>
-<script src="js/quiz.js?v=12.03-e"></script>
-<script src="js/extras.js?v=12.03-e"></script>
-<script src="js/shop.js?v=12.03-e"></script>
-<script src="js/skins.js?v=12.03-e"></script>
-<script src="js/sprites.js?v=12.03-e"></script>
-<script src="js/player.js?v=12.03-e"></script>
-<script src="js/obstacles.js?v=12.03-e"></script>
-<script src="js/difficulty.js?v=12.03-e"></script>
-<script src="js/score.js?v=12.03-e"></script>
-<script src="js/logger.js?v=12.03-e"></script>
-<script src="js/maps.js?v=12.03-e"></script>
-<script src="js/countries.js?v=12.03-e"></script>
-<script src="js/scenery.js?v=12.03-e"></script>
-<script src="js/surprises.js?v=12.03-e"></script>
-<script src="js/firebase-config.js?v=12.03-e"></script>
-<script src="js/firebasedb.js?v=12.03-e"></script>
-<script src="js/localdb.js?v=12.03-e"></script>
-<script src="js/account.js?v=12.03-e"></script>
-<script src="js/game.js?v=12.03-e"></script>
-<script src="js/ui.js?v=12.03-e"></script>
-<script src="js/hud.js?v=12.03-e"></script>
-<script src="js/progress.js?v=12.03-e"></script>
-<script src="js/shine.js?v=12.03-e"></script>
-<script src="js/main.js?v=12.03-e"></script>
+<script src="js/config.js?v=12.03-f"></script>
+<script src="js/dda.js?v=12.03-f"></script>
+<script src="js/storage.js?v=12.03-f"></script>
+<script src="js/events.js?v=12.03-f"></script>
+<script src="js/render.js?v=12.03-f"></script>
+<script src="js/audio.js?v=12.03-f"></script>
+<script src="js/fx.js?v=12.03-f"></script>
+<script src="js/input.js?v=12.03-f"></script>
+<script src="js/art.js?v=12.03-f"></script>
+<script src="js/animals.js?v=12.03-f"></script>
+<script src="js/objects.js?v=12.03-f"></script>
+<script src="js/culture.js?v=12.03-f"></script>
+<script src="js/newyear.js?v=12.03-f"></script>
+<script src="js/quiz.js?v=12.03-f"></script>
+<script src="js/extras.js?v=12.03-f"></script>
+<script src="js/shop.js?v=12.03-f"></script>
+<script src="js/skins.js?v=12.03-f"></script>
+<script src="js/sprites.js?v=12.03-f"></script>
+<script src="js/player.js?v=12.03-f"></script>
+<script src="js/obstacles.js?v=12.03-f"></script>
+<script src="js/difficulty.js?v=12.03-f"></script>
+<script src="js/score.js?v=12.03-f"></script>
+<script src="js/logger.js?v=12.03-f"></script>
+<script src="js/maps.js?v=12.03-f"></script>
+<script src="js/countries.js?v=12.03-f"></script>
+<script src="js/scenery.js?v=12.03-f"></script>
+<script src="js/surprises.js?v=12.03-f"></script>
+<script src="js/firebase-config.js?v=12.03-f"></script>
+<script src="js/firebasedb.js?v=12.03-f"></script>
+<script src="js/localdb.js?v=12.03-f"></script>
+<script src="js/account.js?v=12.03-f"></script>
+<script src="js/game.js?v=12.03-f"></script>
+<script src="js/ui.js?v=12.03-f"></script>
+<script src="js/hud.js?v=12.03-f"></script>
+<script src="js/progress.js?v=12.03-f"></script>
+<script src="js/shine.js?v=12.03-f"></script>
+<script src="js/main.js?v=12.03-f"></script>
 <script>
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:" && !window.Capacitor) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>

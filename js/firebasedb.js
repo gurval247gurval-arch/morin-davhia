@@ -55,6 +55,12 @@ const FirebaseBackend = {
     this.uid = c.user.uid; this.anon = false; return this.uid;
   },
   async signOut() { await this.A.signOut(this.auth); this.uid = null; this.anon = true; },
+  // Бүртгэл устгахын өмнө нууц үгээр дахин баталгаажуулна (Firebase сүүлд нэвтэрснийг шаарддаг)
+  async reauth(name, pass) {
+    const cred = this.A.EmailAuthProvider.credential(this.email(name), pass);
+    await this.A.reauthenticateWithCredential(this.auth.currentUser, cred);
+  },
+  async deleteUser() { await this.A.deleteUser(this.auth.currentUser); this.uid = null; this.anon = true; },
 
   snap(s) {
     const exists = typeof s.exists === "function" ? s.exists() : true;
