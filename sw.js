@@ -1,5 +1,5 @@
 // sw.js — Морин давхиа-г интернэтгүй ч нээгддэг апп болгоно (зөвхөн өөрийн файлууд; Firebase-ийн хүсэлтэд хүрэхгүй)
-const CACHE = "morin-v20";
+const CACHE = "morin-v21";
 const FILES = ["./", "index.html", "manifest.webmanifest", "css/style.css", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "img/figure.webp", "img/figure_cls.png", "img/sheep.webp", "img/wolf.webp", "img/eagle.webp", "img/takhi.webp", "img/camel.webp", "img/bear.webp", "img/marmot.webp", "img/crow.webp", "img/vulture.webp", "img/goose.webp", "img/props.webp", "img/city.webp",
   "js/config.js",
   "js/dda.js",
@@ -35,6 +35,7 @@ const FILES = ["./", "index.html", "manifest.webmanifest", "css/style.css", "ico
   "js/account.js",
   "js/game.js",
   "js/ui.js",
+  "js/feedback.js",
   "js/hud.js",
   "js/main.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });

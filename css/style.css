@@ -110,6 +110,7 @@ body.festive #menu h1 { text-shadow: 0 0 16px rgba(160, 210, 255, .55), 0 3px 0 
 #menuTitle { color: #ffd35c; font-weight: 700; }
 #vsNote { color: #ffe08a; font-weight: 700; }
 #pid { font-size: 13px; opacity: .8; }
+.mb-btns { display: flex; gap: 8px; }
 
 /* ---------- 5. Цонхнуудын нийтлэг загвар ---------- */
 /* Дэлгүүр, заавар, тохиргоо г.м. бүх цонх: ижил бараан дэвсгэр, дээрээс эхэлнэ, урт бол гүйлгэнэ */
@@ -223,6 +224,24 @@ button.back { min-width: 200px; position: sticky; bottom: 0; flex: none; }
 .srow span { font-size: clamp(14px, 2.4cqh, 17px); }
 .srow button { min-width: 170px; }
 
+/* Санал хүсэлт */
+.fb-form { display: flex; flex-direction: column; gap: 10px; }
+.fb-form .tabs button { min-width: 0; font-size: 14px; }
+#fbText { font: inherit; font-size: 16px; line-height: 1.45; padding: 10px 12px; border-radius: 10px; border: 2px solid rgba(255,255,255,.18);
+          background: #22314d; color: #fff; resize: vertical; min-height: 96px; box-sizing: border-box; width: 100%; user-select: text; -webkit-user-select: text; }
+#fbText:focus, #fbContact:focus { outline: none; border-color: #f2b134; }
+.fb-foot { display: flex; gap: 10px; align-items: center; }
+#fbContact { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 8px; border: 2px solid rgba(255,255,255,.18);
+             background: #22314d; color: #fff; user-select: text; -webkit-user-select: text; }
+#fbSend { align-self: center; min-width: 200px; }
+#fbSend:disabled { opacity: .6; }
+#fbMsg { min-height: 1.2em; font-size: 14px; }
+#fbHistory { text-align: left; display: flex; flex-direction: column; gap: 8px; }
+.fb-h { font-weight: 800; color: #ffd35c; }
+.fb-row { border-bottom: 1px solid rgba(255,255,255,.12); padding-bottom: 6px; }
+.fb-meta { font-size: 12px; opacity: .75; }
+.fb-text { font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+
 /* Туршилтын самбар, лог */
 #dashChart { width: min(480px, 94cqw); height: auto; aspect-ratio: 480 / 200; background: rgba(255,255,255,.06); border-radius: 10px; max-width: 94cqw; }
 #logBox { display: none; width: min(92cqw, 720px); height: 32cqh; font: 12px ui-monospace, Menlo, monospace; }
@@ -327,6 +346,8 @@ button.back { min-width: 200px; position: sticky; bottom: 0; flex: none; }
   #shopGrid { max-height: calc(100cqh - 150px); grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
   .card canvas { width: 110px; height: 93px; }
   #helpBody { max-height: calc(100cqh - 90px); }
+  #fbText { min-height: 70px; font-size: 15px; }
+  #feedback .sub { display: none; }
 }
 @container game (max-height: 480px) and (max-width: 600px) {
   .mgrid { grid-template-columns: repeat(2, 170px); }

@@ -57,6 +57,20 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
 
+    // Тоглогчийн санал хүсэлт: зөвхөн нэмнэ, хэн ч уншихгүй/өөрчлөхгүй (судлаач консолоос үзнэ)
+    match /feedback/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(["uid", "kind", "text", "contact", "nickname", "version", "device", "map", "high", "at"])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.kind in ["idea", "bug", "wish", "other"]
+        && str(request.resource.data.text, 1000) && request.resource.data.text.size() >= 3
+        && str(request.resource.data.contact, 80) && str(request.resource.data.nickname, 16)
+        && str(request.resource.data.version, 20) && str(request.resource.data.device, 40)
+        && str(request.resource.data.map, 24) && str(request.resource.data.at, 40)
+        && request.resource.data.high is int && request.resource.data.high >= 0;
+      allow read, update, delete: if false;
+    }
+
     // Туршилтын лог: тоглогч (зочин ч гэсэн) зөвхөн нэмнэ, хэн ч уншихгүй/өөрчлөхгүй (судлаач консолоос үзнэ)
     match /runs/{runId} {
       allow create: if signedIn()

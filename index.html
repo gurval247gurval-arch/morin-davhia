@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Морин давхиа">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Морин давхиа — DDA arcade</title>
-<link rel="stylesheet" href="css/style.css?v=12.04-a">
+<link rel="stylesheet" href="css/style.css?v=12.04-b">
 </head>
 <body>
 <div id="wrap">
@@ -60,7 +60,10 @@
 
     <div id="menuBottom">
       <div id="pid">Оролцогч: —</div>
-      <button class="small secondary" id="researchBtn">🔬 Туршилт</button>
+      <div class="mb-btns">
+        <button class="small secondary" id="feedbackBtn">💬 Санал хүсэлт</button>
+        <button class="small secondary" id="researchBtn">🔬 Туршилт</button>
+      </div>
     </div>
     <div id="dailyToast"></div>
   </div>
@@ -319,6 +322,20 @@
     <button class="secondary small back" id="researchClose">Буцах</button>
   </div>
 
+  <div id="feedback" class="overlay screen">
+    <div class="big">💬 Санал хүсэлт</div>
+    <div class="sub">Тоглоомын талаарх санал, анзаарсан алдаа, нэмүүлэхийг хүссэн зүйлээ бичээрэй. Бүгдийг уншина.</div>
+    <div class="panel fb-form">
+      <div class="tabs" id="fbKinds"></div>
+      <textarea id="fbText" maxlength="1000" rows="5" placeholder="Жишээ нь: iPhone дээр дэлгүүрийн товч тасарч харагдаж байна…"></textarea>
+      <div class="fb-foot"><input id="fbContact" maxlength="80" placeholder="Холбоо барих (заавал биш)"><span id="fbCount" class="hint">0/1000</span></div>
+      <button id="fbSend">Илгээх</button>
+      <div id="fbMsg"></div>
+    </div>
+    <div class="panel" id="fbHistory" style="display:none"></div>
+    <button class="secondary small back" id="feedbackClose">Буцах</button>
+  </div>
+
   <div id="settings" class="overlay screen">
     <div class="big">Тохиргоо</div>
     <div class="panel settings-list">
@@ -327,6 +344,7 @@
       <div class="srow"><span>Шинэ жилийн чимэглэл</span><button id="nyBtn" class="secondary small">Шинэ жил</button></div>
       <div class="srow"><span>Рекордын сүүдэр морь</span><button id="ghostBtn" class="secondary small">Сүүдэр</button></div>
       <div class="srow"><span>Тоглоомын дүрэм</span><button id="helpBtn" class="secondary small">Заавар</button></div>
+      <div class="srow"><span>Санал, алдаа, хүсэлт</span><button id="fbSettingsBtn" class="secondary small">💬 Санал хүсэлт</button></div>
     </div>
     <button class="secondary small back" id="settingsClose">Буцах</button>
   </div>
@@ -383,43 +401,44 @@
   </div>
 </div>
 
-<script src="js/config.js?v=12.04-a"></script>
-<script src="js/dda.js?v=12.04-a"></script>
-<script src="js/storage.js?v=12.04-a"></script>
-<script src="js/events.js?v=12.04-a"></script>
-<script src="js/render.js?v=12.04-a"></script>
-<script src="js/audio.js?v=12.04-a"></script>
-<script src="js/fx.js?v=12.04-a"></script>
-<script src="js/input.js?v=12.04-a"></script>
-<script src="js/art.js?v=12.04-a"></script>
-<script src="js/animals.js?v=12.04-a"></script>
-<script src="js/objects.js?v=12.04-a"></script>
-<script src="js/culture.js?v=12.04-a"></script>
-<script src="js/newyear.js?v=12.04-a"></script>
-<script src="js/quiz.js?v=12.04-a"></script>
-<script src="js/extras.js?v=12.04-a"></script>
-<script src="js/shop.js?v=12.04-a"></script>
-<script src="js/skins.js?v=12.04-a"></script>
-<script src="js/sprites.js?v=12.04-a"></script>
-<script src="js/player.js?v=12.04-a"></script>
-<script src="js/obstacles.js?v=12.04-a"></script>
-<script src="js/difficulty.js?v=12.04-a"></script>
-<script src="js/score.js?v=12.04-a"></script>
-<script src="js/logger.js?v=12.04-a"></script>
-<script src="js/maps.js?v=12.04-a"></script>
-<script src="js/countries.js?v=12.04-a"></script>
-<script src="js/scenery.js?v=12.04-a"></script>
-<script src="js/surprises.js?v=12.04-a"></script>
-<script src="js/firebase-config.js?v=12.04-a"></script>
-<script src="js/firebasedb.js?v=12.04-a"></script>
-<script src="js/localdb.js?v=12.04-a"></script>
-<script src="js/account.js?v=12.04-a"></script>
-<script src="js/game.js?v=12.04-a"></script>
-<script src="js/ui.js?v=12.04-a"></script>
-<script src="js/hud.js?v=12.04-a"></script>
-<script src="js/progress.js?v=12.04-a"></script>
-<script src="js/shine.js?v=12.04-a"></script>
-<script src="js/main.js?v=12.04-a"></script>
+<script src="js/config.js?v=12.04-b"></script>
+<script src="js/dda.js?v=12.04-b"></script>
+<script src="js/storage.js?v=12.04-b"></script>
+<script src="js/events.js?v=12.04-b"></script>
+<script src="js/render.js?v=12.04-b"></script>
+<script src="js/audio.js?v=12.04-b"></script>
+<script src="js/fx.js?v=12.04-b"></script>
+<script src="js/input.js?v=12.04-b"></script>
+<script src="js/art.js?v=12.04-b"></script>
+<script src="js/animals.js?v=12.04-b"></script>
+<script src="js/objects.js?v=12.04-b"></script>
+<script src="js/culture.js?v=12.04-b"></script>
+<script src="js/newyear.js?v=12.04-b"></script>
+<script src="js/quiz.js?v=12.04-b"></script>
+<script src="js/extras.js?v=12.04-b"></script>
+<script src="js/shop.js?v=12.04-b"></script>
+<script src="js/skins.js?v=12.04-b"></script>
+<script src="js/sprites.js?v=12.04-b"></script>
+<script src="js/player.js?v=12.04-b"></script>
+<script src="js/obstacles.js?v=12.04-b"></script>
+<script src="js/difficulty.js?v=12.04-b"></script>
+<script src="js/score.js?v=12.04-b"></script>
+<script src="js/logger.js?v=12.04-b"></script>
+<script src="js/maps.js?v=12.04-b"></script>
+<script src="js/countries.js?v=12.04-b"></script>
+<script src="js/scenery.js?v=12.04-b"></script>
+<script src="js/surprises.js?v=12.04-b"></script>
+<script src="js/firebase-config.js?v=12.04-b"></script>
+<script src="js/firebasedb.js?v=12.04-b"></script>
+<script src="js/localdb.js?v=12.04-b"></script>
+<script src="js/account.js?v=12.04-b"></script>
+<script src="js/game.js?v=12.04-b"></script>
+<script src="js/ui.js?v=12.04-b"></script>
+<script src="js/feedback.js?v=12.04-b"></script>
+<script src="js/hud.js?v=12.04-b"></script>
+<script src="js/progress.js?v=12.04-b"></script>
+<script src="js/shine.js?v=12.04-b"></script>
+<script src="js/main.js?v=12.04-b"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
