@@ -2,6 +2,13 @@
 // Нэг зурган дээр давхих 6 кадр бий. Морины зүс, морьтны дээлийн өнгийг пиксел бүрийн ангиллаар (figure_cls.png) сольж,
 // чимэг, малгай, нөмрөгийг хуучин кодын зургаас хувиргалт (affine)-аар байрлуулна. Зураг ачаалагдаагүй бол хуучин зураг гарна.
 "use strict";
+// Зураг ачаалах: алдаа гарвал (удаан сүлжээ, утасны браузер) 3 хүртэл удаа дахин оролдоно
+function loadImg(src, onok, tries = 3) {
+  const im = new Image();
+  im.onload = () => onok(im);
+  im.onerror = () => { if (tries > 1) setTimeout(() => loadImg(src.split("?")[0] + "?r=" + Date.now(), onok, tries - 1), 1500); else console.warn("Зураг ачаалагдсангүй:", src); };
+  im.src = src; return im;
+}
 
 const FIG = {"frames": 6, "cw": 480, "ch": 332, "sc": 0.535714, "cx0": 12, "cy0": 11, "u": 0.0031, "ox": 544, "gy": 631, "ref": {"body": 0.3305, "dark": 0.1798, "deel": 0.5907, "trim": 0.6453, "hat": 0.7684}, "airFrame": 5, "horseA": [358.0202, 19.451, 477.8651, 94.2657, -303.4014, 524.6474], "tailA": [210.6049, -29.1033, 475.4594, 22.6312, -276.2887, 548.158], "headA": [276.0443, 50.0975, 533.393, 1.1712, -244.2579, 493.3718], "riderA": [288.1614, 102.9677, 428.5197, 80.8518, -252.7371, 492.9581], "hatBrimY": 80, "hatZone": [546, 0, 672, 80], "blaze": [[820, 160], [845, 150], [880, 255], [868, 262], [836, 185]], "patches": [[420, 300, 70, 55], [640, 330, 55, 45], [330, 320, 40, 50]]};
 // Зургийн хэвтээ хүрээ (нэгжээр): сүүлний үзүүрээс хамрын үзүүр хүртэл
@@ -178,7 +185,7 @@ const OBS_SPR = {"sheep": {"frames": 4, "cw": 280, "ch": 213, "ax": 135.49, "ay"
 const ObSprite = {
   img: {}, ok: {},
   load() {
-    for (const k in OBS_SPR) { const im = new Image(); im.onload = () => { this.ok[k] = true; }; im.src = "img/" + k + ".webp"; this.img[k] = im; }
+    for (const k in OBS_SPR) this.img[k] = loadImg("img/" + k + ".webp", im => { this.img[k] = im; this.ok[k] = true; });
   },
   has(k) { return !!this.ok[k]; },
   // ph — кадрын шилжилт (олон амьтан нэг зэрэг алхахгүй байхын тулд), dx — хэвтээ шилжилт (нэгж)
@@ -203,7 +210,7 @@ const PROP_FIT = {"ger": ["ger", -1.04, 0, 2.08, 1.475], "wrestlers": ["wrestler
 const OBS_FIT = {"car": [1.78, 0], "taxi": [1.7, 0], "bus": [2.7, 0], "moto": [1.45, 0], "stone": [0.95, 0], "log": [1.75, 0], "snowpile": [1.45, -0.02, 0.66], "branch": [1.6, 0.95], "saxaul": [1.02, -0.02], "river": [1.9, -0.1, 0.24]};
 const AtlasSprite = {
   img: null, ok: false, cars: {},
-  load() { const im = new Image(); im.onload = () => { this.ok = true; }; im.src = "img/props.webp"; this.img = im; },
+  load() { this.img = loadImg("img/props.webp", im => { this.img = im; this.ok = true; }); },
   // (x0, y0) — зүүн доод булан, w×h — хэмжээ (локал нэгж, y дээш)
   draw(c, name, x0, y0, w, h, src) {
     const r = ATLAS_R[name]; if (!r) return;
@@ -269,7 +276,7 @@ const CITY_R = {"japan0": [0, 0, 166, 340], "japan1": [168, 0, 282, 340], "japan
 const CITY_SETS = { japan: 4, korea: 4, russia: 4, china: 4, arab: 4, ub: 4, usa: 4 };
 const CitySprite = {
   img: null, ok: false, dark: {},
-  load() { const im = new Image(); im.onload = () => { this.ok = true; this.makeDark(); }; im.src = "img/city.webp"; this.img = im; },
+  load() { this.img = loadImg("img/city.webp", im => { this.img = im; this.ok = true; this.makeDark(); }); },
   // шөнийн бараан хувилбар (нэг удаа)
   makeDark() {
     try { for (const k in CITY_R) { const r = CITY_R[k], cv = document.createElement("canvas"); cv.width = r[2]; cv.height = r[3];
