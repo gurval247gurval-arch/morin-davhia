@@ -346,6 +346,7 @@ Object.assign(QUIZ, {
 
 // ---------- Түр урамшуулал: бүх газар үнэгүй ----------
 if (PROMO_ALL_FREE) for (const m of MAPS) if (m.price > 0) m.promoFree = true;
+Shop.fixMap();
 
 // Зочин горимын (энэ браузерийн) газрыг нэг удаа буцаана
 if (store.get("morin_maps_reset", "") !== Shop.MAPS_RESET) { Shop.resetMaps(); store.set("morin_maps_reset", Shop.MAPS_RESET); }

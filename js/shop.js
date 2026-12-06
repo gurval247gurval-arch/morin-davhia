@@ -39,10 +39,13 @@ const Shop = {
   wallet: parseInt(store.get("morin_wallet", "0"), 10) || 0,
   owned: (() => { try { return JSON.parse(store.get("morin_owned", "[]")); } catch (e) { return []; } })(),
   horseId: store.get("morin_horse", "") || "heer", riderId: store.get("morin_rider", "") || "blue", mapId: store.get("morin_map", "") || "summer",
-  get map() { return MAPS.find(m => m.id === this.mapId) || MAPS[0]; },
+  // Эзэмшээгүй газар сонгогдсон байвал (урамшуулал дууссан г.м.) Зуны тал нутаг руу буцна
+  get map() { const m = MAPS.find(m => m.id === this.mapId); return m && this.isOwned(m) ? m : MAPS[0]; },
   get horse() { return HORSES.find(h => h.id === this.horseId) || HORSES[0]; },
   get rider() { return RIDERS.find(r => r.id === this.riderId) || RIDERS[0]; },
-  isOwned(item) { return item.price === 0 || this.owned.includes(item.id); },
+  // Сонгосон газар эзэмшилд байхгүй бол (урамшуулал дууссан) Зуны тал нутаг болгоно
+  fixMap() { const m = MAPS.find(m => m.id === this.mapId); if (!m || !this.isOwned(m)) this.mapId = "summer"; },
+  isOwned(item) { return item.price === 0 || !!item.promoFree || this.owned.includes(item.id); },
   // Нэг удаагийн шинэчлэл: түр үнэгүй урамшууллаар авсан бүх газрыг буцааж, дахин үнэтэй болгоно
   MAPS_RESET: "maps-paid-2026-12",
   resetMaps() {

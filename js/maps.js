@@ -24,8 +24,9 @@ const MAPS = [
   { id: "ub", name: "Улаанбаатар хот", price: 25000, season: null, desc: "Зөвхөн машин: суудлын машин, урт автобус, хурдан такси. Хааяа утаа нүд халхална.",
     sky: [0.70, 0.74, 0.79], ground: [0.27, 0.28, 0.30], hill: [0.48, 0.52, 0.58], easy: ["car"], mid: "bus", duck: "taxi", weather: "smog", haze: [0.58, 0.57, 0.53], city: true, props: ["govPalace", "tower", "dramaTheatre", "templeMuseum", "natMuseum", "gerDistrict"] }
 ];
-// PROMO_ALL_FREE: true — бүх газрыг түр үнэгүй болгоно (false болговол хэвийн үнэ, авсан газар үлдэнэ).
-const PROMO_ALL_FREE = false;
+// PROMO_ALL_FREE: true — бүх газар түр үнэгүй: худалдаж авалгүй шууд сонгоно.
+// false болговол хэвийн үнэдээ буцна; урамшууллын үеэр сонгосон газар хадгалагдахгүй (зоосоор авсан нь үлдэнэ).
+const PROMO_ALL_FREE = true;
 // promoFree: true — түр үнэгүй урамшуулал. Дуусгахдаа false болгоно (авсан хүмүүст үлдэнэ).
 function mapPrice(m) { if (m.promoFree) return 0; return m.price > 0 && m.season === currentSeason() ? Math.round(m.price * (1 - SEASON_DISCOUNT)) : m.price; }
 

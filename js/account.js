@@ -74,7 +74,7 @@ const Account = {
     Shop.wallet = p.wallet | 0; Shop.owned = Array.isArray(p.owned) ? p.owned.slice() : [];
     if (p.inv) Shop.inv = { ...p.inv }; if (p.armed) Shop.armed = { ...p.armed }; if (p.upg) Shop.upg = { ...p.upg };
     Shop.savePerks();
-    if (p.horse) Shop.horseId = p.horse; if (p.rider) Shop.riderId = p.rider; if (p.map) Shop.mapId = p.map;
+    if (p.horse) Shop.horseId = p.horse; if (p.rider) Shop.riderId = p.rider; if (p.map) Shop.mapId = p.map; Shop.fixMap();
     if (p.mapsReset !== Shop.MAPS_RESET) { Shop.resetMaps(); p.mapsReset = Shop.MAPS_RESET; p.owned = Shop.owned.slice(); p.map = Shop.mapId; this._resetPending = true; }
     Score.high = p.highScore | 0;
     // Энэ браузерийн нөөц хуулбарыг шинэчилнэ

@@ -5,7 +5,7 @@
 // UI — цэс, дэлгүүр, заавар, профайл
 // =====================================================================
 // Хувилбарын тэмдэг: шинэчлэл бүрт энд өөрчилнө (мөн sw.js доторх CACHE, index.html доторх ?v=)
-const APP_VERSION = "12.06-a";
+const APP_VERSION = "12.06-b";
 // Туршилтын мөр (D, K, хурд): анхдагчаар нуугдана, «🔬 Туршилт» цонхноос асаана
 CFG.ShowDebugOverlay = store.get("morin_debug", "0") === "1";
 
@@ -97,7 +97,7 @@ function fmtDate(iso) { try { return new Date(iso).toLocaleDateString("mn-MN"); 
 function openProfile() {
   const p = Account.profile; if (!p) return;
   $("profName").textContent = "👤 " + p.nickname;
-  const owned = [...HORSES, ...RIDERS, ...MAPS].filter(x => Shop.isOwned(x)).length;
+  const owned = [...HORSES, ...RIDERS, ...MAPS].filter(x => x.price === 0 || Shop.owned.includes(x.id)).length;
   const rows = [["Бүртгүүлсэн", fmtDate(p.createdAt)], ["Тоглолт", p.runs | 0], ["Рекорд", Score.high], ["Хамгийн урт комбо", p.bestCombo | 0],
     ["Нийт цуглуулсан зоос", p.totalCoins | 0], ["Одоо байгаа зоос", Shop.wallet], ["Нийт туулсан зай", Math.round(p.totalDistance || 0).toLocaleString("en-US") + " м"],
     ["Морь", Shop.horse.name], ["Хувцас", Shop.rider.name], ["Газар", Shop.map.name], ["Эзэмшиж буй зүйл", `${owned} / ${HORSES.length + RIDERS.length + MAPS.length}`]];
@@ -208,7 +208,7 @@ function renderShop() {
       if (item.desc && shopTab !== "map") { const d = document.createElement("div"); d.className = "desc"; d.textContent = item.desc; card.append(d); }
     }
     if (shopTab === "map") {
-      if (item.promoFree && !Shop.isOwned(item)) {
+      if (item.promoFree && !Shop.owned.includes(item.id)) {
         const b = document.createElement("div"); b.className = "badge"; b.textContent = "Түр үнэгүй!"; card.append(b);
       }
       if (item.season && !item.promoFree) {
