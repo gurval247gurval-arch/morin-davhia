@@ -309,10 +309,12 @@ const CitySprite = {
   },
   install() {
     if (typeof PROP_FN === "undefined") return;
-    for (const id of ["arab", "china", "japan"]) for (let q = 0; q < CITY_SETS[id]; q++) {
+    // хотын бус газарт (одоо зөвхөн Араб) байшинг ар дэвсгэрийн дүрс болгоно; хотод drawCity зурна
+    const rural = (typeof MAPS !== "undefined" ? MAPS : []).filter(m => ["arab", "china", "japan"].includes(m.id) && !m.city).map(m => m.id);
+    for (const id of rural) for (let q = 0; q < CITY_SETS[id]; q++) {
       PROP_FN["bld_" + id + q] = (c) => { const nm = this.pick(id, q); if (!this.ok || !nm) return; const [w, h] = this.size(nm, 3.2); this.draw(c, nm, 0, w * 0.8, h * 0.8); };
     }
-    if (typeof MAPS !== "undefined") for (const m of MAPS) if (["arab", "china", "japan"].includes(m.id) && m.props && !m.props.some(k => k.startsWith("bld_"))) {
+    if (typeof MAPS !== "undefined") for (const m of MAPS) if (rural.includes(m.id) && m.props && !m.props.some(k => k.startsWith("bld_"))) {
       const out = []; m.props.forEach((k, i) => { out.push(k); out.push("bld_" + m.id + (i % CITY_SETS[m.id])); }); m.props = out;
     }
   },

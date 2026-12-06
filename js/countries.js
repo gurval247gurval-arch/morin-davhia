@@ -247,17 +247,18 @@ Object.assign(PROP_FN, {
 // хөдөөгийн газарт (city биш) арын томсголт
 Object.assign(PROP_SCALE, { burjKhalifa: 1.0, burjAlArab: 1.3, mosque: 1.4, palms: 1.5, greatWall: 1.4, pagoda: 1.5, templeHeaven: 1.5, fuji: 1.6, torii: 1.7, pagodaJp: 1.6, sakura: 1.6 });
 // хотод: орон сууцны өмнө зурагдах дурсгалт газар
-for (const k of ["kremlin", "stBasil", "liberty", "empireState", "goldenGate", "gyeongbok", "namsan", "hanok"]) LANDMARKS.add(k);
-Object.assign(CITY_SCALE, { kremlin: 1.0, stBasil: 1.1, liberty: 1.2, empireState: 1.0, goldenGate: 0.8, gyeongbok: 1.0, namsan: 1.0, hanok: 1.0 });
+for (const k of ["kremlin", "stBasil", "liberty", "empireState", "goldenGate", "gyeongbok", "namsan", "hanok", "pagoda", "templeHeaven", "torii", "pagodaJp", "sakura"]) LANDMARKS.add(k);
+Object.assign(CITY_SCALE, { kremlin: 1.0, stBasil: 1.1, liberty: 1.2, empireState: 1.0, goldenGate: 0.8, gyeongbok: 1.0, namsan: 1.0, hanok: 1.0,
+  pagoda: 1.0, templeHeaven: 1.0, torii: 1.0, pagodaJp: 1.0, sakura: 1.0 });
 
 // ---------- Газрууд ----------
 MAPS.push(
   { id: "arab", name: "Арабын цөл ба Дубай", price: 80000, season: null, country: true, desc: "Бурж Халифа, Бурж Аль Араб, сүм, далдуу мод. Нэг бөхт тэмээ, тас. Шороон шуурга.",
     sky: [0.96, 0.82, 0.58], ground: [0.93, 0.78, 0.52], hill: [0.88, 0.66, 0.40], easy: ["saxaul"], mid: "camel", duck: "vulture", weather: "sand", haze: [0.92, 0.76, 0.5],
     props: ["burjKhalifa", "mosque", "palms", "burjAlArab", "dune", "palms"] },
-  { id: "china", name: "Хятадын цагаан хэрэм", price: 40000, season: null, country: true, desc: "Цагаан хэрэм, суварга, Тэнгэрийн сүм. Унасан мод, баавгай, хэрээ.",
-    sky: [0.70, 0.82, 0.90], ground: [0.50, 0.66, 0.36], hill: [0.42, 0.56, 0.40], easy: ["log", "sheep"], mid: "bear", duck: "crow", weather: null,
-    props: ["greatWall", "pagoda", "templeHeaven", "greatWall", "pine", "pagoda"] },
+  { id: "china", name: "Бээжин хот", price: 40000, season: null, country: true, desc: "Улаан суварга, Тэнгэрийн сүм, хутун гудамж, тэнгэр баганадсан барилга. Машин, автобус, такси.",
+    sky: [0.72, 0.80, 0.88], ground: [0.29, 0.29, 0.31], hill: [0.48, 0.54, 0.52], easy: ["car"], mid: "bus", duck: "taxi", weather: null, haze: [0.86, 0.86, 0.82], city: true,
+    props: ["pagoda", "templeHeaven", "tower", "pagoda", "templeHeaven", "tower"] },
   { id: "russia", name: "Москвагийн Улаан талбай", price: 70000, season: null, country: true, desc: "Кремлийн Спасская цамхаг, Гэгээн Василийн сүм. Машин, автобус, такси. Цас орно.",
     sky: [0.74, 0.80, 0.88], ground: [0.30, 0.30, 0.33], hill: [0.62, 0.56, 0.54], easy: ["car"], mid: "bus", duck: "taxi", weather: "snow", haze: [0.9, 0.93, 0.97], city: true,
     props: ["kremlin", "stBasil", "tower", "kremlin", "stBasil", "tower"] },
@@ -267,9 +268,9 @@ MAPS.push(
   { id: "korea", name: "Сөүл хот", price: 50000, season: null, country: true, desc: "Кёнбоккун ордон, Намсан цамхаг, ханог байшин. Машин, автобус, такси.",
     sky: [0.68, 0.80, 0.92], ground: [0.29, 0.30, 0.32], hill: [0.50, 0.56, 0.60], easy: ["car"], mid: "bus", duck: "taxi", weather: null, city: true,
     props: ["gyeongbok", "namsan", "hanok", "tower", "gyeongbok", "hanok"] },
-  { id: "japan", name: "Японы Фүжи уул", price: 60000, season: null, country: true, desc: "Фүжи уул, тории хаалга, таван давхар суварга, интоорын цэцэг. Баавгай, хэрээ.",
-    sky: [0.74, 0.84, 0.95], ground: [0.52, 0.70, 0.42], hill: [0.48, 0.60, 0.52], easy: ["log"], mid: "bear", duck: "crow", weather: "sakura",
-    props: ["fuji", "torii", "sakura", "pagodaJp", "sakura", "torii"] },
+  { id: "japan", name: "Токио хот", price: 60000, season: null, country: true, desc: "Тории хаалга, таван давхар суварга, интоорын цэцэг, шилтгээн, рамены газар. Машин, автобус, такси.",
+    sky: [0.74, 0.84, 0.95], ground: [0.29, 0.30, 0.32], hill: [0.52, 0.58, 0.64], easy: ["car"], mid: "bus", duck: "taxi", weather: "sakura", city: true,
+    props: ["torii", "sakura", "pagodaJp", "tower", "sakura", "torii"] },
 );
 
 // ---------- Улс бүрийн хөгжим ----------
