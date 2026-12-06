@@ -327,7 +327,7 @@ function drawCity(blocks, hillRGB, night) {
   const g0 = CFG.GroundY, mid = Shop.map.id;
   if (typeof CitySprite !== "undefined" && CitySprite.has(mid)) {        // тухайн улсын орон сууцны зураг
     blocks.forEach((b) => {
-      const i = b.i, x = b.x + camX, nm = mid + (i % CITY_SETS[mid]), [w, h] = CitySprite.size(nm, 2.6 + (i % 3) * 0.6 + 0.4);
+      const i = b.i, x = b.x + camX, nm = CitySprite.pick(mid, i), [w, h] = CitySprite.size(nm, 2.6 + (i % 3) * 0.6 + 0.4);
       ctx.save(); ctx.translate(sx(x), sy(g0)); ctx.scale(unit, -unit); CitySprite.draw(ctx, nm, 0, w, h, night); ctx.restore();
     });
     return;

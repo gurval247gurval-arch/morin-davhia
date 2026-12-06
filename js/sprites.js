@@ -273,36 +273,47 @@ window.addEventListener("load", () => AtlasSprite.install());
 // бусад газарт (Араб, Хятад, Япон) ар дэвсгэрийн дүрс болгон гаргана.
 // ---------------------------------------------------------------------
 const CITY_R = {"japan0": [0, 0, 166, 340], "japan1": [168, 0, 282, 340], "japan2": [452, 0, 283, 277], "japan3": [737, 0, 189, 340], "korea0": [928, 0, 195, 340], "korea1": [1125, 0, 201, 340], "korea2": [1328, 0, 183, 340], "korea3": [1513, 0, 231, 340], "russia0": [1746, 0, 292, 340], "russia1": [2040, 0, 277, 340], "russia2": [0, 342, 301, 340], "russia3": [303, 342, 234, 340], "china0": [539, 342, 195, 340], "china1": [736, 342, 340, 314], "china2": [1078, 342, 191, 340], "china3": [1271, 342, 160, 340], "arab0": [1433, 342, 323, 340], "arab1": [1758, 342, 340, 304], "arab2": [2100, 342, 155, 340], "arab3": [2257, 342, 174, 340], "ub0": [2433, 342, 256, 340], "ub1": [2691, 342, 329, 340], "ub2": [3022, 342, 183, 340], "ub3": [3207, 342, 268, 340], "usa0": [3477, 342, 193, 340], "usa1": [3672, 342, 203, 340], "usa2": [3877, 342, 186, 340], "usa3": [4065, 342, 170, 340]};
-const CITY_SETS = { japan: 4, korea: 4, russia: 4, china: 4, arab: 4, ub: 4, usa: 4 };
+// Хоёр дахь атлас (img/city2.webp): улс бүрийн нэмэлт 6 (Америкт 12) байшин. [x, y, w, h, атласын дугаар]
+Object.assign(CITY_R, {"arab4":[0,335,183,292,1],"arab5":[692,0,179,313,1],"arab6":[0,0,176,333,1],"arab7":[1114,885,188,184,1],"arab8":[584,629,188,243,1],"arab9":[1501,885,184,153,1],"japan4":[548,885,197,197,1],"japan5":[1419,0,144,301,1],"japan6":[1552,629,183,228,1],"japan7":[960,629,182,233,1],"japan8":[1057,0,182,305,1],"japan9":[204,629,189,251,1],"china4":[873,0,182,306,1],"china5":[747,885,182,187,1],"china6":[0,885,176,215,1],"china7":[692,335,184,287,1],"china8":[1304,885,195,184,1],"china9":[1783,335,191,269,1],"usa4":[354,0,181,323,1],"usa5":[1687,885,186,152,1],"usa6":[185,335,175,292,1],"usa7":[543,335,147,289,1],"usa8":[178,885,166,207,1],"usa9":[1144,629,202,233,1],"korea4":[1348,629,202,230,1],"korea5":[1441,335,152,280,1],"korea6":[537,0,153,315,1],"korea7":[395,629,187,249,1],"korea8":[346,885,200,203,1],"korea9":[1249,335,190,285,1],"russia4":[1595,335,186,276,1],"russia5":[1565,0,141,295,1],"russia6":[1708,0,156,295,1],"russia7":[1737,629,193,220,1],"russia8":[931,885,181,186,1],"russia9":[0,629,202,254,1],"usa10":[878,335,182,287,1],"usa11":[774,629,184,234,1],"usa12":[178,0,174,328,1],"usa13":[1062,335,185,287,1],"usa14":[362,335,179,291,1],"usa15":[1241,0,176,302,1]});
+const CITY_SETS = { japan: 10, korea: 10, russia: 10, china: 10, arab: 10, ub: 4, usa: 16 };
 const CitySprite = {
-  img: null, ok: false, dark: {},
-  load() { this.img = loadImg("img/city.webp", im => { this.img = im; this.ok = true; this.makeDark(); }); },
-  // шөнийн бараан хувилбар (нэг удаа)
-  makeDark() {
-    try { for (const k in CITY_R) { const r = CITY_R[k], cv = document.createElement("canvas"); cv.width = r[2]; cv.height = r[3];
-      const g = cv.getContext("2d"); g.drawImage(this.img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+  img: [null, null], loaded: [false, false], dark: {},
+  get ok() { return this.loaded[0]; },
+  load() {
+    ["img/city.webp", "img/city2.webp"].forEach((src, n) => { this.img[n] = loadImg(src, im => { this.img[n] = im; this.loaded[n] = true; this.makeDark(n); }); });
+  },
+  sheet(name) { return CITY_R[name][4] | 0; },
+  // шөнийн бараан хувилбар (атлас бүрт нэг удаа)
+  makeDark(n) {
+    try { for (const k in CITY_R) { if (this.sheet(k) !== n) continue; const r = CITY_R[k], cv = document.createElement("canvas"); cv.width = r[2]; cv.height = r[3];
+      const g = cv.getContext("2d"); g.drawImage(this.img[n], r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
       g.globalCompositeOperation = "source-atop"; g.fillStyle = "#0b1226"; g.fillRect(0, 0, r[2], r[3]);
       g.globalCompositeOperation = "source-over"; g.globalAlpha = 0.9;
       for (let i = 0; i < 26; i++) { g.fillStyle = i % 3 ? "#ffd98a" : "#ffeebb"; g.fillRect(rnd(i * 13 + k.length) * r[2] * 0.8 + r[2] * 0.1, rnd(i * 29 + k.charCodeAt(0)) * r[3] * 0.75 + r[3] * 0.1, Math.max(2, r[2] * 0.035), Math.max(2, r[3] * 0.025)); }
       this.dark[k] = cv; } } catch (e) {}
   },
   has(id) { return this.ok && !!CITY_SETS[id]; },
+  // i-р байшингийн нэр: ачаалагдсан атласуудаас, хуучин шинэ холилдон давтагдахгүй дараалалтай
+  pick(id, i) {
+    const all = []; for (let q = 0; q < CITY_SETS[id]; q++) { const nm = id + q; if (CITY_R[nm] && this.loaded[this.sheet(nm)]) all.push(nm); }
+    return all[(i * 7) % all.length];
+  },
   size(name, maxW) { const r = CITY_R[name]; let h = r[3] / 340 * 5.0, w = h * r[2] / r[3]; if (w > maxW) { h *= maxW / w; w = maxW; } return [w, h]; },
   // локал нэгжээр (y дээш), (cx, 0) — газрын гол цэг
   draw(c, name, cx, w, h, night = 0) {
-    const r = CITY_R[name];
+    const r = CITY_R[name], im = this.img[this.sheet(name)];
     c.save(); c.translate(cx - w / 2, h); c.scale(w / r[2], -h / r[3]);
-    c.drawImage(this.img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+    c.drawImage(im, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
     if (night > 0.05 && this.dark[name]) { c.globalAlpha = Math.min(0.85, night); c.drawImage(this.dark[name], 0, 0); }
     c.restore();
   },
   install() {
     if (typeof PROP_FN === "undefined") return;
-    for (const id of ["arab", "china", "japan"]) for (let q = 0; q < 4; q++) {
-      const nm = id + q; PROP_FN["bld_" + nm] = (c) => { if (!this.ok) return; const [w, h] = this.size(nm, 3.2); this.draw(c, nm, 0, w * 0.8, h * 0.8); };
+    for (const id of ["arab", "china", "japan"]) for (let q = 0; q < CITY_SETS[id]; q++) {
+      PROP_FN["bld_" + id + q] = (c) => { const nm = this.pick(id, q); if (!this.ok || !nm) return; const [w, h] = this.size(nm, 3.2); this.draw(c, nm, 0, w * 0.8, h * 0.8); };
     }
     if (typeof MAPS !== "undefined") for (const m of MAPS) if (["arab", "china", "japan"].includes(m.id) && m.props && !m.props.some(k => k.startsWith("bld_"))) {
-      const out = []; m.props.forEach((k, i) => { out.push(k); out.push("bld_" + m.id + (i % 4)); }); m.props = out;
+      const out = []; m.props.forEach((k, i) => { out.push(k); out.push("bld_" + m.id + (i % CITY_SETS[m.id])); }); m.props = out;
     }
   },
 };
