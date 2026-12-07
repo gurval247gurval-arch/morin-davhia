@@ -414,6 +414,51 @@ const MUSIC = {
 };
 const Music = {
   on: store.get("morin_music", "1") === "1", started: false, ni: 0, nt: 0, master: null, next: 0, beat: 0, phrase: [], noise: null, drone: null, whistle: null, key: "",
+  // ---- Бодит хөгжмийн файл: music/<газрын id>.mp3 байвал түүнийг давталттай тоглуулна,
+  //      байхгүй бол доорх синтезатор (морин хуур, хөөмий, туурай) аялгуу тоглоно ----
+  tracks: {}, cur: null, TRACK_VOL: 0.75, XFADE: 1.5,
+  loadTrack(id) {
+    if (this.tracks[id] !== undefined) return;
+    this.tracks[id] = "loading";
+    fetch(`music/${id}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(a => new Promise((ok, no) => Sfx.ctx.decodeAudioData(a, ok, no)))
+      .then(b => { this.tracks[id] = this.trim(b); })
+      .catch(() => { this.tracks[id] = "none"; });
+  },
+  // эхлэл, төгсгөлийн чимээгүй хэсгийг таслана (давталт тасралтгүй болно)
+  trim(b) {
+    const n = b.length, ch = [...Array(b.numberOfChannels)].map((_, i) => b.getChannelData(i)), loud = i => ch.some(d => Math.abs(d[i]) > 0.01);
+    let s = 0, e = n - 1; while (s < n && !loud(s)) s++; while (e > s && !loud(e)) e--;
+    if (e - s < b.sampleRate * 2) return b;
+    const out = Sfx.ctx.createBuffer(b.numberOfChannels, e - s + 1, b.sampleRate);
+    ch.forEach((d, i) => out.getChannelData(i).set(d.subarray(s, e + 1)));
+    return out;
+  },
+  startSrc(id, t, fade) {
+    const c = Sfx.ctx, src = c.createBufferSource(), g = c.createGain();
+    src.buffer = this.tracks[id]; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(this.TRACK_VOL, t + fade);
+    src.connect(g); g.connect(this.master); src.start(t);
+    return { id, src, g, end: t + src.buffer.duration };
+  },
+  fadeOut(tr, t, d) {
+    if (!tr) return;
+    try { tr.g.gain.cancelScheduledValues(t); tr.g.gain.setValueAtTime(this.TRACK_VOL, t); tr.g.gain.linearRampToValueAtTime(0.0001, t + d); tr.src.stop(t + d + 0.05); } catch (e) {}
+  },
+  // true буцаавал бодит хөгжим тоглож байна (синтезатор чимээгүй)
+  trackTick(c) {
+    const id = Shop.mapId, tr = this.tracks[id];
+    if (tr === undefined) this.loadTrack(id);
+    if (!(tr instanceof AudioBuffer)) {
+      if (this.cur) { this.fadeOut(this.cur, c.currentTime, 0.8); this.cur = null; }
+      return tr === "loading";   // ачаалж байхад чимээгүй, файл байхгүй бол синтезатор
+    }
+    const now = c.currentTime;
+    if (!this.cur || this.cur.id !== id) { this.fadeOut(this.cur, now, 0.8); this.cur = this.startSrc(id, now + 0.05, 0.8); }
+    else if (now > this.cur.end - this.XFADE - 0.5) {   // төгсгөлд нь дараагийн давталтыг зөөлөн залгана
+      const at = Math.max(now, this.cur.end - this.XFADE); this.fadeOut(this.cur, at, this.XFADE); this.cur = this.startSrc(id, at, this.XFADE);
+    }
+    return true;
+  },
   toggle() { this.on = !this.on; store.set("morin_music", this.on ? "1" : "0"); refreshMenu(); },
   start() {
     const c = Sfx.ctx; if (!c || this.started) return; this.started = true;
@@ -466,6 +511,9 @@ const Music = {
     this.master.gain.setTargetAtTime(want, c.currentTime, 0.3);
     if (want === 0) { this.next = c.currentTime + 0.1; return; }
     this.setDrone();
+    const real = this.trackTick(c);
+    this.drone.g.gain.setTargetAtTime(real ? 0 : 0.05, c.currentTime, 0.2);
+    if (real) { this.whistle.g.gain.setTargetAtTime(0, c.currentTime, 0.2); this.next = c.currentTime + 0.1; this.nt = c.currentTime + 0.05; return; }
     const m = this.cfg(), spb = 60 / m.bpm;
     while (this.next < c.currentTime + 0.25) {   // хэмнэл: туурай, хонх, бас
       const t = this.next, b = this.beat;
