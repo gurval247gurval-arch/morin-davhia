@@ -4,6 +4,7 @@
    2. Нийтлэг элемент   6. Тус тусын цонх
    3. Тоглолтын товч    7. Мэдэгдэл (toast)
    4. Цэс              8. Жижиг дэлгэц (@container)
+                       9. Нээлтийн дэлгэц
    ===================================================================== */
 
 /* ---------- 1. Үндэс ---------- */
@@ -362,4 +363,74 @@ button.back { min-width: 200px; position: sticky; bottom: 0; flex: none; }
   .bd-pscore { font-size: 14px; }
   .bd-row { padding: 5px 8px; font-size: 13.5px; }
   .bd-card { gap: 5px; padding: 8px 12px; }
+}
+
+/* ---------- 9. Нээлтийн дэлгэц (js/intro.js) ---------- */
+#intro { position: absolute; inset: 0; z-index: 100; overflow: hidden; color: #fff; cursor: pointer;
+  background: linear-gradient(#3f6fb5 0%, #7fa8d8 38%, #f3c58c 66%, #f7d9a6 72%); transition: opacity .6s ease .45s; }
+#intro.out { opacity: 0; pointer-events: none; }
+.in-sun { position: absolute; left: 68%; top: 30cqh; width: 20cqh; height: 20cqh; border-radius: 50%;
+  background: radial-gradient(circle, #fffbe6 0 38%, #ffe08a 55%, rgba(255,200,90,0) 72%); animation: inSun 3s ease-out both; }
+@keyframes inSun { from { transform: translateY(14cqh) scale(.85); opacity: .2; } }
+.in-cloud { position: absolute; height: 6cqh; border-radius: 99px; background: rgba(255,255,255,.85); filter: blur(1px); animation: inCloud 26s linear infinite; }
+.in-cloud::before, .in-cloud::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
+.in-cloud::before { width: 45%; height: 160%; left: 15%; bottom: 20%; }
+.in-cloud::after { width: 35%; height: 130%; left: 50%; bottom: 15%; }
+.in-cloud.c1 { width: 22cqh; top: 14cqh; left: 10%; }
+.in-cloud.c2 { width: 15cqh; top: 24cqh; left: 75%; animation-duration: 34s; opacity: .7; }
+@keyframes inCloud { from { transform: translateX(0); } to { transform: translateX(-120cqw); } }
+.in-mtn { position: absolute; left: 0; right: 0; background-repeat: repeat-x; background-size: 100cqh 100%; animation: inScroll linear infinite; }
+.in-mtn.far { bottom: 30cqh; height: 30cqh; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 200' preserveAspectRatio='none'%3E%3Cpolygon fill='%238a9bc4' points='0,200 0,120 60,70 110,95 180,30 240,80 300,55 370,100 430,40 500,85 560,60 630,105 700,45 760,90 800,120 800,200'/%3E%3C/svg%3E"); animation-duration: 40s; opacity: .9; }
+.in-mtn.near { bottom: 27cqh; height: 20cqh; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 200' preserveAspectRatio='none'%3E%3Cpolygon fill='%235f7f6a' points='0,200 0,150 80,110 150,135 230,85 310,130 380,105 460,140 540,95 620,130 700,110 800,150 800,200'/%3E%3C/svg%3E"); animation-duration: 18s; }
+@keyframes inScroll { from { background-position-x: 0; } to { background-position-x: -100cqh; } }
+.in-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 29cqh;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 2cqh, rgba(0,0,0,0) 2cqh 9cqh), linear-gradient(#7fb257, #4f8236);
+  background-size: 9cqh 100%, 100% 100%; animation: inGround .35s linear infinite; }
+@keyframes inGround { to { background-position-x: -9cqh, 0; } }
+/* Морьтон: figure.webp-ийн 6 кадраар давхина */
+.in-rider { --fw: min(48cqh, 52cqw, 320px); position: absolute; left: 50%; bottom: 17cqh; width: var(--fw); height: calc(var(--fw) * 332 / 480);
+  margin-left: calc(var(--fw) / -2); animation: inRideIn 1.3s cubic-bezier(.2,.8,.3,1) both; }
+.in-fig { position: absolute; inset: 0; background: url("../img/figure.webp") 0 0 / 600% 100% no-repeat;
+  animation: inGallop .5s steps(6) infinite, inBob .25s ease-in-out infinite alternate; }
+@keyframes inGallop { to { background-position-x: 120%; } }
+@keyframes inBob { to { transform: translateY(-1.2cqh); } }
+@keyframes inRideIn { from { transform: translateX(-75cqw); } }
+#intro.out .in-rider { animation: inRideOut .8s cubic-bezier(.5,0,.8,.4) forwards; }
+@keyframes inRideOut { to { transform: translateX(85cqw); } }
+.dust { position: absolute; bottom: 4%; left: 8%; width: 7cqh; height: 7cqh; border-radius: 50%; background: rgba(214,190,140,.75); animation: inDust .9s ease-out infinite; }
+.dust.d2 { animation-delay: .3s; left: 20%; } .dust.d3 { animation-delay: .6s; left: 2%; }
+@keyframes inDust { from { transform: translate(0,0) scale(.3); opacity: .9; } to { transform: translate(-14cqh,-5cqh) scale(1.6); opacity: 0; } }
+/* Гарчиг */
+.in-head { position: absolute; left: 0; right: 0; top: 7cqh; display: flex; flex-direction: column; align-items: center; gap: 1cqh; }
+#intro.out .in-head { animation: inHeadOut .6s ease-in forwards; }
+@keyframes inHeadOut { to { transform: scale(1.15); opacity: 0; } }
+.in-title { display: flex; font-weight: 900; font-size: clamp(30px, 13cqh, 96px); letter-spacing: .04em; filter: drop-shadow(0 .5cqh 0 rgba(90,50,10,.55)); }
+.in-title span { display: inline-block; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, #fff3c4 0%, #ffd35c 35%, #fffbe8 50%, #f2a22a 65%, #ffd35c 100%); background-size: 300% 100%;
+  animation: inDrop .7s cubic-bezier(.3,1.6,.5,1) both, inShine 2.6s linear 1.4s infinite; animation-delay: calc(.35s + var(--i) * .06s), 1.4s; }
+@keyframes inDrop { from { transform: translateY(-30cqh) rotate(-12deg); opacity: 0; } }
+@keyframes inShine { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+.in-sub { font-weight: 700; font-size: clamp(13px, 3.4cqh, 22px); letter-spacing: .08em; color: #fff8e6; text-shadow: 0 2px 6px rgba(0,0,0,.35);
+  animation: inFade .8s ease 1.3s both; }
+@keyframes inFade { from { opacity: 0; transform: translateY(2cqh); } }
+/* Ачаалалтын зурвас */
+.in-load { position: absolute; left: 50%; bottom: 5cqh; width: min(62cqw, 360px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 1cqh;
+  animation: inFade .6s ease .8s both; }
+.in-bar { width: 100%; height: 1.6cqh; min-height: 8px; border-radius: 99px; background: rgba(0,0,0,.28); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,.3); }
+.in-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #ffd35c, #f2a22a); transition: width .25s ease; }
+.in-msg { font-size: clamp(12px, 3cqh, 16px); font-weight: 700; text-shadow: 0 1px 4px rgba(0,0,0,.45); }
+#intro.out .in-load { opacity: 0; transition: opacity .3s; }
+/* Нээлтийн дараа цэс дараалан гарч ирнэ */
+#menu.pre #menuTop, #menu.pre #menuMain > *, #menu.pre #menuBottom { opacity: 0; }
+#menu.enter #menuTop, #menu.enter #menuBottom { animation: inFade .6s ease .5s both; }
+#menu.enter #menuMain > * { animation: menuIn .55s cubic-bezier(.2,.9,.3,1.2) both; }
+#menu.enter #menuMain > :nth-child(1) { animation-delay: .00s; } #menu.enter #menuMain > :nth-child(2) { animation-delay: .07s; }
+#menu.enter #menuMain > :nth-child(3) { animation-delay: .14s; } #menu.enter #menuMain > :nth-child(4) { animation-delay: .21s; }
+#menu.enter #menuMain > :nth-child(5) { animation-delay: .28s; } #menu.enter #menuMain > :nth-child(6) { animation-delay: .36s; }
+#menu.enter #menuMain > :nth-child(7) { animation-delay: .44s; }
+@keyframes menuIn { from { opacity: 0; transform: translateY(3cqh) scale(.96); } }
+#playBtn { animation: playPulse 2.4s ease-in-out 2.2s infinite; }
+@keyframes playPulse { 50% { box-shadow: 0 3px 0 #b07a12, 0 0 24px rgba(255,211,92,.75); } }
+@media (prefers-reduced-motion: reduce) {
+  #intro *, #menu.enter * { animation-duration: .01s !important; animation-iteration-count: 1 !important; }
 }
