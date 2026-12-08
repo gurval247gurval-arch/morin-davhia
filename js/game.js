@@ -40,7 +40,7 @@ const Game = {
     Difficulty.endRun(); Logger.endRun(this.runTime, Score.score, Score.coins, Score.distance, Difficulty.current);
     Shop.addCoins(Score.coins);
   },
-  endRun() { Extras.endRun(); this.finishLog(); Score.commit(); Account.recordRun(Score.coins, Score.distance); Sfx.over(); this.setState("over"); },
+  endRun() { Extras.endRun(); this.finishLog(); Score.commit(); Account.recordRun(Score.coins, Score.distance); Sfx.over(); this.setState("over"); Eye.afterRun(); },
   goToMenu() {
     if (this.state === "playing" || this.state === "paused") { this.finishLog(); Account.recordRun(Score.coins, Score.distance); }
     this.setState("menu");
@@ -55,6 +55,7 @@ const Game = {
     if (this.state !== "playing") return;
     if (Input.pausePressed) { this.pause(); return; }
     this.runTime += dt;
+    Eye.tick(dt);
     Player.tick(dt);
     Difficulty.tick(dt);
     const speed = this.worldSpeed;

@@ -12,7 +12,7 @@ const Player = {
   hitbox() { return { x: CFG.PlayerX - this.W / 2, y: CFG.GroundY + this.y, w: this.W, h: this.ducking ? this.DUCK : this.STAND }; },
   shield: false, revive: false,
   reset() {
-    this.y = 0; this.vy = 0; this.invuln = 0; this.boost = 0; this.ducking = false; this.jumps = 0;
+    this.y = 0; this.vy = 0; this.invuln = 0; this.redT = 0; this.boost = 0; this.ducking = false; this.jumps = 0;
     this.lives = CFG.StartLives + (Shop.active.life ? 1 : 0);
     this.shield = !!Shop.active.shield; this.revive = !!Shop.active.revive;
   },
@@ -42,6 +42,7 @@ const Player = {
     if (duckNow && !this.ducking) Events.emit("acted", Input.actionTime);
     this.ducking = duckNow;
     if (this.invuln > 0) this.invuln -= dt;
+    if (this.redT > 0) this.redT -= dt;
     if (this.boost > 0) this.boost -= dt;
   },
   tryHit() {
@@ -52,7 +53,7 @@ const Player = {
       FX.pop("Бамбай хамгааллаа!", CFG.PlayerX + 1, CFG.GroundY + this.y + 2.4, "#bfe3ff", 0.5);
       return false;
     }
-    this.lives--; this.invuln = CFG.HitInvulnerability + Abil.inv; this.flashT = 0.3;
+    this.lives--; this.invuln = CFG.HitInvulnerability + Abil.inv; this.flashT = 0.3; this.redT = 0.45;
     if (this.lives <= 0 && this.revive) {
       this.revive = false; this.lives = 1; this.invuln = 2.5;
       Spawner.obstacles.forEach(o => { if (o.x < CFG.PlayerX + 6) o.resolved = true; });
@@ -63,7 +64,7 @@ const Player = {
     return true;
   },
   addLife() { this.lives = Math.min(this.lives + 1, CFG.MaxLives); },
-  landT: 0, flashT: 0,
+  landT: 0, flashT: 0, redT: 0,
   draw(t) {
     const dtv = 1 / 60;
     if (this.landT > 0) this.landT -= dtv;
@@ -72,8 +73,9 @@ const Player = {
     const sh = Math.max(0.35, 1 - this.y / 3.5);
     ellipse(CFG.PlayerX - 0.05, CFG.GroundY + 0.02, 1.9 * sh, 0.22 * sh, "#000", 0.22 * sh);
     const bob = this.y <= 0 && !this.ducking ? Math.abs(Math.sin(t * 14)) * 0.06 : 0;
-    const blink = this.invuln > 0 && this.boost <= 0 && ((this.invuln * 10) % 1) < 0.5;
-    const a = blink ? 0.3 : 1, k = this.ducking ? 0.5 : 1;
+    // Хамгаалалттай үе: анивчихгүй, тогтмол хагас тунгалаг + удаан (≈1.4 Гц) зөөлөн долгион
+    const prot = this.invuln > 0 && this.boost <= 0;
+    const a = prot ? 0.6 + 0.12 * Math.sin(t * 9) : 1, k = this.ducking ? 0.5 : 1;
     const bx = CFG.PlayerX, by = CFG.GroundY + this.y + bob;
     if (this.boost > 0) {
       for (let i = 0; i < 4; i++) rect(bx - 1.6 - i * 0.5, by + 0.5 + i * 0.3, 1.2, 0.05, "#fff3b0", 0.6);
@@ -92,7 +94,8 @@ const Player = {
     ctx.translate(sx(bx), sy(by));
     ctx.scale(unit * sxk, -unit * k * syk);
     ctx.rotate(tilt);
-    if (this.flashT > 0 && Math.floor(this.flashT * 30) % 2 === 0) ctx.filter = "brightness(2.2) saturate(0.4)";
+    // Мөргөлдөх агшинд нэг удаа зөөлөн гэрэлтээд жигд унтарна (анивчилтгүй)
+    if (this.flashT > 0) ctx.filter = `brightness(${(1 + 0.5 * this.flashT / 0.3).toFixed(2)})`;
     drawFigure(ctx, Shop.horse, Shop.rider, ph, t, mo);
     ctx.filter = "none";
     ctx.restore();

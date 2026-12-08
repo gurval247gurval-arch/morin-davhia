@@ -78,7 +78,12 @@ function drawHud(t) {
   ctx.fillStyle = "#ffd35c"; ctx.fillRect(bx, by, bw * prog, bh);
   ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1; ctx.strokeRect(bx, by, bw, bh);
   text(`${Score.nextMs} м хүртэл · +${CFG.MilestoneBonus * Score.nextMs / CFG.MilestoneEvery}`, W / 2, by + bh + 4 * s, 14 * s, "center", "rgba(255,255,255,.9)");
-  if (Player.invuln > 1.2 && Player.boost <= 0) { ctx.fillStyle = `rgba(255,60,40,${(Player.invuln - 1.2) * 1.2})`; ctx.fillRect(0, 0, W, H); }
+  // Мөргөлдөх үеийн улаан: зөвхөн дэлгэцийн захаар, сул (≤0.22), 0.45 с-д жигд унтарна
+  if (Player.redT > 0) {
+    const q = Player.redT / 0.45, g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+    g.addColorStop(0, "rgba(255,60,40,0)"); g.addColorStop(1, `rgba(255,60,40,${(0.22 * q * q).toFixed(3)})`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
   // Баруун багана: идэвхтэй төлөвүүд
   if (Surprise.active) Hud.right(`${Surprise.active.name} ${Math.ceil(Surprise.left)}с`, Surprise.active.color);
   if (Player.boosted) Hud.right(`🥛 Айраг ${Math.ceil(Player.boost)}с`, "#ffe48a");

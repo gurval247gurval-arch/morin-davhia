@@ -17,7 +17,7 @@ function frame(now) {
   Game.tick(dt, t);
   NewYear.tick(dt, t);
 
-  const sh = FX.shake * unit * 0.6;
+  const sh = FX.shake * unit * 0.6 * Eye.shakeK;
   ctx.setTransform(dpr, 0, 0, dpr, (Math.random() - 0.5) * sh * dpr, (Math.random() - 0.5) * sh * dpr);
   Env.drawBack(t);
   Surprise.drawSky(t);

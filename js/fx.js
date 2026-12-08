@@ -4,6 +4,22 @@
 // =====================================================================
 // Эффект: бөөмс, хөвөх текст, дэлгэц сэгсрэх
 // =====================================================================
+// Нүдэнд ээлтэй горим (анхдагчаар асаалттай): сэгсрэлт сул, 20 мин тутам амрах сануулга.
+// Системд «хөдөлгөөн багасгах» асаалттай бол сэгсрэлт бүр мөсөн унтарна.
+const Eye = {
+  on: store.get("morin_eye", "1") !== "0",
+  rm: (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })(),
+  playT: 0, REMIND: 20 * 60,
+  get shakeK() { return this.rm ? 0 : this.on ? 0.35 : 1; },
+  toggle() { this.on = !this.on; store.set("morin_eye", this.on ? "1" : "0"); },
+  tick(dt) { this.playT += dt; },
+  afterRun() {
+    if (!this.on || this.playT < this.REMIND) return;
+    this.playT = 0;
+    Prog.toast("👀 20 минут тогллоо. 20 секунд 6 м-ээс цааш зүйл харж нүдээ амраагаарай");
+  },
+};
+
 const FX = {
   parts: [], pops: [], shake: 0,
   burst(x, y, n, color, spread = 4, up = 3, size = 0.12, life = 0.6) {

@@ -5,7 +5,7 @@
 // UI — цэс, дэлгүүр, заавар, профайл
 // =====================================================================
 // Хувилбарын тэмдэг: шинэчлэл бүрт энд өөрчилнө (мөн sw.js доторх CACHE, index.html доторх ?v=)
-const APP_VERSION = "12.07-b";
+const APP_VERSION = "12.08-a";
 // Туршилтын мөр (D, K, хурд): анхдагчаар нуугдана, «🔬 Туршилт» цонхноос асаана
 CFG.ShowDebugOverlay = store.get("morin_debug", "0") === "1";
 
@@ -21,6 +21,7 @@ function refreshMenu() {
   if (typeof Race !== "undefined") {
     $("modeBtn").textContent = Race.mode === "race" ? "Горим: Наадам" : "Горим: Энгийн";
     $("musicBtn").textContent = Music.on ? "Хөгжим: Асаалттай" : "Хөгжим: Унтраалттай";
+    $("eyeBtn").textContent = Eye.on ? "👁 Асаалттай" : "👁 Унтраалттай";
     $("dailyBtn").textContent = `🎯 Өдрийн сорилт ${Daily.count()}/3`;
     $("colTabAlbum").textContent = `💎 Цомог ${Album.have.size}/${RELICS.length}`;
     $("vsNote").textContent = Share.vs ? `${Share.vs.name} ${Share.vs.score} оноо авсан байна. Давж үзээрэй!` : "";
@@ -312,6 +313,7 @@ $("dailyBtn").onclick = () => Daily.open();
 $("dailyClose").onclick = () => { $("daily").classList.remove("show"); refreshMenu(); };
 $("modeBtn").onclick = () => Race.toggle();
 $("musicBtn").onclick = () => { Sfx.ensure(); Music.toggle(); };
+$("eyeBtn").onclick = () => { Eye.toggle(); refreshMenu(); };
 $("showDash").onclick = () => { $("research").classList.remove("show"); Dash.open(); };
 $("dashClose").onclick = () => $("dash").classList.remove("show");
 $("shareBtn").onclick = () => Share.send();
