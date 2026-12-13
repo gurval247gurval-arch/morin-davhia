@@ -50,6 +50,17 @@
   .empty { color: var(--mut); padding: 30px 0; text-align: center; }
   .note { font-size: 12px; color: var(--mut); margin-top: 8px; }
   .tablewrap { overflow-x: auto; }
+  #summary { margin: 4px 0 0; padding-left: 20px; line-height: 1.6; font-size: 14px; }
+  #summary li { margin-bottom: 6px; }
+  #summary .warn { color: #8a5a00; }
+  .win { display: inline-block; min-width: 92px; padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 12px; color: #fff; text-align: center; }
+  .winA { background: var(--a); } .winB { background: var(--b); } .winN { background: #c9d1dc; color: #34445e; }
+  .bar2 { display: inline-flex; width: 120px; height: 8px; border-radius: 4px; overflow: hidden; background: #eef1f5; vertical-align: middle; margin-right: 6px; }
+  .bar2 i { display: block; height: 100%; }
+  .tech { display: none; } body.showtech .tech { display: table-cell; }
+  .hint { display: block; font-size: 11.5px; color: var(--mut); font-weight: 400; white-space: normal; }
+  th.sortable { cursor: pointer; user-select: none; } th.sortable:hover { color: var(--ink); } th.sorted::after { content: " ▾"; } th.sorted.asc::after { content: " ▴"; }
+  .pos { color: #2f7d32; font-weight: 600; } .neg { color: #b3372c; font-weight: 600; }
   #players td:nth-child(2), #players th:nth-child(2), #parts td:nth-child(2), #parts th:nth-child(2) { text-align: left; }
 </style>
 </head>
@@ -89,10 +100,17 @@
   <div class="grid g4" id="kpis"></div>
 
   <div class="card" style="margin-top:16px">
-    <h2>A (DDA) ба B (тогтмол) хувилбарын харьцуулалт</h2>
+    <h2>📋 Товч дүгнэлт</h2>
+    <div class="sub">Өгөгдлөөс автоматаар гаргасан, энгийн үгээр. <span class="tag tA">A</span> — тоглоом тоглогчид тааруулж хүндрэлээ өөрчилдөг (DDA), <span class="tag tB">B</span> — хүндрэл зөвхөн хугацаагаар тогтмол өсдөг.</div>
+    <ul id="summary"></ul>
+  </div>
+
+  <div class="card">
+    <h2>A ба B хувилбарын харьцуулалт</h2>
     <div class="sub" id="cmpSub"></div>
     <div class="tablewrap"><table id="cmp"></table></div>
-    <div class="note">p &lt; 0.05 бол ялгаа статистикийн хувьд ач холбогдолтой. Welch t-тест ба Mann–Whitney U тест; d — Cohen-ий нөлөөллийн хэмжээ (0.2 бага, 0.5 дунд, 0.8 их). Хосолсон t-тест: хоёр хувилбарыг хоёуланг нь тоглосон оролцогчид.</div>
+    <div class="note">«Найдвартай» — ялгаа санамсаргүй тохиолдол биш гэдэг нь статистикаар батлагдсан (p &lt; 0.05). «Батлагдаагүй» — ялгаа ажиглагдаж байгаа ч оролцогч цөөн эсвэл ялгаа бага тул санамсаргүй байж болзошгүй.
+      <label style="margin-left:10px"><input type="checkbox" id="techToggle"> Статистикийн дэлгэрэнгүйг харуулах (p, Cohen d)</label></div>
   </div>
 
   <div class="grid g2">
@@ -122,8 +140,9 @@
   </div>
 
   <div class="card">
-    <h2>Оролцогч бүрээр</h2>
-    <div class="sub" id="partSub">Туршилтын лог (runs) — шүүлтүүрт таарсан тоглолтууд, сүүлд тоглосноор</div>
+    <h2>Оролцогч бүрээр: A ба B-г зэрэгцүүлж</h2>
+    <div class="sub" id="partSub"></div>
+    <div class="note" style="margin:0 0 8px">Баганын нэр дээр дарж эрэмбэлнэ. «Илүүд үзсэн» — тухайн хүн аль хувилбарыг илүү хөгжилтэй гэж үнэлсэн (асуулгын дундаж), тэнцүү бол аль хувилбарт удаан тоглосноор.</div>
     <div class="tablewrap"><table id="parts"></table></div>
   </div>
 
@@ -227,16 +246,17 @@ function ratingIndex() {
   for (const t of S.ratings) idx.set(t.runKey, t);
   return idx;
 }
+// [талбар, нэр, бутархай, аль нь сайн (1 их, -1 бага, 3 — 3-т ойр, 0 — үнэлэхгүй), тайлбар, нэгж]
 const METRICS = [
-  ["durationSeconds", "Тоглолтын хугацаа (с)", 1],
-  ["distance", "Туулсан зай (м)", 0],
-  ["score", "Оноо", 0],
-  ["livesLost", "Алдсан амь", 2],
-  ["avgReaction", "Урвалын хугацаа (с)", 3],
-  ["avgSkill", "Чадварын үнэлгээ K", 3],
-  ["finalDifficulty", "Эцсийн хүндрэл D", 3],
-  ["fun", "Хөгжилтэй байдал (1–5)", 2],
-  ["diffRating", "Хүндрэлийн мэдрэмж (1–5)", 2],
+  ["durationSeconds", "Тоглолтын хугацаа", 1, 1, "Нэг тоглолт хэр удаан үргэлжилсэн — урт бол тоглогч удаан тэссэн", "с"],
+  ["distance", "Туулсан зай", 0, 1, "Нэг тоглолтод хэр хол давхисан", "м"],
+  ["score", "Оноо", 0, 1, "Нэг тоглолтын оноо", ""],
+  ["livesLost", "Алдсан амь", 2, -1, "Нэг тоглолтод хэдэн удаа мөргөсөн — бага нь сайн", ""],
+  ["avgReaction", "Урвалын хугацаа", 3, -1, "Саад гарснаас хариу үйлдэл хүртэл — бага нь хурдан", "с"],
+  ["avgSkill", "Чадварын үнэлгээ K", 3, 1, "Тоглоомын хэмжсэн ур чадвар (0–1)", ""],
+  ["finalDifficulty", "Эцсийн хүндрэл D", 3, 0, "Тоглолтын төгсгөлийн хүндрэл (0–1)", ""],
+  ["fun", "Хөгжилтэй байдал", 2, 1, "Тоглогчийн өгсөн үнэлгээ, 1–5 — их нь сайн", ""],
+  ["diffRating", "Хүндрэлийн мэдрэмж", 2, 3, "Тоглогчийн өгсөн үнэлгээ, 1–5 — 3 нь «яг тохиромжтой»", ""],
 ];
 function enrich(runs) {
   const idx = ratingIndex();
@@ -356,16 +376,29 @@ function render() {
   ].map(k => `<div class="kpi"><div class="n">${esc(k[0])}</div><div class="l">${esc(k[1])}</div></div>`).join("");
 
   $("cmpSub").textContent = unit === "p" ? "Нэгж: оролцогч бүрийн дундаж (нэг хүний олон тоглолт нэг утга болно)" : "Нэгж: тоглолт бүр";
-  let t = `<tr><th>Үзүүлэлт</th><th><span class="tag tA">A</span> дундаж ± SD</th><th><span class="tag tB">B</span> дундаж ± SD</th><th>Ялгаа A−B</th><th>Welch t: p</th><th>Mann–Whitney: p</th><th>Хосолсон t: p</th><th>Cohen d</th><th>Дүгнэлт</th></tr>`;
-  for (const [k, label, d] of METRICS) {
+  let t = `<tr><th>Үзүүлэлт</th><th><span class="tag tA">A</span> дундаж</th><th><span class="tag tB">B</span> дундаж</th><th>Аль нь илүү</th><th>Найдвартай эсэх</th><th class="tech">A ± SD</th><th class="tech">B ± SD</th><th class="tech">Welch p</th><th class="tech">Mann–Whitney p</th><th class="tech">Хосолсон p</th><th class="tech">Cohen d</th></tr>`;
+  const sum = [];
+  for (const [k, label, d, dir, hint, u] of METRICS) {
     const a = values(rows, k, "A", unit), b = values(rows, k, "B", unit);
     const p1 = welch(a, b), p2 = mannWhitney(a, b), pr = pairs(rows, k), p3 = pairedT(pr), cd = cohenD(a, b);
-    const ps = [p1, p2, p3].filter(isFinite), sig = ps.length && Math.min(...ps) < 0.05;
+    const ps = [p1, p2, p3].filter(isFinite), pmin = ps.length ? Math.min(...ps) : NaN, sig = pmin < 0.05;
     const pf = p => isFinite(p) ? `<span class="${p < 0.05 ? "sig" : "ns"}">${p < 0.001 ? "&lt;0.001" : p.toFixed(3)}</span>` : '<span class="ns">—</span>';
-    t += `<tr><td>${label}</td><td>${fmt(mean(a), d)} ± ${fmt(sd(a), d)} <span class="ns">(${a.length})</span></td><td>${fmt(mean(b), d)} ± ${fmt(sd(b), d)} <span class="ns">(${b.length})</span></td>
-      <td>${fmt(mean(a) - mean(b), d)}</td><td>${pf(p1)}</td><td>${pf(p2)}</td><td>${pf(p3)}${pr.length ? ` <span class="ns">(${pr.length})</span>` : ""}</td><td>${fmt(cd, 2)}</td>
-      <td>${!ps.length ? '<span class="ns">өгөгдөл хангалтгүй</span>' : sig ? '<span class="sig">ач холбогдолтой ялгаатай</span>' : '<span class="ns">ялгаа батлагдаагүй</span>'}</td></tr>`;
+    const mA = mean(a), mB = mean(b), ok = a.length > 0 && b.length > 0;
+    // аль нь илүү: чиглэлээр
+    let w = null;
+    if (ok && dir !== 0) { const sA = dir === 3 ? -Math.abs(mA - 3) : dir * mA, sB = dir === 3 ? -Math.abs(mB - 3) : dir * mB; w = Math.abs(sA - sB) < 1e-9 ? "N" : sA > sB ? "A" : "B"; }
+    const pct = ok && mB ? (mA - mB) / Math.abs(mB) * 100 : NaN;
+    const mx = Math.max(Math.abs(mA) || 0, Math.abs(mB) || 0) || 1;
+    const bars = ok ? `<span class="bar2" title="A"><i style="width:${Math.abs(mA) / mx * 100}%;background:var(--a)"></i></span><br><span class="bar2" title="B"><i style="width:${Math.abs(mB) / mx * 100}%;background:var(--b)"></i></span>` : "";
+    const winTxt = !ok ? '<span class="ns">өгөгдөл алга</span>' : dir === 0 ? `<span class="ns">A − B = ${fmt(mA - mB, d)}</span>` : w === "N" ? '<span class="win winN">Тэнцүү</span>'
+      : `<span class="win win${w}">${w} илүү${isFinite(pct) && dir !== 3 ? ` (${pct > 0 ? "+" : ""}${pct.toFixed(0)}%)` : ""}</span>`;
+    const rel = !ps.length ? '<span class="ns">өгөгдөл хүрэлцэхгүй</span>' : sig ? '<span class="sig">✔ Найдвартай</span>' : '<span class="ns">Батлагдаагүй</span>';
+    t += `<tr><td style="white-space:normal"><b>${label}</b>${u ? ` (${u})` : ""}<span class="hint">${hint}</span></td><td>${fmt(mA, d)} <span class="ns">(${a.length})</span></td><td>${fmt(mB, d)} <span class="ns">(${b.length})</span></td>
+      <td style="text-align:left">${bars} ${winTxt}</td><td>${rel}</td>
+      <td class="tech">${fmt(mA, d)} ± ${fmt(sd(a), d)}</td><td class="tech">${fmt(mB, d)} ± ${fmt(sd(b), d)}</td><td class="tech">${pf(p1)}</td><td class="tech">${pf(p2)}</td><td class="tech">${pf(p3)}${pr.length ? ` <span class="ns">(${pr.length})</span>` : ""}</td><td class="tech">${fmt(cd, 2)}</td></tr>`;
+    sum.push({ k, label, d, dir, u, mA, mB, ok, w, pct, sig, pmin, pr });
   }
+  renderSummary(sum, rows, unit);
   $("cmp").innerHTML = t;
 
   boxplot($("bxDur"), values(rows, "durationSeconds", "A", unit), values(rows, "durationSeconds", "B", unit));
@@ -388,22 +421,62 @@ function render() {
   dayChart($("byDay"), rows);
   renderParts(rows);
 }
+function renderSummary(sum, rows, unit) {
+  const L = [], g = k => sum.find(x => x.k === k), parts = new Set(rows.map(r => r.participantId || r.uid));
+  const nA = rows.filter(r => r.c === "A").length, nB = rows.length - nA;
+  if (!rows.length) { $("summary").innerHTML = "<li>Одоогоор тоглолт алга.</li>"; return; }
+  L.push(`Нийт <b>${parts.size}</b> оролцогч <b>${rows.length}</b> удаа тоглосон: <span class="tag tA">A</span> ${nA}, <span class="tag tB">B</span> ${nB} тоглолт.`);
+  const both = new Set(); { const by = new Map(); for (const r of rows) { const k = r.participantId || r.uid; if (!by.has(k)) by.set(k, new Set()); by.get(k).add(r.c); } for (const [k, v] of by) if (v.size === 2) both.add(k); }
+  if (both.size) L.push(`${both.size} оролцогч хоёр хувилбарыг хоёуланг нь тоглосон тул тэднийг өөрсдөөр нь харьцуулж болно.`);
+  const say = (x, more, less, unitWord) => {
+    if (!x || !x.ok) return;
+    const dirWord = x.mA > x.mB ? more : less, pct = Math.abs(x.pct);
+    let s = `<span class="tag tA">A</span> хувилбарт ${x.label.toLowerCase()} дунджаар <b>${fmt(x.mA, x.d)}${unitWord}</b>, <span class="tag tB">B</span>-д <b>${fmt(x.mB, x.d)}${unitWord}</b> — A нь ${isFinite(pct) ? `<b>${pct.toFixed(0)}%</b> ` : ""}${dirWord}.`;
+    if (x.pr.length >= 3) { const up = x.mA > x.mB, n = x.pr.filter(p => up ? p[0] > p[1] : p[0] < p[1]).length; s += ` Хоёуланг нь тоглосон ${x.pr.length} хүний <b>${n}</b> нь A хувилбарт илүү ${dirWord} байсан.`; }
+    s += x.sig ? ` <span class="sig">Энэ ялгаа статистикаар батлагдсан</span> (p ${x.pmin < 0.001 ? "< 0.001" : "= " + x.pmin.toFixed(3)}).` : ` <span class="ns">Ялгаа статистикаар батлагдаагүй</span> (p ${isFinite(x.pmin) ? "= " + x.pmin.toFixed(3) : "тодорхойгүй"}) — санамсаргүй байж болзошгүй.`;
+    L.push(s);
+  };
+  say(g("durationSeconds"), "удаан", "богино", " с");
+  say(g("distance"), "хол", "ойр", " м");
+  say(g("livesLost"), "их", "цөөн", "");
+  say(g("fun"), "их", "бага", " / 5");
+  const dr = g("diffRating");
+  if (dr && dr.ok) L.push(`Хүндрэлийн мэдрэмж (3 = яг тохиромжтой): <span class="tag tA">A</span> ${fmt(dr.mA, 2)}, <span class="tag tB">B</span> ${fmt(dr.mB, 2)} — ${Math.abs(dr.mA - 3) < Math.abs(dr.mB - 3) ? "A" : "B"} хувилбар «яг тохиромжтой»-д ойр байна.`);
+  const wins = sum.filter(x => x.ok && x.dir !== 0 && x.sig);
+  if (wins.length) { const a = wins.filter(x => x.w === "A").map(x => x.label.toLowerCase()), b = wins.filter(x => x.w === "B").map(x => x.label.toLowerCase());
+    L.push(`<b>Дүгнэлт:</b> ${a.length ? `A хувилбар дараах үзүүлэлтээр найдвартай илүү: ${a.join(", ")}` : ""}${a.length && b.length ? ". " : ""}${b.length ? `B хувилбар дараах үзүүлэлтээр найдвартай илүү: ${b.join(", ")}` : ""}.`); }
+  else L.push("<b>Дүгнэлт:</b> одоогийн өгөгдлөөр хоёр хувилбарын хооронд статистикаар батлагдсан ялгаа алга.");
+  if (parts.size < 10) L.push(`<span class="warn">⚠ Оролцогч ${parts.size} байна. Найдвартай дүгнэлт хийхэд хувилбар бүрт дор хаяж 10–15 хүн тоглуулахыг зөвлөе.</span>`);
+  if (unit === "r") L.push('<span class="warn">Харьцуулалтын нэгж «Тоглолт бүр» байна: нэг хүний олон тоглолт тус тусдаа тоологдоно. Дипломын дүгнэлтэд «Оролцогч» нэгжийг ашиглана уу.</span>');
+  $("summary").innerHTML = L.map(x => `<li>${x}</li>`).join("");
+}
 function when(iso) { if (!iso) return "—"; const d = new Date(iso); return isNaN(d) ? esc(iso) : d.toLocaleString("mn-MN", { year: "2-digit", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }); }
+const PSORT = { key: "last", asc: false };
 function renderParts(rows) {
   const by = new Map();
   for (const r of rows) { const k = r.participantId || r.uid || "?"; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+  const m = (rs, f) => { const v = rs.map(f).filter(x => x != null && isFinite(x)); return v.length ? mean(v) : NaN; };
   const list = [...by.entries()].map(([k, rs]) => {
-    const nick = rs.map(r => r.nickname).filter(Boolean).pop();
-    const last = rs.map(r => r.startedAtUtc).sort().pop();
-    const fun = rs.map(r => r.fun).filter(v => v), dif = rs.map(r => r.diffRating).filter(v => v);
-    return { k, nick, last, n: rs.length, a: rs.filter(r => r.c === "A").length, b: rs.filter(r => r.c === "B").length,
-      dur: mean(rs.map(r => +r.durationSeconds || 0)), dist: mean(rs.map(r => +r.distance || 0)), best: Math.max(...rs.map(r => +r.score || 0)),
-      lives: mean(rs.map(r => +r.livesLost || 0)), fun: mean(fun), dif: mean(dif), maps: [...new Set(rs.map(r => r.map).filter(Boolean))].join(", ") };
-  }).sort((x, y) => String(y.last).localeCompare(String(x.last)));
-  let t = `<tr><th>Нэр</th><th>Оролцогч</th><th>Тоглолт</th><th><span class="tag tA">A</span></th><th><span class="tag tB">B</span></th><th>Дундаж хугацаа (с)</th><th>Дундаж зай (м)</th><th>Шилдэг оноо</th><th>Алдсан амь</th><th>Хөгжилтэй</th><th>Хэцүү</th><th>Газар</th><th>Сүүлд</th></tr>`;
-  for (const p of list) t += `<tr><td>${p.nick ? esc(p.nick) : '<span class="ns">зочин</span>'}</td><td>${esc(p.k)}</td><td>${p.n}</td><td>${p.a}</td><td>${p.b}</td><td>${fmt(p.dur, 1)}</td><td>${fmt(p.dist, 0)}</td><td>${p.best}</td><td>${fmt(p.lives, 1)}</td><td>${fmt(p.fun, 1)}</td><td>${fmt(p.dif, 1)}</td><td>${esc(p.maps)}</td><td>${when(p.last)}</td></tr>`;
+    const A = rs.filter(r => r.c === "A"), B = rs.filter(r => r.c === "B");
+    const p = { k, nick: rs.map(r => r.nickname).filter(Boolean).pop() || "", last: rs.map(r => r.startedAtUtc).sort().pop() || "", n: rs.length, nA: A.length, nB: B.length,
+      dA: m(A, r => +r.durationSeconds), dB: m(B, r => +r.durationSeconds), fA: m(A, r => r.fun), fB: m(B, r => r.fun), hA: m(A, r => r.diffRating), hB: m(B, r => r.diffRating),
+      lA: m(A, r => +r.livesLost), lB: m(B, r => +r.livesLost), best: Math.max(...rs.map(r => +r.score || 0)), dist: m(rs, r => +r.distance) };
+    p.dd = p.dA - p.dB;
+    p.pref = isFinite(p.fA) && isFinite(p.fB) && p.fA !== p.fB ? (p.fA > p.fB ? "A" : "B") : isFinite(p.dd) && p.dd !== 0 ? (p.dd > 0 ? "A" : "B") : "";
+    return p;
+  });
+  const key = PSORT.key, dirn = PSORT.asc ? 1 : -1;
+  list.sort((x, y) => { const a = x[key], b = y[key]; const na = typeof a === "number" ? (isFinite(a) ? a : -Infinity) : String(a), nb = typeof b === "number" ? (isFinite(b) ? b : -Infinity) : String(b); return (na > nb ? 1 : na < nb ? -1 : 0) * dirn; });
+  const cols = [["nick", "Нэр"], ["k", "Оролцогч"], ["n", "Тоглолт"], ["pref", "Илүүд үзсэн"], ["nA", "A"], ["nB", "B"], ["dA", "Хугацаа A (с)"], ["dB", "Хугацаа B (с)"], ["dd", "Ялгаа A−B (с)"],
+    ["fA", "Хөгжилтэй A"], ["fB", "Хөгжилтэй B"], ["hA", "Хэцүү A"], ["hB", "Хэцүү B"], ["lA", "Амь алдсан A"], ["lB", "Амь алдсан B"], ["best", "Шилдэг оноо"], ["last", "Сүүлд тоглосон"]];
+  let t = "<tr>" + cols.map(([c, h]) => `<th class="sortable${PSORT.key === c ? " sorted" + (PSORT.asc ? " asc" : "") : ""}" data-k="${c}">${h}</th>`).join("") + "</tr>";
+  const sg = v => !isFinite(v) ? '<span class="ns">—</span>' : `<span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${v.toFixed(1)}</span>`;
+  for (const p of list) t += `<tr><td>${p.nick ? esc(p.nick) : '<span class="ns">зочин</span>'}</td><td>${esc(p.k)}</td><td>${p.n}</td><td>${p.pref ? `<span class="win win${p.pref}" style="min-width:30px">${p.pref}</span>` : '<span class="ns">—</span>'}</td><td>${p.nA}</td><td>${p.nB}</td><td>${fmt(p.dA, 1)}</td><td>${fmt(p.dB, 1)}</td><td>${sg(p.dd)}</td>
+    <td>${fmt(p.fA, 1)}</td><td>${fmt(p.fB, 1)}</td><td>${fmt(p.hA, 1)}</td><td>${fmt(p.hB, 1)}</td><td>${fmt(p.lA, 1)}</td><td>${fmt(p.lB, 1)}</td><td>${p.best}</td><td>${when(p.last)}</td></tr>`;
   $("parts").innerHTML = list.length ? t : '<tr><td class="empty">Шүүлтүүрт таарах тоглолт алга</td></tr>';
-  $("partSub").textContent = `${list.length} оролцогч · ${rows.length} тоглолт (нийт ${S.runs.length} тоглолтоос шүүлтүүрт таарсан)`;
+  $("parts").querySelectorAll("th.sortable").forEach(th => th.onclick = () => { const k = th.dataset.k; if (PSORT.key === k) PSORT.asc = !PSORT.asc; else { PSORT.key = k; PSORT.asc = k === "nick" || k === "k"; } renderParts(rows); });
+  const pa = list.filter(p => p.pref === "A").length, pb = list.filter(p => p.pref === "B").length;
+  $("partSub").innerHTML = `${list.length} оролцогч · ${rows.length} тоглолт. Илүүд үзсэн: <span class="tag tA">A</span> ${pa} хүн, <span class="tag tB">B</span> ${pb} хүн.`;
 }
 function renderPlayers() {
   const list = S.players.slice().sort((a, b) => (+b.highScore || 0) - (+a.highScore || 0));
@@ -431,6 +504,7 @@ $("dlWin").onclick = () => {
   const out = []; for (const r of filtered()) for (const w of (r.windows || [])) out.push([r.participantId, r.condition, r.startedAtUtc, ...cols.map(k => w[k])]);
   csv("morin_windows.csv", ["participantId", "condition", "startedAtUtc", ...cols], out);
 };
+$("techToggle").onchange = e => document.body.classList.toggle("showtech", e.target.checked);
 $("dlPlayers").onclick = () => csv("morin_players.csv", ["nickname", "highScore", "runs", "aimag", "horse", "rider", "updatedAt"], S.players.map(p => [p.nickname, p.highScore, p.runs, p.aimag, p.horse, p.rider, p.updatedAt]));
 $("dlRat").onclick = () => csv("morin_ratings.csv", ["runKey", "difficulty", "fun", "at"], S.ratings.map(t => [t.runKey, t.difficulty, t.fun, t.at]));
 for (const id of ["fMap", "fMode", "fMin", "fUnit"]) $(id).addEventListener("input", render);
