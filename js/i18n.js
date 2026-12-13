@@ -22,7 +22,7 @@ const LANGS = [
   { id: "ja", name: "日本語", html: "ja" },
 ];
 // Орчуулга бэлэн болсон хэлнүүд (бусдыг сонгогчид харуулахгүй)
-const LANGS_READY = ["mn", "en", "ru"];
+const LANGS_READY = ["mn", "en", "ru", "zh", "ko", "ja"];
 const I18N = {
   lang: (() => { try { return localStorage.getItem("morin_lang") || "mn"; } catch (e) { return "mn"; } })(),
   exact: new Map(), pats: [], cache: new Map(), ready: false,
