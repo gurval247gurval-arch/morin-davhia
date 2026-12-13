@@ -417,6 +417,8 @@ const Music = {
   // ---- Бодит хөгжмийн файл: music/<газрын id>.mp3 байвал түүнийг давталттай тоглуулна,
   //      байхгүй бол доорх синтезатор (морин хуур, хөөмий, туурай) аялгуу тоглоно ----
   tracks: {}, cur: null, TRACK_VOL: 0.75, XFADE: 1.5,
+  // Бүх газарт нэг ая: music/main.mp3 (null болговол газар бүр music/<газрын id>.mp3-аа хайна)
+  FILE: "main",
   loadTrack(id) {
     if (this.tracks[id] !== undefined) return;
     this.tracks[id] = "loading";
@@ -446,7 +448,7 @@ const Music = {
   },
   // true буцаавал бодит хөгжим тоглож байна (синтезатор чимээгүй)
   trackTick(c) {
-    const id = Shop.mapId, tr = this.tracks[id];
+    const id = this.FILE || Shop.mapId, tr = this.tracks[id];
     if (tr === undefined) this.loadTrack(id);
     if (!(tr instanceof AudioBuffer)) {
       if (this.cur) { this.fadeOut(this.cur, c.currentTime, 0.8); this.cur = null; }
