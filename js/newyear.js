@@ -29,7 +29,7 @@ const NewYear = {
   props(m) {
     const p = m.props || [];
     if (!this.on || !p.length || !this.showsOn(m)) return p;
-    if (m.id === "ub") return ["govPalace", "nyTreeBig", "dramaTheatre", "santa", "templeMuseum", "iceSculpt"];
+    if (m.id === "ub") return ["govPalace", "sukhbaatar", "nyTreeBig", "dramaTheatre", "santa", "zaisan", "templeMuseum", "iceSculpt"];
     if (m.city) return [p[0], "nyTreeBig", p[1], "santa", p[2], p[3] || p[0]];
     return ["nyTree", p[1] || p[0], p[2] || p[0], "santa", p[4] || p[0], "snowman"];
   },

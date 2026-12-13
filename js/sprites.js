@@ -325,3 +325,30 @@ const CitySprite = {
 };
 CitySprite.load();
 window.addEventListener("load", () => CitySprite.install());
+
+// ---------------------------------------------------------------------
+// Улаанбаатарын дурсгалт газрууд (img/landmarks.webp): Төрийн ордон, Сүхбаатарын хөшөө, Зайсан толгой.
+// Хуучин атлас эсвэл кодоор зурсан хувилбарын оронд зурна (зураг ачаалагдаагүй бол хуучнаар нь).
+// ---------------------------------------------------------------------
+const LAND_R = { govPalace: [0, 0, 1000, 343], sukhbaatar: [1004, 0, 509, 560], zaisan: [0, 347, 1000, 532] };
+const LAND_W = { govPalace: 11.5, sukhbaatar: 3.0, zaisan: 8.6 };   // локал нэгжээр өргөн (өндөр нь харьцаагаар)
+const LandSprite = {
+  img: null, ok: false,
+  load() { this.img = loadImg("img/landmarks.webp", im => { this.img = im; this.ok = true; }); },
+  draw(c, name) {
+    const r = LAND_R[name], w = LAND_W[name], h = w * r[3] / r[2];
+    c.save(); c.translate(-w / 2, h); c.scale(w / r[2], -h / r[3]);
+    c.drawImage(this.img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+    c.restore();
+  },
+  install() {
+    if (typeof PROP_FN === "undefined") return;
+    for (const k in LAND_R) {
+      const orig = PROP_FN[k];
+      PROP_FN[k] = (c, t) => { if (this.ok) this.draw(c, k); else if (orig) orig(c, t); };
+      if (typeof LANDMARKS !== "undefined") LANDMARKS.add(k);
+    }
+  },
+};
+LandSprite.load();
+window.addEventListener("load", () => LandSprite.install());

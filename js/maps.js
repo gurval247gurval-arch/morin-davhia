@@ -22,7 +22,7 @@ const MAPS = [
   { id: "gobi", name: "Говийн элсэн манхан", price: 15000, season: null, desc: "Заг, өндөр тэмээ, тас. Шороон шуурга нүд халхална.",
     sky: [0.95, 0.84, 0.62], ground: [0.88, 0.74, 0.47], hill: [0.80, 0.60, 0.36], easy: ["saxaul", "sheep"], mid: "camel", duck: "vulture", weather: "sand", haze: [0.88, 0.72, 0.45], props: ["caravan", "dune", "tsatsal", "ovooWorship", "dune", "caravan"] },
   { id: "ub", name: "Улаанбаатар хот", price: 25000, season: null, desc: "Зөвхөн машин: суудлын машин, урт автобус, хурдан такси. Хааяа утаа нүд халхална.",
-    sky: [0.70, 0.74, 0.79], ground: [0.27, 0.28, 0.30], hill: [0.48, 0.52, 0.58], easy: ["car"], mid: "bus", duck: "taxi", weather: "smog", haze: [0.58, 0.57, 0.53], city: true, props: ["govPalace", "tower", "dramaTheatre", "templeMuseum", "natMuseum", "gerDistrict"] }
+    sky: [0.70, 0.74, 0.79], ground: [0.27, 0.28, 0.30], hill: [0.48, 0.52, 0.58], easy: ["car"], mid: "bus", duck: "taxi", weather: "smog", haze: [0.58, 0.57, 0.53], city: true, props: ["govPalace", "sukhbaatar", "tower", "dramaTheatre", "zaisan", "templeMuseum", "natMuseum", "gerDistrict"] }
 ];
 // PROMO_ALL_FREE: true — бүх газар түр үнэгүй: худалдаж авалгүй шууд сонгоно.
 // false болговол хэвийн үнэдээ буцна; урамшууллын үеэр сонгосон газар хадгалагдахгүй (зоосоор авсан нь үлдэнэ).
@@ -52,7 +52,7 @@ const Env = {
     const m = Shop.map; this.sky = m.sky; this.ground = m.ground; this.hill = m.hill;
     this.hazeT = 15 + Math.random() * 10; this.hazeA = 0; this.stormLeft = 0; this.banner = "";
     // Арын дэвсгэрийн гэр, овоо, сүрэг, мод (газар бүрт өөр)
-    this.props = []; const list = typeof NewYear !== "undefined" ? NewYear.props(m) : (m.props || []);
+    this.props = []; const list = typeof NewYear !== "undefined" ? NewYear.props(m) : (m.props || []); this.propList = list; this.propNext = 6;
     for (let i = 0, x = -14; i < 6 && list.length; i++, x += (m.city ? 9.5 : 8) + Math.random() * 4) this.props.push({ x, type: list[i % list.length], s: 0.45 + Math.random() * 0.15 });
   },
   tick(dt, speed, dist, t) {
@@ -61,7 +61,8 @@ const Env = {
     for (const c of this.clouds) { c.x -= (speed * 0.08 + 0.3) * dt; if (c.x < -26) c.x += 48; }
     this.mtn += speed * 0.06 * dt; this.scroll += speed * dt; Scenery.tick(speed, dt);
     for (const p of this.props) p.x -= speed * 0.4 * dt;
-    for (const p of this.props) if (p.x < -22) { let mx = -1e9; for (const q of this.props) mx = Math.max(mx, q.x); p.x = mx + (m.city ? 9.5 : 8) + Math.random() * 4; }
+    for (const p of this.props) if (p.x < -22) { let mx = -1e9; for (const q of this.props) mx = Math.max(mx, q.x); p.x = mx + (m.city ? 9.5 : 8) + Math.random() * 4;
+      if (this.propList && this.propList.length) p.type = this.propList[this.propNext++ % this.propList.length]; }   // 6-аас олон бол бүгд ээлжилнэ
     // Өдөр шөнийн эргэлт: 1500 м тутамд өдөр → үдэш → шөнө → үүр
     const ph = Game.state === "menu" ? 0.15 : ((dist % 1500) / 1500 + 0.08) % 1;
     this.day = ph;
