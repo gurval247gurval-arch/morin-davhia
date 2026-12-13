@@ -50,6 +50,7 @@
   .empty { color: var(--mut); padding: 30px 0; text-align: center; }
   .note { font-size: 12px; color: var(--mut); margin-top: 8px; }
   .tablewrap { overflow-x: auto; }
+  #players td:nth-child(2), #players th:nth-child(2), #parts td:nth-child(2), #parts th:nth-child(2) { text-align: left; }
 </style>
 </head>
 <body>
@@ -75,7 +76,7 @@
     <div class="filters">
       <label>Газрын зураг<select id="fMap"><option value="">Бүгд</option></select></label>
       <label>Горим<select id="fMode"><option value="">Бүгд</option></select></label>
-      <label>Хамгийн бага хугацаа (с)<input id="fMin" type="number" min="0" step="5" value="10" style="width:90px"></label>
+      <label>Хамгийн бага хугацаа (с)<input id="fMin" type="number" min="0" step="5" value="0" style="width:90px"></label>
       <label>Харьцуулах нэгж<select id="fUnit"><option value="p">Оролцогч (дундаж)</option><option value="r">Тоглолт бүр</option></select></label>
       <span style="flex:1"></span>
       <button class="btn" id="dlRuns">⬇ Тоглолтууд (CSV)</button>
@@ -84,6 +85,7 @@
     </div>
   </div>
 
+  <div id="diag"></div>
   <div class="grid g4" id="kpis"></div>
 
   <div class="card" style="margin-top:16px">
@@ -118,6 +120,19 @@
     <div class="legend"><span><i style="background:var(--a)"></i>A — DDA</span><span><i style="background:var(--b)"></i>B — тогтмол</span></div>
     <div id="byDay"></div>
   </div>
+
+  <div class="card">
+    <h2>Оролцогч бүрээр</h2>
+    <div class="sub" id="partSub">Туршилтын лог (runs) — шүүлтүүрт таарсан тоглолтууд, сүүлд тоглосноор</div>
+    <div class="tablewrap"><table id="parts"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>Бүртгэлтэй тоглогчид</h2>
+    <div class="sub">players цуглуулга: нэр, нууц үгээр бүртгүүлсэн бүх тоглогч, рекордоор</div>
+    <div class="tablewrap"><table id="players"></table></div>
+    <div class="note"><button class="btn" id="dlPlayers">⬇ Тоглогчид (CSV)</button></div>
+  </div>
 </main>
 
 <script src="js/firebase-config.js"></script>
@@ -130,7 +145,7 @@
 // =====================================================================
 const $ = id => document.getElementById(id);
 const COL = { A: "#3f6fb5", B: "#c8901e" };
-const S = { runs: [], ratings: [], F: null, A: null, auth: null, fs: null, unsub: [] };
+const S = { runs: [], ratings: [], players: [], F: null, A: null, auth: null, fs: null, unsub: [] };
 
 function emailOf(name) {   // js/firebasedb.js-ийн email()-тэй яг ижил
   const bytes = new TextEncoder().encode(name.trim().toLowerCase()), abc = "abcdefghijklmnopqrstuvwxyz234567";
@@ -328,6 +343,9 @@ function dayChart(el, rows) {
 // ---------- Зурах ----------
 function render() {
   const rows = enrich(filtered()), unit = $("fUnit").value;
+  $("diag").innerHTML = !S.runs.length
+    ? '<div class="card" style="border-color:#e8b04a;background:#fff8e6"><b>Туршилтын лог (runs) хоосон байна.</b> Тоглогчид тоглоомыг <b>Firebase холбогдсон</b> үед (цэсний дээд мөрөнд «Firebase-д холбогдож чадсангүй» гэж гараагүй үед) тоглож дуусгах ёстой. Firebase консолд Authentication → Anonymous асаалттай эсэхийг шалгана уу.</div>'
+    : rows.length < S.runs.length ? `<div class="note" style="margin:-6px 0 10px">Шүүлтүүрээр ${S.runs.length - rows.length} тоглолт хасагдсан (газар, горим, хугацаа эсвэл хувилбаргүй).</div>` : "";
   const parts = new Set(rows.map(r => r.participantId || r.uid));
   const nA = rows.filter(r => r.c === "A").length, nB = rows.length - nA;
   const rated = rows.filter(r => r.fun || r.diffRating).length;
@@ -368,6 +386,30 @@ function render() {
   ratingChart($("rtFun"), rows, "fun");
   ratingChart($("rtDiff"), rows, "diffRating");
   dayChart($("byDay"), rows);
+  renderParts(rows);
+}
+function when(iso) { if (!iso) return "—"; const d = new Date(iso); return isNaN(d) ? esc(iso) : d.toLocaleString("mn-MN", { year: "2-digit", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }); }
+function renderParts(rows) {
+  const by = new Map();
+  for (const r of rows) { const k = r.participantId || r.uid || "?"; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+  const list = [...by.entries()].map(([k, rs]) => {
+    const nick = rs.map(r => r.nickname).filter(Boolean).pop();
+    const last = rs.map(r => r.startedAtUtc).sort().pop();
+    const fun = rs.map(r => r.fun).filter(v => v), dif = rs.map(r => r.diffRating).filter(v => v);
+    return { k, nick, last, n: rs.length, a: rs.filter(r => r.c === "A").length, b: rs.filter(r => r.c === "B").length,
+      dur: mean(rs.map(r => +r.durationSeconds || 0)), dist: mean(rs.map(r => +r.distance || 0)), best: Math.max(...rs.map(r => +r.score || 0)),
+      lives: mean(rs.map(r => +r.livesLost || 0)), fun: mean(fun), dif: mean(dif), maps: [...new Set(rs.map(r => r.map).filter(Boolean))].join(", ") };
+  }).sort((x, y) => String(y.last).localeCompare(String(x.last)));
+  let t = `<tr><th>Нэр</th><th>Оролцогч</th><th>Тоглолт</th><th><span class="tag tA">A</span></th><th><span class="tag tB">B</span></th><th>Дундаж хугацаа (с)</th><th>Дундаж зай (м)</th><th>Шилдэг оноо</th><th>Алдсан амь</th><th>Хөгжилтэй</th><th>Хэцүү</th><th>Газар</th><th>Сүүлд</th></tr>`;
+  for (const p of list) t += `<tr><td>${p.nick ? esc(p.nick) : '<span class="ns">зочин</span>'}</td><td>${esc(p.k)}</td><td>${p.n}</td><td>${p.a}</td><td>${p.b}</td><td>${fmt(p.dur, 1)}</td><td>${fmt(p.dist, 0)}</td><td>${p.best}</td><td>${fmt(p.lives, 1)}</td><td>${fmt(p.fun, 1)}</td><td>${fmt(p.dif, 1)}</td><td>${esc(p.maps)}</td><td>${when(p.last)}</td></tr>`;
+  $("parts").innerHTML = list.length ? t : '<tr><td class="empty">Шүүлтүүрт таарах тоглолт алга</td></tr>';
+  $("partSub").textContent = `${list.length} оролцогч · ${rows.length} тоглолт (нийт ${S.runs.length} тоглолтоос шүүлтүүрт таарсан)`;
+}
+function renderPlayers() {
+  const list = S.players.slice().sort((a, b) => (+b.highScore || 0) - (+a.highScore || 0));
+  let t = `<tr><th>#</th><th>Нэр</th><th>Рекорд</th><th>Тоглолт</th><th>Аймаг</th><th>Морь</th><th>Сүүлд шинэчилсэн</th></tr>`;
+  list.forEach((p, i) => { t += `<tr><td>${i + 1}</td><td>${esc(p.nickname || "—")}</td><td>${+p.highScore || 0}</td><td>${+p.runs || 0}</td><td>${esc(p.aimag || "")}</td><td>${esc(p.horse || "")}</td><td>${when(p.updatedAt)}</td></tr>`; });
+  $("players").innerHTML = list.length ? t : '<tr><td class="empty">Бүртгэлтэй тоглогч алга</td></tr>';
 }
 function fillFilters() {
   for (const [id, key] of [["fMap", "map"], ["fMode", "mode"]]) {
@@ -389,6 +431,7 @@ $("dlWin").onclick = () => {
   const out = []; for (const r of filtered()) for (const w of (r.windows || [])) out.push([r.participantId, r.condition, r.startedAtUtc, ...cols.map(k => w[k])]);
   csv("morin_windows.csv", ["participantId", "condition", "startedAtUtc", ...cols], out);
 };
+$("dlPlayers").onclick = () => csv("morin_players.csv", ["nickname", "highScore", "runs", "aimag", "horse", "rider", "updatedAt"], S.players.map(p => [p.nickname, p.highScore, p.runs, p.aimag, p.horse, p.rider, p.updatedAt]));
 $("dlRat").onclick = () => csv("morin_ratings.csv", ["runKey", "difficulty", "fun", "at"], S.ratings.map(t => [t.runKey, t.difficulty, t.fun, t.at]));
 for (const id of ["fMap", "fMode", "fMin", "fUnit"]) $(id).addEventListener("input", render);
 
@@ -416,6 +459,7 @@ function start(u) {
     setLive(`<b>●</b> Шууд шинэчлэгдэж байна · ${u.email ? esc(u.email.split("@")[0]) : ""} · ${new Date().toLocaleTimeString("mn-MN")}`);
   }, fail));
   S.unsub.push(F.onSnapshot(F.collection(S.fs, "ratings"), snap => { S.ratings = snap.docs.map(d => d.data()); render(); }, fail));
+  S.unsub.push(F.onSnapshot(F.collection(S.fs, "players"), snap => { S.players = snap.docs.map(d => d.data()); renderPlayers(); }, e => console.warn("players:", e)));
 }
 function stop(reset = true) {
   S.unsub.forEach(f => { try { f(); } catch (e) {} }); S.unsub = [];
