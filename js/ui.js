@@ -5,7 +5,7 @@
 // UI — цэс, дэлгүүр, заавар, профайл
 // =====================================================================
 // Хувилбарын тэмдэг: шинэчлэл бүрт энд өөрчилнө (мөн sw.js доторх CACHE, index.html доторх ?v=)
-const APP_VERSION = "12.08-a";
+const APP_VERSION = "12.11-a";
 // Туршилтын мөр (D, K, хурд): анхдагчаар нуугдана, «🔬 Туршилт» цонхноос асаана
 CFG.ShowDebugOverlay = store.get("morin_debug", "0") === "1";
 
@@ -315,6 +315,7 @@ $("modeBtn").onclick = () => Race.toggle();
 $("musicBtn").onclick = () => { Sfx.ensure(); Music.toggle(); };
 $("eyeBtn").onclick = () => { Eye.toggle(); refreshMenu(); };
 $("showDash").onclick = () => { $("research").classList.remove("show"); Dash.open(); };
+$("adminBtn").onclick = () => window.open("admin.html", "_blank", "noopener");
 $("dashClose").onclick = () => $("dash").classList.remove("show");
 $("shareBtn").onclick = () => Share.send();
 for (const b of document.querySelectorAll("#survey .scale button")) b.onclick = () => Survey.pick(b.parentNode.dataset.k, +b.dataset.v);

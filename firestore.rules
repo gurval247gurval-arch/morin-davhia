@@ -10,6 +10,11 @@ service cloud.firestore {
     // Нэр, нууц үгээр нэвтэрсэн (нэргүй зочин биш) хэрэглэгч
     function isMember(uid) { return isUser(uid) && request.auth.token.firebase.sign_in_provider == "password"; }
     function str(v, max) { return v is string && v.size() <= max; }
+    // Судлаач (тоглоомын нэр: Temka) — admin.html самбараас runs, ratings, feedback-ийг уншина
+    function isResearcher() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider == "password"
+        && request.auth.token.email == "uorsw223b@morin-davhia.game";
+    }
 
     // Хувийн профайл (зоос, худалдан авалт, рекорд): зөвхөн эзэн нь уншиж, бичнэ
     match /data/users/{uid}/{docId} {
@@ -54,10 +59,11 @@ service cloud.firestore {
         && str(request.resource.data.runKey, 80) && str(request.resource.data.at, 40)
         && request.resource.data.difficulty is int && request.resource.data.difficulty >= 0 && request.resource.data.difficulty <= 5
         && request.resource.data.fun is int && request.resource.data.fun >= 0 && request.resource.data.fun <= 5;
-      allow read, update, delete: if false;
+      allow read: if isResearcher();
+      allow update, delete: if false;
     }
 
-    // Тоглогчийн санал хүсэлт: зөвхөн нэмнэ, хэн ч уншихгүй/өөрчлөхгүй (судлаач консолоос үзнэ)
+    // Тоглогчийн санал хүсэлт: зөвхөн нэмнэ, зөвхөн судлаач уншина (admin.html), хэн ч өөрчлөхгүй
     match /feedback/{id} {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(["uid", "kind", "text", "contact", "nickname", "version", "device", "map", "high", "at"])
@@ -68,15 +74,17 @@ service cloud.firestore {
         && str(request.resource.data.version, 20) && str(request.resource.data.device, 40)
         && str(request.resource.data.map, 24) && str(request.resource.data.at, 40)
         && request.resource.data.high is int && request.resource.data.high >= 0;
-      allow read, update, delete: if false;
+      allow read: if isResearcher();
+      allow update, delete: if false;
     }
 
-    // Туршилтын лог: тоглогч (зочин ч гэсэн) зөвхөн нэмнэ, хэн ч уншихгүй/өөрчлөхгүй (судлаач консолоос үзнэ)
+    // Туршилтын лог: тоглогч (зочин ч гэсэн) зөвхөн нэмнэ, зөвхөн судлаач уншина (admin.html), хэн ч өөрчлөхгүй
     match /runs/{runId} {
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().size() <= 60;
-      allow read, update, delete: if false;
+      allow read: if isResearcher();
+      allow update, delete: if false;
     }
   }
 }

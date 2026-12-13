@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Морин давхиа — судлаачийн самбар</title>
+<style>
+  :root { --ink:#1b2433; --mut:#5b6b82; --line:#e1e6ee; --bg:#f4f6f9; --card:#fff; --a:#3f6fb5; --b:#c8901e; --ok:#2f7d32; --bad:#b3372c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: #1b2433; color: #fff; padding: 14px 22px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  header .live { font-size: 12px; color: #a9b6c8; }
+  header .live b { color: #7fd47f; }
+  header button { background: transparent; color: #fff; border: 1px solid #4a5a73; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  main { max-width: 1240px; margin: 0 auto; padding: 18px 22px 40px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 15px; margin: 0 0 4px; }
+  .card .sub { color: var(--mut); font-size: 12.5px; margin-bottom: 12px; }
+  .grid { display: grid; gap: 16px; }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 900px) { .g4 { grid-template-columns: repeat(2, 1fr); } .g2 { grid-template-columns: 1fr; } }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .kpi .n { font-size: 26px; font-weight: 700; }
+  .kpi .l { color: var(--mut); font-size: 12.5px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
+  .filters label { font-size: 12px; color: var(--mut); display: flex; flex-direction: column; gap: 4px; }
+  select, input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .btn { font: inherit; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .btn.pri { background: var(--a); color: #fff; border-color: var(--a); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 12px; color: var(--mut); font-weight: 600; }
+  .sig { color: var(--ok); font-weight: 700; }
+  .ns { color: var(--mut); }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11.5px; font-weight: 700; color: #fff; }
+  .tA { background: var(--a); } .tB { background: var(--b); }
+  .legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--mut); margin-bottom: 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font: 11px system-ui, Arial, sans-serif; fill: #5b6b82; }
+  #login { max-width: 380px; margin: 60px auto; }
+  #login .card { padding: 22px; }
+  #login label { display: block; font-size: 12.5px; color: var(--mut); margin: 10px 0 4px; }
+  #login input { width: 100%; }
+  #msg { margin-top: 10px; font-size: 13px; color: var(--bad); min-height: 18px; }
+  .empty { color: var(--mut); padding: 30px 0; text-align: center; }
+  .note { font-size: 12px; color: var(--mut); margin-top: 8px; }
+  .tablewrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Морин давхиа — судлаачийн самбар</h1>
+  <span class="live" id="live"></span>
+  <button id="logout" hidden>Гарах</button>
+</header>
+
+<div id="login">
+  <div class="card">
+    <h2>Судлаачийн нэвтрэлт</h2>
+    <div class="sub">Тоглоомд бүртгүүлсэн судлаачийн нэр, нууц үгээр нэвтэрнэ.</div>
+    <label for="lname">Нэр</label><input id="lname" value="Temka" autocomplete="username">
+    <label for="lpass">Нууц үг</label><input id="lpass" type="password" autocomplete="current-password">
+    <div style="margin-top:14px"><button class="btn pri" id="lgo">Нэвтрэх</button></div>
+    <div id="msg"></div>
+  </div>
+</div>
+
+<main id="app" hidden>
+  <div class="card">
+    <div class="filters">
+      <label>Газрын зураг<select id="fMap"><option value="">Бүгд</option></select></label>
+      <label>Горим<select id="fMode"><option value="">Бүгд</option></select></label>
+      <label>Хамгийн бага хугацаа (с)<input id="fMin" type="number" min="0" step="5" value="10" style="width:90px"></label>
+      <label>Харьцуулах нэгж<select id="fUnit"><option value="p">Оролцогч (дундаж)</option><option value="r">Тоглолт бүр</option></select></label>
+      <span style="flex:1"></span>
+      <button class="btn" id="dlRuns">⬇ Тоглолтууд (CSV)</button>
+      <button class="btn" id="dlWin">⬇ 30 с мөрүүд (CSV)</button>
+      <button class="btn" id="dlRat">⬇ Үнэлгээ (CSV)</button>
+    </div>
+  </div>
+
+  <div class="grid g4" id="kpis"></div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>A (DDA) ба B (тогтмол) хувилбарын харьцуулалт</h2>
+    <div class="sub" id="cmpSub"></div>
+    <div class="tablewrap"><table id="cmp"></table></div>
+    <div class="note">p &lt; 0.05 бол ялгаа статистикийн хувьд ач холбогдолтой. Welch t-тест ба Mann–Whitney U тест; d — Cohen-ий нөлөөллийн хэмжээ (0.2 бага, 0.5 дунд, 0.8 их). Хосолсон t-тест: хоёр хувилбарыг хоёуланг нь тоглосон оролцогчид.</div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card"><h2>Тоглолтын хугацаа (с)</h2><div class="sub">Хайрцаг: дундын 50%, зураас: медиан, цэг: дундаж</div><div id="bxDur"></div></div>
+    <div class="card"><h2>Туулсан зай (м)</h2><div class="sub">Хайрцаг: дундын 50%, зураас: медиан, цэг: дундаж</div><div id="bxDist"></div></div>
+    <div class="card"><h2>Алдсан амь</h2><div class="sub">Тоглолт бүрт</div><div id="bxLives"></div></div>
+    <div class="card"><h2>Урвалын хугацаа (с)</h2><div class="sub">Саад гарч ирснээс тоглогч үйлдэл хийх хүртэл</div><div id="bxReact"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Тоглолтын явцад хүндрэл хэрхэн өөрчлөгдсөн бэ</h2>
+    <div class="sub">30 секунд тутмын дундаж хүндрэл (D). A хувилбарт DDA тоглогчид тааруулж, B хувилбарт тогтмол хуваарь.</div>
+    <div class="legend"><span><i style="background:var(--a)"></i>A — DDA</span><span><i style="background:var(--b)"></i>B — тогтмол</span></div>
+    <div id="lnDiff"></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card"><h2>«Хэр хөгжилтэй байв?» (1–5)</h2><div class="sub">Тоглолтын дараах асуулгын хариултын хувь</div><div id="rtFun"></div></div>
+    <div class="card"><h2>«Хэр хэцүү байв?» (1–5)</h2><div class="sub">3 = яг тохиромжтой</div><div id="rtDiff"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Өдөр бүрийн тоглолт</h2>
+    <div class="sub">Өгөгдөл хэзээ цугларсныг харуулна</div>
+    <div class="legend"><span><i style="background:var(--a)"></i>A — DDA</span><span><i style="background:var(--b)"></i>B — тогтмол</span></div>
+    <div id="byDay"></div>
+  </div>
+</main>
+
+<script src="js/firebase-config.js"></script>
+<script>
+"use strict";
+// =====================================================================
+// Судлаачийн самбар: Firestore-ийн runs ба ratings цуглуулгыг шууд (onSnapshot)
+// уншиж, A/B харьцуулалт, статистикийн шалгуур, графикийг автоматаар гаргана.
+// Унших эрхийг firestore.rules-ийн isResearcher() зөвхөн судлаачид олгоно.
+// =====================================================================
+const $ = id => document.getElementById(id);
+const COL = { A: "#3f6fb5", B: "#c8901e" };
+const S = { runs: [], ratings: [], F: null, A: null, auth: null, fs: null, unsub: [] };
+
+function emailOf(name) {   // js/firebasedb.js-ийн email()-тэй яг ижил
+  const bytes = new TextEncoder().encode(name.trim().toLowerCase()), abc = "abcdefghijklmnopqrstuvwxyz234567";
+  let bits = 0, val = 0, out = "";
+  for (const b of bytes) { val = (val << 8) | b; bits += 8; while (bits >= 5) { out += abc[(val >>> (bits - 5)) & 31]; bits -= 5; } }
+  if (bits > 0) out += abc[(val << (5 - bits)) & 31];
+  return "u" + out + "@morin-davhia.game";
+}
+
+// ---------- Статистик ----------
+const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : NaN;
+const sd = a => { if (a.length < 2) return NaN; const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+const q = (s, p) => { if (!s.length) return NaN; const i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+function lgamma(x) {
+  const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+  let y = x, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let s = 1.000000000190015;
+  for (const k of c) s += k / ++y; return -t + Math.log(2.5066282746310005 * s / x);
+}
+function betacf(a, b, x) {
+  let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
+  for (let m = 1; m <= 200; m++) {
+    const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d;
+    const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-12) break;
+  }
+  return h;
+}
+function ibeta(a, b, x) {
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+}
+const tP = (t, df) => ibeta(df / 2, 0.5, df / (df + t * t));            // хоёр талт p
+function normP(z) {                                                       // хоёр талт p
+  const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
+  const erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  return 1 - erf;
+}
+function welch(a, b) {
+  if (a.length < 2 || b.length < 2) return NaN;
+  const va = sd(a) ** 2 / a.length, vb = sd(b) ** 2 / b.length; if (va + vb === 0) return 1;
+  const t = (mean(a) - mean(b)) / Math.sqrt(va + vb);
+  const df = (va + vb) ** 2 / (va * va / (a.length - 1) + vb * vb / (b.length - 1));
+  return tP(t, df);
+}
+function mannWhitney(a, b) {
+  const n1 = a.length, n2 = b.length; if (n1 < 2 || n2 < 2) return NaN;
+  const all = a.map(v => [v, 0]).concat(b.map(v => [v, 1])).sort((x, y) => x[0] - y[0]);
+  const rank = new Array(all.length); let tie = 0;
+  for (let i = 0; i < all.length;) { let j = i; while (j + 1 < all.length && all[j + 1][0] === all[i][0]) j++;
+    const r = (i + j) / 2 + 1, k = j - i + 1; tie += k ** 3 - k; for (let m = i; m <= j; m++) rank[m] = r; i = j + 1; }
+  let r1 = 0; all.forEach((x, i) => { if (x[1] === 0) r1 += rank[i]; });
+  const U = r1 - n1 * (n1 + 1) / 2, N = n1 + n2, mu = n1 * n2 / 2;
+  const sig = Math.sqrt(n1 * n2 / 12 * ((N + 1) - tie / (N * (N - 1)))); if (!sig) return 1;
+  return normP((U - mu) / sig);
+}
+function cohenD(a, b) {
+  if (a.length < 2 || b.length < 2) return NaN;
+  const sp = Math.sqrt(((a.length - 1) * sd(a) ** 2 + (b.length - 1) * sd(b) ** 2) / (a.length + b.length - 2));
+  return sp ? (mean(a) - mean(b)) / sp : 0;
+}
+function pairedT(pairs) {
+  if (pairs.length < 3) return NaN;
+  const d = pairs.map(p => p[0] - p[1]), s = sd(d); if (!s) return 1;
+  return tP(mean(d) / (s / Math.sqrt(d.length)), d.length - 1);
+}
+
+// ---------- Өгөгдөл бэлтгэх ----------
+const cond = r => r.condition === "A_DDA" ? "A" : r.condition === "B_STATIC" ? "B" : null;
+function filtered() {
+  const m = $("fMap").value, md = $("fMode").value, min = +$("fMin").value || 0;
+  return S.runs.filter(r => cond(r) && (!m || r.map === m) && (!md || (r.mode || "normal") === md) && (+r.durationSeconds || 0) >= min);
+}
+function ratingIndex() {
+  const idx = new Map();
+  for (const t of S.ratings) idx.set(t.runKey, t);
+  return idx;
+}
+const METRICS = [
+  ["durationSeconds", "Тоглолтын хугацаа (с)", 1],
+  ["distance", "Туулсан зай (м)", 0],
+  ["score", "Оноо", 0],
+  ["livesLost", "Алдсан амь", 2],
+  ["avgReaction", "Урвалын хугацаа (с)", 3],
+  ["avgSkill", "Чадварын үнэлгээ K", 3],
+  ["finalDifficulty", "Эцсийн хүндрэл D", 3],
+  ["fun", "Хөгжилтэй байдал (1–5)", 2],
+  ["diffRating", "Хүндрэлийн мэдрэмж (1–5)", 2],
+];
+function enrich(runs) {
+  const idx = ratingIndex();
+  return runs.map(r => {
+    const t = idx.get(r.participantId + "|" + r.startedAtUtc);
+    return { ...r, c: cond(r), fun: t && t.fun > 0 ? t.fun : null, diffRating: t && t.difficulty > 0 ? t.difficulty : null };
+  });
+}
+function values(rows, key, c, unit) {
+  const sel = rows.filter(r => r.c === c && r[key] != null && isFinite(+r[key]));
+  if (unit === "r") return sel.map(r => +r[key]);
+  const by = new Map();
+  for (const r of sel) { const k = r.participantId || r.uid; if (!by.has(k)) by.set(k, []); by.get(k).push(+r[key]); }
+  return [...by.values()].map(mean);
+}
+function pairs(rows, key) {
+  const by = new Map();
+  for (const r of rows) { if (r[key] == null || !isFinite(+r[key])) continue; const k = r.participantId || r.uid;
+    if (!by.has(k)) by.set(k, { A: [], B: [] }); by.get(k)[r.c].push(+r[key]); }
+  return [...by.values()].filter(v => v.A.length && v.B.length).map(v => [mean(v.A), mean(v.B)]);
+}
+
+// ---------- SVG графикууд ----------
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = (v, d = 1) => isFinite(v) ? (+v).toFixed(d) : "—";
+function ticks(lo, hi, n = 5) {
+  if (!(hi > lo)) { hi = lo + 1; }
+  const step0 = (hi - lo) / n, mag = 10 ** Math.floor(Math.log10(step0)), step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(s => s >= step0);
+  const a = Math.floor(lo / step) * step, out = []; let v = a; do { out.push(+v.toFixed(10)); v += step; } while (out[out.length - 1] < hi - step * 1e-9);
+  return out;
+}
+function boxplot(el, rowsA, rowsB) {
+  const W = 520, H = 230, L = 52, R = 16, T = 14, B = 30;
+  const all = rowsA.concat(rowsB); if (!all.length) { el.innerHTML = '<div class="empty">Өгөгдөл алга</div>'; return; }
+  const tk = ticks(Math.min(0, ...all), Math.max(...all)), lo = tk[0], hi = tk[tk.length - 1];
+  const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo || 1));
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  for (const v of tk) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f5"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${+v.toFixed(2)}</text>`;
+  [["A", rowsA, "A — DDA"], ["B", rowsB, "B — тогтмол"]].forEach((g, i) => {
+    const cx = L + (W - L - R) * (i * 2 + 1) / 4, bw = 70, v = g[1].slice().sort((a, b) => a - b), col = COL[g[0]];
+    s += `<text x="${cx}" y="${H - 10}" text-anchor="middle" style="font-weight:600;fill:${col}">${g[2]} · n=${v.length}</text>`;
+    if (!v.length) return;
+    const q1 = q(v, .25), q2 = q(v, .5), q3 = q(v, .75), iqr = q3 - q1;
+    const wl = v.find(x => x >= q1 - 1.5 * iqr), wh = [...v].reverse().find(x => x <= q3 + 1.5 * iqr);
+    s += `<line x1="${cx}" x2="${cx}" y1="${y(wl)}" y2="${y(wh)}" stroke="${col}" stroke-width="1.5"/>`;
+    s += `<line x1="${cx - 14}" x2="${cx + 14}" y1="${y(wl)}" y2="${y(wl)}" stroke="${col}" stroke-width="1.5"/><line x1="${cx - 14}" x2="${cx + 14}" y1="${y(wh)}" y2="${y(wh)}" stroke="${col}" stroke-width="1.5"/>`;
+    s += `<rect x="${cx - bw / 2}" y="${y(q3)}" width="${bw}" height="${Math.max(1, y(q1) - y(q3))}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="1.5" rx="3"/>`;
+    s += `<line x1="${cx - bw / 2}" x2="${cx + bw / 2}" y1="${y(q2)}" y2="${y(q2)}" stroke="${col}" stroke-width="2.5"/>`;
+    for (const x of v) if (x < wl || x > wh) s += `<circle cx="${cx + 48}" cy="${y(x)}" r="2.5" fill="none" stroke="${col}"/>`;
+    const m = mean(v); s += `<circle cx="${cx}" cy="${y(m)}" r="4" fill="#fff" stroke="${col}" stroke-width="2"><title>Дундаж ${fmt(m, 2)}</title></circle>`;
+  });
+  el.innerHTML = s + "</svg>";
+}
+function lineChart(el, series) {     // series: {A: [[x,y,n]...], B: [...]}
+  const W = 1100, H = 260, L = 50, R = 20, T = 14, B = 34;
+  const pts = series.A.concat(series.B); if (!pts.length) { el.innerHTML = '<div class="empty">Өгөгдөл алга</div>'; return; }
+  const xmax = Math.max(...pts.map(p => p[0])), ys = pts.map(p => p[1]);
+  const tk = ticks(Math.min(...ys), Math.max(...ys)), lo = tk[0], hi = tk[tk.length - 1];
+  const x = v => L + (W - L - R) * (xmax ? v / xmax : 0), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo || 1));
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  for (const v of tk) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f5"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${+v.toFixed(2)}</text>`;
+  for (const v of ticks(0, xmax, 8)) if (v <= xmax) s += `<text x="${x(v)}" y="${H - 12}" text-anchor="middle">${Math.round(v)} с</text>`;
+  for (const c of ["A", "B"]) {
+    const p = series[c]; if (!p.length) continue;
+    s += `<polyline fill="none" stroke="${COL[c]}" stroke-width="2.5" points="${p.map(d => x(d[0]) + "," + y(d[1])).join(" ")}"/>`;
+    for (const d of p) s += `<circle cx="${x(d[0])}" cy="${y(d[1])}" r="3" fill="${COL[c]}"><title>${c}: ${Math.round(d[0])} с — D ${fmt(d[1], 3)} (n=${d[2]})</title></circle>`;
+  }
+  el.innerHTML = s + "</svg>";
+}
+function ratingChart(el, rows, key) {
+  const W = 520, H = 200, L = 40, R = 12, T = 14, B = 30;
+  const cnt = c => { const a = [0, 0, 0, 0, 0]; rows.filter(r => r.c === c && r[key]).forEach(r => a[r[key] - 1]++); const n = a.reduce((s, v) => s + v, 0); return { a: a.map(v => n ? v / n * 100 : 0), n }; };
+  const A = cnt("A"), Bc = cnt("B"); if (!A.n && !Bc.n) { el.innerHTML = '<div class="empty">Үнэлгээ алга</div>'; return; }
+  const hi = Math.max(10, ...A.a, ...Bc.a), y = v => T + (H - T - B) * (1 - v / hi), gw = (W - L - R) / 5;
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  for (const v of ticks(0, hi, 4)) if (v <= hi) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f5"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
+  for (let i = 0; i < 5; i++) {
+    const x0 = L + gw * i + gw * 0.18, bw = gw * 0.3;
+    s += `<rect x="${x0}" y="${y(A.a[i])}" width="${bw}" height="${y(0) - y(A.a[i])}" fill="${COL.A}" rx="2"><title>A: ${fmt(A.a[i], 0)}%</title></rect>`;
+    s += `<rect x="${x0 + bw + 3}" y="${y(Bc.a[i])}" width="${bw}" height="${y(0) - y(Bc.a[i])}" fill="${COL.B}" rx="2"><title>B: ${fmt(Bc.a[i], 0)}%</title></rect>`;
+    s += `<text x="${L + gw * i + gw / 2}" y="${H - 12}" text-anchor="middle" style="font-weight:600">${i + 1}</text>`;
+  }
+  s += `<text x="${W - R}" y="${T + 4}" text-anchor="end">A n=${A.n} · B n=${Bc.n}</text>`;
+  el.innerHTML = s + "</svg>";
+}
+function dayChart(el, rows) {
+  const W = 1100, H = 190, L = 40, R = 16, T = 12, B = 30;
+  const by = new Map(); for (const r of rows) { const d = String(r.startedAtUtc || "").slice(0, 10); if (!d) continue; if (!by.has(d)) by.set(d, { A: 0, B: 0 }); by.get(d)[r.c]++; }
+  const days = [...by.keys()].sort(); if (!days.length) { el.innerHTML = '<div class="empty">Өгөгдөл алга</div>'; return; }
+  const hi = Math.max(...days.map(d => by.get(d).A + by.get(d).B)), tk = ticks(0, hi, 4), top = tk[tk.length - 1];
+  const y = v => T + (H - T - B) * (1 - v / top), bw = Math.min(40, (W - L - R) / days.length * 0.7);
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  for (const v of tk) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f5"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  const every = Math.ceil(days.length / 14);
+  days.forEach((d, i) => {
+    const v = by.get(d), cx = L + (W - L - R) * (i + 0.5) / days.length;
+    s += `<rect x="${cx - bw / 2}" y="${y(v.A)}" width="${bw}" height="${y(0) - y(v.A)}" fill="${COL.A}"><title>${d} A: ${v.A}</title></rect>`;
+    s += `<rect x="${cx - bw / 2}" y="${y(v.A + v.B)}" width="${bw}" height="${y(v.A) - y(v.A + v.B)}" fill="${COL.B}"><title>${d} B: ${v.B}</title></rect>`;
+    if (i % every === 0) s += `<text x="${cx}" y="${H - 10}" text-anchor="middle">${d.slice(5)}</text>`;
+  });
+  el.innerHTML = s + "</svg>";
+}
+
+// ---------- Зурах ----------
+function render() {
+  const rows = enrich(filtered()), unit = $("fUnit").value;
+  const parts = new Set(rows.map(r => r.participantId || r.uid));
+  const nA = rows.filter(r => r.c === "A").length, nB = rows.length - nA;
+  const rated = rows.filter(r => r.fun || r.diffRating).length;
+  const last = S.runs.map(r => r.startedAtUtc).sort().pop();
+  $("kpis").innerHTML = [
+    [parts.size, "оролцогч"], [rows.length, `тоглолт (A ${nA} · B ${nB})`], [rated, "асуулгад хариулсан тоглолт"],
+    [last ? new Date(last).toLocaleString("mn-MN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—", "сүүлийн тоглолт"]
+  ].map(k => `<div class="kpi"><div class="n">${esc(k[0])}</div><div class="l">${esc(k[1])}</div></div>`).join("");
+
+  $("cmpSub").textContent = unit === "p" ? "Нэгж: оролцогч бүрийн дундаж (нэг хүний олон тоглолт нэг утга болно)" : "Нэгж: тоглолт бүр";
+  let t = `<tr><th>Үзүүлэлт</th><th><span class="tag tA">A</span> дундаж ± SD</th><th><span class="tag tB">B</span> дундаж ± SD</th><th>Ялгаа A−B</th><th>Welch t: p</th><th>Mann–Whitney: p</th><th>Хосолсон t: p</th><th>Cohen d</th><th>Дүгнэлт</th></tr>`;
+  for (const [k, label, d] of METRICS) {
+    const a = values(rows, k, "A", unit), b = values(rows, k, "B", unit);
+    const p1 = welch(a, b), p2 = mannWhitney(a, b), pr = pairs(rows, k), p3 = pairedT(pr), cd = cohenD(a, b);
+    const ps = [p1, p2, p3].filter(isFinite), sig = ps.length && Math.min(...ps) < 0.05;
+    const pf = p => isFinite(p) ? `<span class="${p < 0.05 ? "sig" : "ns"}">${p < 0.001 ? "&lt;0.001" : p.toFixed(3)}</span>` : '<span class="ns">—</span>';
+    t += `<tr><td>${label}</td><td>${fmt(mean(a), d)} ± ${fmt(sd(a), d)} <span class="ns">(${a.length})</span></td><td>${fmt(mean(b), d)} ± ${fmt(sd(b), d)} <span class="ns">(${b.length})</span></td>
+      <td>${fmt(mean(a) - mean(b), d)}</td><td>${pf(p1)}</td><td>${pf(p2)}</td><td>${pf(p3)}${pr.length ? ` <span class="ns">(${pr.length})</span>` : ""}</td><td>${fmt(cd, 2)}</td>
+      <td>${!ps.length ? '<span class="ns">өгөгдөл хангалтгүй</span>' : sig ? '<span class="sig">ач холбогдолтой ялгаатай</span>' : '<span class="ns">ялгаа батлагдаагүй</span>'}</td></tr>`;
+  }
+  $("cmp").innerHTML = t;
+
+  boxplot($("bxDur"), values(rows, "durationSeconds", "A", unit), values(rows, "durationSeconds", "B", unit));
+  boxplot($("bxDist"), values(rows, "distance", "A", unit), values(rows, "distance", "B", unit));
+  boxplot($("bxLives"), values(rows, "livesLost", "A", unit), values(rows, "livesLost", "B", unit));
+  boxplot($("bxReact"), values(rows, "avgReaction", "A", unit).filter(v => v > 0), values(rows, "avgReaction", "B", unit).filter(v => v > 0));
+
+  const ser = { A: [], B: [] };
+  for (const c of ["A", "B"]) {
+    const by = new Map();
+    for (const r of rows.filter(r => r.c === c)) for (const w of (r.windows || [])) {
+      if (w.reason !== "time") continue; const k = w.index; if (!by.has(k)) by.set(k, { t: [], d: [] });
+      by.get(k).t.push(+w.runTime); by.get(k).d.push(+w.difficultyAfter);
+    }
+    ser[c] = [...by.entries()].filter(e => e[1].d.length >= 2).sort((a, b) => a[0] - b[0]).map(e => [mean(e[1].t), mean(e[1].d), e[1].d.length]);
+  }
+  lineChart($("lnDiff"), ser);
+  ratingChart($("rtFun"), rows, "fun");
+  ratingChart($("rtDiff"), rows, "diffRating");
+  dayChart($("byDay"), rows);
+}
+function fillFilters() {
+  for (const [id, key] of [["fMap", "map"], ["fMode", "mode"]]) {
+    const el = $(id), cur = el.value, vals = [...new Set(S.runs.map(r => r[key] || (key === "mode" ? "normal" : "")).filter(Boolean))].sort();
+    el.innerHTML = '<option value="">Бүгд</option>' + vals.map(v => `<option${v === cur ? " selected" : ""}>${esc(v)}</option>`).join("");
+  }
+}
+
+// ---------- CSV ----------
+function csv(name, head, rows) {
+  const cell = v => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const blob = new Blob(["﻿" + [head, ...rows].map(r => r.map(cell).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const RUNCOLS = ["participantId", "nickname", "condition", "map", "mode", "startedAtUtc", "durationSeconds", "score", "coins", "distance", "finalDifficulty", "avgSkill", "avgReaction", "livesLost", "quizBonus", "fun", "diffRating"];
+$("dlRuns").onclick = () => csv("morin_runs.csv", RUNCOLS, enrich(filtered()).map(r => RUNCOLS.map(k => r[k])));
+$("dlWin").onclick = () => {
+  const cols = ["index", "runTime", "reason", "passed", "failed", "livesLost", "reactionSamples", "avgReaction", "skillK", "difficultyBefore", "difficultyAfter", "speed"];
+  const out = []; for (const r of filtered()) for (const w of (r.windows || [])) out.push([r.participantId, r.condition, r.startedAtUtc, ...cols.map(k => w[k])]);
+  csv("morin_windows.csv", ["participantId", "condition", "startedAtUtc", ...cols], out);
+};
+$("dlRat").onclick = () => csv("morin_ratings.csv", ["runKey", "difficulty", "fun", "at"], S.ratings.map(t => [t.runKey, t.difficulty, t.fun, t.at]));
+for (const id of ["fMap", "fMode", "fMin", "fUnit"]) $(id).addEventListener("input", render);
+
+// ---------- Firebase ----------
+function setLive(txt) { $("live").innerHTML = txt; }
+async function boot() {
+  if (typeof FIREBASE_CONFIG === "undefined" || !FIREBASE_CONFIG) { $("msg").textContent = "Firebase тохиргоо олдсонгүй (js/firebase-config.js)."; return; }
+  const base = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/`;
+  const [appMod, A, F] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
+  const app = appMod.initializeApp(FIREBASE_CONFIG, "admin");
+  S.A = A; S.F = F; S.auth = A.getAuth(app); S.fs = F.getFirestore(app);
+  A.onAuthStateChanged(S.auth, u => { if (u && !u.isAnonymous) start(u); else stop(); });
+}
+function start(u) {
+  $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false;
+  setLive("Холбогдож байна…");
+  const F = S.F, fail = e => {
+    stop(false); $("login").hidden = false; $("app").hidden = true;
+    $("msg").textContent = e && e.code === "permission-denied"
+      ? "Унших эрхгүй байна: энэ бүртгэл судлаач биш, эсвэл firestore.rules шинэчлэгдээгүй байна."
+      : "Алдаа: " + (e && e.message || e);
+  };
+  S.unsub.push(F.onSnapshot(F.collection(S.fs, "runs"), snap => {
+    S.runs = snap.docs.map(d => ({ id: d.id, ...d.data() })); fillFilters(); render();
+    setLive(`<b>●</b> Шууд шинэчлэгдэж байна · ${u.email ? esc(u.email.split("@")[0]) : ""} · ${new Date().toLocaleTimeString("mn-MN")}`);
+  }, fail));
+  S.unsub.push(F.onSnapshot(F.collection(S.fs, "ratings"), snap => { S.ratings = snap.docs.map(d => d.data()); render(); }, fail));
+}
+function stop(reset = true) {
+  S.unsub.forEach(f => { try { f(); } catch (e) {} }); S.unsub = [];
+  if (reset) { $("login").hidden = false; $("app").hidden = true; $("logout").hidden = true; setLive(""); }
+}
+$("lgo").onclick = async () => {
+  $("msg").textContent = "";
+  try { await S.A.signInWithEmailAndPassword(S.auth, emailOf($("lname").value), $("lpass").value); }
+  catch (e) { $("msg").textContent = /invalid|wrong|not-found|credential/.test(e.code || "") ? "Нэр эсвэл нууц үг буруу байна." : "Нэвтэрч чадсангүй: " + (e.code || e.message); }
+};
+$("lpass").addEventListener("keydown", e => { if (e.key === "Enter") $("lgo").click(); });
+$("logout").onclick = () => S.A.signOut(S.auth);
+boot().catch(e => { $("msg").textContent = "Firebase ачаалж чадсангүй: " + e.message; });
+</script>
+</body>
+</html>
