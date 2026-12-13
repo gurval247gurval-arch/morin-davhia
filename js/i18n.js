@@ -21,6 +21,8 @@ const LANGS = [
   { id: "ko", name: "한국어", html: "ko" },
   { id: "ja", name: "日本語", html: "ja" },
 ];
+// Орчуулга бэлэн болсон хэлнүүд (бусдыг сонгогчид харуулахгүй)
+const LANGS_READY = ["mn", "en", "ru"];
 const I18N = {
   lang: (() => { try { return localStorage.getItem("morin_lang") || "mn"; } catch (e) { return "mn"; } })(),
   exact: new Map(), pats: [], cache: new Map(), ready: false,
@@ -91,8 +93,8 @@ const I18N = {
     if (n.nodeType === 3) {
       const p = n.parentNode; if (!p || p.nodeName === "SCRIPT" || p.nodeName === "STYLE") return;
       const cur = n.data;
-      if (!all && n.__tr !== undefined && cur === n.__tr) return;          // өөрсдөө орчуулсан (MutationObserver)
-      if (this.CYR.test(cur) || n.__mn !== undefined && cur !== n.__tr) n.__mn = cur;
+      if (n.__tr !== undefined && cur === n.__tr) { if (!all) return; }      // өөрсдөө орчуулсан: эх (__mn) хэвээр
+      else if (this.CYR.test(cur) || n.__mn !== undefined) n.__mn = cur;    // код шинэ бичвэр тавьсан
       if (n.__mn === undefined) return;
       const t = this.on ? this.t(n.__mn) : n.__mn;
       n.__tr = t; if (cur !== t) n.data = t;
@@ -100,8 +102,9 @@ const I18N = {
       if (n.nodeName === "SCRIPT" || n.nodeName === "STYLE" || n.hasAttribute && n.hasAttribute("data-noi18n")) return;
       for (const a of this.ATTRS) if (n.hasAttribute(a)) {
         const k = "__mn_" + a, cur = n.getAttribute(a);
-        if (!all && n["__tr_" + a] !== undefined && cur === n["__tr_" + a]) continue;
-        if (this.CYR.test(cur)) n[k] = cur; if (n[k] === undefined) continue;
+        if (n["__tr_" + a] !== undefined && cur === n["__tr_" + a]) { if (!all) continue; }
+        else if (this.CYR.test(cur) || n[k] !== undefined) n[k] = cur;
+        if (n[k] === undefined) continue;
         const t = this.on ? this.t(n[k]) : n[k]; n["__tr_" + a] = t; if (cur !== t) n.setAttribute(a, t);
       }
       for (let c = n.firstChild; c; c = c.nextSibling) this.node(c, all);
@@ -141,7 +144,7 @@ const I18N = {
     return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   },
   async set(lang, save = true) {
-    if (!LANGS.some(l => l.id === lang)) lang = "mn";
+    if (!LANGS_READY.includes(lang)) lang = "mn";
     this.lang = lang; if (save) try { localStorage.setItem("morin_lang", lang); } catch (e) {}
     const L = LANGS.find(l => l.id === lang);
     document.documentElement.lang = L.html; document.documentElement.dataset.lang = lang;
@@ -163,7 +166,7 @@ const I18N = {
   init() {
     this.patchCanvas();
     // Сонгосон хэлний толь бичгийг бусад скриптээс ӨМНӨ ачаална (интро, цэс эхнээсээ орчуулагдана)
-    if (this.lang !== "mn" && document.readyState === "loading" && LANGS.some(l => l.id === this.lang)) {
+    if (this.lang !== "mn" && document.readyState === "loading" && LANGS_READY.includes(this.lang)) {
       const v = ((document.currentScript && document.currentScript.src || "").match(/[?&]v=([^&]+)/) || [])[1] || "";
       document.write(`<script src="lang/${this.lang}.js?v=${v}"><\/script>`);   // ачаалагдмагц I18N.build() дуудна
     }
