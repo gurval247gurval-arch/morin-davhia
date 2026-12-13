@@ -23,7 +23,7 @@ const Intro = {
     // Гарчгийн үсэг бүр тусдаа буух
     $("menu").classList.add("pre");   // цэсийг нуугаад, нээлтийн дараа дараалан гаргана
     const title = $("inTitle");
-    [..."МОРИН ДАВХИА"].forEach((ch, i) => {
+    [...(typeof I18N !== "undefined" ? I18N.t("МОРИН ДАВХИА") : "МОРИН ДАВХИА")].forEach((ch, i) => {
       const s = document.createElement("span"); s.textContent = ch === " " ? " " : ch; s.style.setProperty("--i", i); title.append(s);
     });
     // Өмнө нь энэ сессэд үзсэн бол богиносгоно

@@ -5,7 +5,7 @@
 // UI — цэс, дэлгүүр, заавар, профайл
 // =====================================================================
 // Хувилбарын тэмдэг: шинэчлэл бүрт энд өөрчилнө (мөн sw.js доторх CACHE, index.html доторх ?v=)
-const APP_VERSION = "12.13-f";
+const APP_VERSION = "12.13-g";
 // Туршилтын мөр (D, K, хурд): анхдагчаар нуугдана, «🔬 Туршилт» цонхноос асаана
 CFG.ShowDebugOverlay = store.get("morin_debug", "0") === "1";
 
@@ -343,3 +343,7 @@ $("copyLog").onclick = async () => {
   catch (e) { $("logBox").select(); $("copyMsg").textContent = "Текстийг сонгосон. Ctrl+C / Copy дарна уу."; }
 };
 document.addEventListener("visibilitychange", () => { if (document.hidden) Game.pause(); });
+
+// Хэл сонгох (js/i18n.js)
+$("langSel").value = I18N.lang;
+$("langSel").onchange = e => { I18N.set(e.target.value); };
