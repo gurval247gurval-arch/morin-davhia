@@ -22,7 +22,7 @@ const MAPS = [
   { id: "gobi", name: "Говийн элсэн манхан", price: 15000, season: null, desc: "Заг, өндөр тэмээ, тас. Шороон шуурга нүд халхална.",
     sky: [0.95, 0.84, 0.62], ground: [0.88, 0.74, 0.47], hill: [0.80, 0.60, 0.36], easy: ["saxaul", "sheep"], mid: "camel", duck: "vulture", weather: "sand", haze: [0.88, 0.72, 0.45], props: ["caravan", "dune", "tsatsal", "ovooWorship", "dune", "caravan"] },
   { id: "ub", name: "Улаанбаатар хот", price: 25000, season: null, desc: "Зөвхөн машин: суудлын машин, урт автобус, хурдан такси. Хааяа утаа нүд халхална.",
-    sky: [0.70, 0.74, 0.79], ground: [0.27, 0.28, 0.30], hill: [0.48, 0.52, 0.58], easy: ["car"], mid: "bus", duck: "taxi", weather: "smog", haze: [0.58, 0.57, 0.53], city: true, props: ["govPalace", "sukhbaatar", "tower", "dramaTheatre", "zaisan", "templeMuseum", "natMuseum", "gerDistrict"] }
+    sky: [0.70, 0.74, 0.79], ground: [0.27, 0.28, 0.30], hill: [0.48, 0.52, 0.58], easy: ["car"], mid: "bus", duck: "taxi", weather: "smog", haze: [0.58, 0.57, 0.53], city: true, props: ["govPalace", "sukhbaatar", "tengis", "tower", "dramaTheatre", "ikhDelguur", "zaisan", "tank", "templeMuseum", "natMuseum", "gerDistrict"] }
 ];
 // PROMO_ALL_FREE: true — бүх газар түр үнэгүй: худалдаж авалгүй шууд сонгоно.
 // false болговол хэвийн үнэдээ буцна; урамшууллын үеэр сонгосон газар хадгалагдахгүй (зоосоор авсан нь үлдэнэ).

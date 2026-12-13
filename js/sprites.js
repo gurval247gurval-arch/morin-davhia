@@ -327,11 +327,11 @@ CitySprite.load();
 window.addEventListener("load", () => CitySprite.install());
 
 // ---------------------------------------------------------------------
-// Улаанбаатарын дурсгалт газрууд (img/landmarks.webp): Төрийн ордон, Сүхбаатарын хөшөө, Зайсан толгой.
+// Улаанбаатарын дурсгалт газрууд (img/landmarks.webp): Төрийн ордон, Сүхбаатарын хөшөө, Зайсан толгой, Тэнгис кино театр, танктай хөшөө, Улсын их дэлгүүр.
 // Хуучин атлас эсвэл кодоор зурсан хувилбарын оронд зурна (зураг ачаалагдаагүй бол хуучнаар нь).
 // ---------------------------------------------------------------------
-const LAND_R = { govPalace: [0, 0, 1000, 343], sukhbaatar: [1004, 0, 509, 560], zaisan: [0, 347, 1000, 532] };
-const LAND_W = { govPalace: 11.5, sukhbaatar: 3.0, zaisan: 8.6 };   // локал нэгжээр өргөн (өндөр нь харьцаагаар)
+const LAND_R = { govPalace: [0, 0, 1000, 343], zaisan: [0, 347, 1000, 532], tengis: [0, 883, 1000, 443], ikhDelguur: [0, 1330, 1000, 433], sukhbaatar: [1004, 0, 509, 560], tank: [1004, 564, 640, 468] };
+const LAND_W = { govPalace: 11.5, sukhbaatar: 3.0, zaisan: 8.6, tengis: 8.6, tank: 4.4, ikhDelguur: 9.0 };   // локал нэгжээр өргөн (өндөр нь харьцаагаар)
 const LandSprite = {
   img: null, ok: false,
   load() { this.img = loadImg("img/landmarks.webp", im => { this.img = im; this.ok = true; }); },
