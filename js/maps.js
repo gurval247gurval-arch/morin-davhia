@@ -57,7 +57,7 @@ const Env = {
   },
   tick(dt, speed, dist, t) {
     const m = Shop.map;
-    for (const h of this.hills) { h.x -= speed * 0.25 * dt; if (h.x < -24 - 6) h.x += 9 * 6; }
+    for (const h of this.hills) { h.x -= speed * 0.25 * dt; if (h.x < -24 - 6) { h.x += 9 * 6; h.i += 9; } }   // i өсөхөд хотын байшингууд давталтгүй ээлжилнэ
     for (const c of this.clouds) { c.x -= (speed * 0.08 + 0.3) * dt; if (c.x < -26) c.x += 48; }
     this.mtn += speed * 0.06 * dt; this.scroll += speed * dt; Scenery.tick(speed, dt);
     for (const p of this.props) p.x -= speed * 0.4 * dt;

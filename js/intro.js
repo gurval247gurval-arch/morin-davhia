@@ -14,7 +14,7 @@ const Intro = {
 
   // Зургийн ачаалалтын явц (0–1)
   progress() {
-    const parts = [FigSprite.ready || FigSprite.failed, AtlasSprite.ok, CitySprite.loaded[0], CitySprite.loaded[1]];
+    const parts = [FigSprite.ready || FigSprite.failed, AtlasSprite.ok, CitySprite.loaded[0], CitySprite.loaded[1], CitySprite.loaded[2]];
     for (const k in OBS_SPR) parts.push(!!ObSprite.ok[k]);
     return parts.filter(Boolean).length / parts.length;
   },
