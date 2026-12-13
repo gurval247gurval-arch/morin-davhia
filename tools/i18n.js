@@ -90,7 +90,10 @@ if (cmd === "extract") {
   console.log("нийт", keys.length, "мөр; ашиглагдахгүй болсон", stale);
 } else if (cmd === "import") {
   const c = load(), keys = Object.keys(c).filter(k => !c[k]._unused); let n = 0, bad = 0;
-  for (const line of fs.readFileSync(a2, "utf8").split("\n")) {
+  // хөрвүүлэгч цифрийг монгол (᠐–᠙) эсвэл бүтэн өргөнтэй болгосон бол буцаана; "｜" → "|"
+  const digits = t => t.replace(/[\u1810-\u1819]/g, c => String(c.charCodeAt(0) - 0x1810)).replace(/[０-９]/g, c => String(c.charCodeAt(0) - 0xFF10));
+  for (let line of fs.readFileSync(a2, "utf8").split("\n")) {
+    line = line.replace(/^\s*([\u1810-\u1819０-９\d]+)\s*[|｜]\s*/, (_, n) => digits(n) + "|").replace(/\{([\u1810-\u1819０-９\d]+)\}/g, (_, n) => "{" + digits(n) + "}").trimEnd();
     const m = line.match(/^(\d+)\|(.*)$/); if (!m) continue;
     const k = keys[+m[1]]; if (k === undefined) { console.warn("дугаар алга:", m[1]); bad++; continue; }
     const t = m[2].replace(/\\n/g, "\n");
