@@ -5,7 +5,7 @@
 // UI — цэс, дэлгүүр, заавар, профайл
 // =====================================================================
 // Хувилбарын тэмдэг: шинэчлэл бүрт энд өөрчилнө (мөн sw.js доторх CACHE, index.html доторх ?v=)
-const APP_VERSION = "12.24";
+const APP_VERSION = "12.25";
 // Туршилтын мөр (D, K, хурд): анхдагчаар нуугдана, «🔬 Туршилт» цонхноос асаана
 CFG.ShowDebugOverlay = store.get("morin_debug", "0") === "1";
 
@@ -244,7 +244,7 @@ function renderShop() {
 }
 function renderPerks(grid) {
   const note = document.createElement("div"); note.className = "perk-note";
-  note.textContent = `Эрхийг зоосоор биш алтан ембүүгээр авна. Танд ${Shop.ingots} алтан ембүү байна. Ембүү тоглолтын үеэр маш ховор, өндөрт гарч ирдэг — үсэрч аваарай. Наадмын уралдаанд түрүүлбэл бас нэгийг авна.`;
+  note.textContent = `Эрхийг зоосоор биш алтан ембүүгээр авна. Танд ${Shop.ingots} алтан ембүү байна. Ембүү тоглолтын үеэр минут орчимд нэг удаа өндөрт гарч ирдэг — үсэрч аваарай. Наадмын уралдаанд түрүүлбэл бас нэгийг авна.`;
   grid.append(note);
   for (const p of PERKS) {
     const card = document.createElement("div"); card.className = "card";

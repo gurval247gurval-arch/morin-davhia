@@ -82,9 +82,10 @@ const Spawner = {
   despawnX() { return camX - halfW - 3; },
   reset() {
     this.obstacles.forEach(o => poolFor(o.type).release(o)); this.items.forEach(i => pools.item.release(i));
-    this.obstacles = []; this.items = []; this.timer = 1.5;
+    this.obstacles = []; this.items = []; this.timer = 1.5; this.ingotT = 50 + SpawnRand.fn() * 20;
   },
   tick(dt, speed, prof, now) {
+    this.ingotT -= dt;
     this.timer -= dt;
     if (this.timer <= 0) {
       this.timer = prof.gapMin + SpawnRand.fn() * (prof.gapMax - prof.gapMin);
@@ -156,8 +157,8 @@ const Spawner = {
     // Хадаг ховор: дөрөв ба түүнээс олон амьтай үед огт гарахгүй
     if (roll < CFG.HadagChance) { if (Player.lives < 4) this.addItem("hadag", midX, 0.6); }
     else if (roll < CFG.HadagChance + CFG.AiragChance) this.addItem("airag", midX, 0.6);
-    // Алтан ембүү: маш ховор, өндөрт хөвж явна — үсэрч авна
-    if (SpawnRand.fn() < CFG.IngotChance) this.addItem("ingot", midX + 1.6, 1.7);
+    // Алтан ембүү: минут орчим тутамд нэг (50–70 с), өндөрт хөвж явна — үсэрч авна
+    if (this.ingotT <= 0) { this.addItem("ingot", midX + 1.6, 1.7); this.ingotT = 50 + SpawnRand.fn() * 20; }
   },
   addItem(type, x, h, vy = 0) { const it = pools.item.get(); it.type = type; it.x = x; it.h = h; it.vy = vy; it.v = type === "coin" ? rollCoin() : 0; this.items.push(it); },
   collect(type, x, y, v = 5) {
