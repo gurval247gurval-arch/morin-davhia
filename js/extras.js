@@ -330,7 +330,7 @@ const Daily = {
 Events.on("passed", () => { if (Game.state === "playing") Extras.passed++; });
 
 // ===================== 2) Наадмын уралдаан =====================
-const RACE_NAMES = ["Бат", "Тэмүүлэн", "Анужин", "Билгүүн", "Номин", "Хулан"];
+const RACE_NAMES = ["Гүег", "Сүхээ", "Мөнхзул", "Отгонзаяа", "Гүнсмаа", "Цэнд-Аюуш"];
 const Race = {
   mode: store.get("morin_mode", "normal"), goal: 2000, active: false, pd: 0, rivals: [], result: null,
   toggle() { this.mode = this.mode === "race" ? "normal" : "race"; store.set("morin_mode", this.mode); refreshMenu(); },
