@@ -357,8 +357,10 @@ const Race = {
     const place = arrived ? this.place() : null;
     const title = !arrived ? "Барианд хүрсэнгүй" : place === 1 ? "Түмний эх!" : place <= 5 ? "Айргийн тав!" : place === 7 ? "Баян ходоод (бүүвэйн дуу)" : "Сайн давхилаа";
     const coins = arrived ? [5000, 3000, 2000, 1500, 1000, 600, 400][place - 1] : 0;
-    this.result = { place, title, coins };
+    const ingots = place === 1 ? 1 : 0;                    // түрүүлбэл алтан ембүү
+    this.result = { place, title, coins, ingots };
     if (coins) Shop.addCoins(coins);
+    if (ingots) { Shop.addIngots(ingots); Score.ingots = (Score.ingots | 0) + ingots; }
     if (arrived) Daily.race(place);
     if (arrived && Game.state === "playing") { Sfx.life(); Game.endRun(); }
   },

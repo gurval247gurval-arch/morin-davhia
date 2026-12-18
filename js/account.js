@@ -71,7 +71,7 @@ const Account = {
   },
   applyProfile() {
     const p = this.profile;
-    Shop.wallet = p.wallet | 0; Shop.owned = Array.isArray(p.owned) ? p.owned.slice() : [];
+    Shop.wallet = p.wallet | 0; if (p.ingots !== undefined) { Shop.ingots = p.ingots | 0; store.set("morin_ingot", Shop.ingots); } Shop.owned = Array.isArray(p.owned) ? p.owned.slice() : [];
     if (p.inv) Shop.inv = { ...p.inv }; if (p.armed) Shop.armed = { ...p.armed }; if (p.upg) Shop.upg = { ...p.upg };
     Shop.savePerks();
     if (p.horse) Shop.horseId = p.horse; if (p.rider) Shop.riderId = p.rider; if (p.map) Shop.mapId = p.map; Shop.fixMap();
@@ -85,7 +85,7 @@ const Account = {
   },
   collect() {
     const p = this.profile;
-    p.wallet = Shop.wallet; p.owned = Shop.owned.slice(); p.horse = Shop.horseId; p.rider = Shop.riderId; p.map = Shop.mapId;
+    p.wallet = Shop.wallet; p.ingots = Shop.ingots; p.owned = Shop.owned.slice(); p.horse = Shop.horseId; p.rider = Shop.riderId; p.map = Shop.mapId;
     p.inv = { ...Shop.inv }; p.armed = { ...Shop.armed }; p.upg = { ...Shop.upg };
     p.highScore = Score.high; p.updatedAt = new Date().toISOString();
     return JSON.parse(JSON.stringify(p));

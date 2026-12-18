@@ -9,7 +9,7 @@ const Score = {
   get score() { return Math.floor(this.distance + this.bonus + this.coins); },
   get maxMult() { return 5 + Shop.level("combo"); },
   get mult() { return Math.min(this.maxMult, 1 + Math.floor(this.combo / 5)); },
-  reset() { this.distance = 0; this.coins = 0; this.bonus = 0; this.combo = 0; this.maxCombo = 0; this.nextMs = CFG.MilestoneEvery; this.newHigh = false; },
+  reset() { this.ingots = 0; this.distance = 0; this.coins = 0; this.bonus = 0; this.combo = 0; this.maxCombo = 0; this.nextMs = CFG.MilestoneEvery; this.newHigh = false; },
   commit() { if (this.score > this.high) { this.high = this.score; this.newHigh = true; store.set("morin_high_score", this.high); } }
 };
 Events.on("collected", (t, v) => { if (t === "coin") Score.coins += v || 5; });

@@ -23,16 +23,17 @@ const RIDERS = [
   { id: "tsereg", name: "Эртний цэрэг", price: 60000, deel: [0.36, 0.26, 0.18], belt: [0.62, 0.62, 0.65], hat: [0.62, 0.62, 0.65], helmet: true, flag: true },
   { id: "haan", name: "Хаан", price: 300000, deel: [0.95, 0.78, 0.20], belt: [0.75, 0.10, 0.10], hat: [0.95, 0.80, 0.15], crown: true, cape: [0.60, 0.08, 0.10] }
 ];
-// Нэмэлт эрхүүд. once — нэг тоглолтод хэрэглэгдэнэ; upgrade — үүрд, түвшинтэй
+// Нэмэлт эрхүүд: зоосоор биш, тоглолтын үеэр ховор гардаг АЛТАН ЕМБҮҮГЭЭР авна (үнэ = ембүүний тоо).
+// once — нэг тоглолтод хэрэглэгдэнэ; upgrade — үүрд, түвшинтэй
 const PERKS = [
-  { id: "life", kind: "once", name: "Нэмэлт амь", icon: "❤", price: 150, desc: "Тоглолтыг 4 амьтай эхлүүлнэ" },
-  { id: "shield", kind: "once", name: "Бамбай", icon: "🛡", price: 200, desc: "Анхны мөргөлтөөс нэг удаа хамгаална" },
-  { id: "magnet", kind: "once", name: "Соронз", icon: "🧲", price: 250, desc: "Ойрхон байгаа зоосыг өөр рүүгээ татна" },
-  { id: "double", kind: "once", name: "Давхар зоос", icon: "✕2", price: 350, desc: "Зоос бүр хоёр тоологдоно" },
-  { id: "head", kind: "once", name: "Хурдан эхлэл", icon: "⏩", price: 400, desc: "500 м-ээс эхэлж, айрагтай гараанаас гарна" },
-  { id: "revive", kind: "once", name: "Хоёр дахь боломж", icon: "✦", price: 600, desc: "Бүх амиа алдахад нэг удаа сэргэнэ" },
-  { id: "airag", kind: "upgrade", name: "Айраг удаан", icon: "🥛", prices: [800, 1600, 3200], desc: "Айрагны хамгаалалт түвшин тутам +1 сек" },
-  { id: "combo", kind: "upgrade", name: "Комбо ахиулах", icon: "★", prices: [1500, 4000], desc: "Комбо дээд хязгаар ×5 → ×6 → ×7" }
+  { id: "life", kind: "once", name: "Нэмэлт амь", icon: "❤", price: 2, desc: "Тоглолтыг 4 амьтай эхлүүлнэ" },
+  { id: "shield", kind: "once", name: "Бамбай", icon: "🛡", price: 3, desc: "Анхны мөргөлтөөс нэг удаа хамгаална" },
+  { id: "magnet", kind: "once", name: "Соронз", icon: "🧲", price: 3, desc: "Ойрхон байгаа зоосыг өөр рүүгээ татна" },
+  { id: "double", kind: "once", name: "Давхар зоос", icon: "✕2", price: 4, desc: "Зоос бүр хоёр тоологдоно" },
+  { id: "head", kind: "once", name: "Хурдан эхлэл", icon: "⏩", price: 5, desc: "500 м-ээс эхэлж, айрагтай гараанаас гарна" },
+  { id: "revive", kind: "once", name: "Хоёр дахь боломж", icon: "✦", price: 8, desc: "Бүх амиа алдахад нэг удаа сэргэнэ" },
+  { id: "airag", kind: "upgrade", name: "Айраг удаан", icon: "🥛", prices: [6, 12, 20], desc: "Айрагны хамгаалалт түвшин тутам +1 сек" },
+  { id: "combo", kind: "upgrade", name: "Комбо ахиулах", icon: "★", prices: [15, 30], desc: "Комбо дээд хязгаар ×5 → ×6 → ×7" }
 ];
 
 const Shop = {
@@ -66,8 +67,8 @@ const Shop = {
   perkPrice(p) { return p.kind === "upgrade" ? (p.prices[this.level(p.id)] ?? null) : p.price; },
   buyPerk(p) {
     const price = this.perkPrice(p);
-    if (price === null || this.wallet < price) return false;
-    this.wallet -= price; store.set("morin_wallet", this.wallet);
+    if (price === null || this.ingots < price) return false;
+    this.addIngots(-price);
     if (p.kind === "upgrade") this.upg[p.id] = this.level(p.id) + 1;
     else { this.inv[p.id] = (this.inv[p.id] | 0) + 1; this.armed[p.id] = true; }
     this.savePerks(); return true;
@@ -80,6 +81,9 @@ const Shop = {
     return Object.keys(this.active);
   },
   addCoins(n) { this.wallet += n; store.set("morin_wallet", this.wallet); },
+  // Алтан ембүү: эрх авах ховор валют
+  ingots: parseInt(store.get("morin_ingot", "0"), 10) || 0,
+  addIngots(n) { this.ingots = Math.max(0, this.ingots + n); store.set("morin_ingot", this.ingots); },
   buy(item, price = item.price) {
     if (this.isOwned(item) || this.wallet < price) return false;
     this.wallet -= price; this.owned.push(item.id);

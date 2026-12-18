@@ -156,6 +156,8 @@ const Spawner = {
     // Хадаг ховор: дөрөв ба түүнээс олон амьтай үед огт гарахгүй
     if (roll < CFG.HadagChance) { if (Player.lives < 4) this.addItem("hadag", midX, 0.6); }
     else if (roll < CFG.HadagChance + CFG.AiragChance) this.addItem("airag", midX, 0.6);
+    // Алтан ембүү: маш ховор, өндөрт хөвж явна — үсэрч авна
+    if (SpawnRand.fn() < CFG.IngotChance) this.addItem("ingot", midX + 1.6, 1.7);
   },
   addItem(type, x, h, vy = 0) { const it = pools.item.get(); it.type = type; it.x = x; it.h = h; it.vy = vy; it.v = type === "coin" ? rollCoin() : 0; this.items.push(it); },
   collect(type, x, y, v = 5) {
@@ -170,6 +172,10 @@ const Spawner = {
       const gain = 300 + Math.floor(SpawnRand.fn() * 501);
       Score.coins += gain; Sfx.life(); Sfx.coin(); FX.kick(0.2);
       FX.burst(x, y, 30, "#ffd84a", 8, 6, 0.14, 1.0); FX.pop(`Эрдэнэс! +${gain} зоос`, x, y + 0.8, "#ffe27a", 0.7);
+    }
+    if (type === "ingot") {
+      Shop.addIngots(1); Score.ingots = (Score.ingots | 0) + 1; Sfx.life(); Sfx.coin(); FX.kick(0.2);
+      FX.burst(x, y, 34, "#ffd84a", 8, 6, 0.14, 1.0); FX.pop("+1 алтан ембүү!", x, y + 0.8, "#ffe27a", 0.7);
     }
     if (type === "hadag") { Player.addLife(); Sfx.life(); FX.burst(x, y, 14, "#9fd4ff", 4, 3, 0.12, 0.7); FX.pop("+1 амь", x, y + 0.6, "#bfe3ff", 0.55); }
     if (type === "airag") { Player.boost = Player.airagDuration; Sfx.boost(); FX.kick(0.12); FX.burst(x, y, 14, "#fff6d5", 5, 3, 0.12, 0.7); FX.pop("АЙРАГ!", x, y + 0.6, "#ffe48a", 0.6); }
@@ -188,7 +194,7 @@ const Spawner = {
       }, t, o);
     }
     for (const it of this.items) {
-      const fn = { coin: drawCoin, hadag: drawHadag, airag: drawAirag, chest: drawChest }[it.type];
+      const fn = { coin: drawCoin, hadag: drawHadag, airag: drawAirag, chest: drawChest, ingot: drawIngot }[it.type];
       ctx.save(); ctx.translate(sx(it.x), sy(g + it.h)); ctx.scale(unit, -unit);
       if (it.type === "chest") ctx.globalAlpha = 1;
       fn(ctx, t + it.x * 0.3, it.v);

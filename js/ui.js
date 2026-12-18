@@ -5,7 +5,7 @@
 // UI — цэс, дэлгүүр, заавар, профайл
 // =====================================================================
 // Хувилбарын тэмдэг: шинэчлэл бүрт энд өөрчилнө (мөн sw.js доторх CACHE, index.html доторх ?v=)
-const APP_VERSION = "12.21";
+const APP_VERSION = "12.22";
 // Туршилтын мөр (D, K, хурд): анхдагчаар нуугдана, «🔬 Туршилт» цонхноос асаана
 CFG.ShowDebugOverlay = store.get("morin_debug", "0") === "1";
 
@@ -161,7 +161,7 @@ function refreshOver() {
   $("overScore").textContent = "Оноо: " + Score.score;
   $("overStats").textContent = `${Math.floor(Score.distance)} м · Зоос: ${Score.coins} · Рекорд: ${Score.high}`;
   $("overNew").style.display = Score.newHigh ? "block" : "none";
-  $("overWallet").textContent = `+${Score.coins} зоос · Нийт: ${Shop.wallet}`;
+  $("overWallet").textContent = `+${Score.coins} зоос · Нийт: ${Shop.wallet}` + (Score.ingots ? ` · +${Score.ingots} алтан ембүү` : "");
   refreshSaveNote();
   const R = Race.result;
   $("overRace").textContent = R ? (R.place ? `${R.place}-р байр · ${R.title}` : R.title) + (R.coins ? ` · +${R.coins} зоос` : "") : "";
@@ -170,7 +170,7 @@ function refreshOver() {
 $("playBtn").onclick = () => Game.startRun(Game.selectedAdaptive);
 let shopTab = "horse";
 function renderShop() {
-  $("shopWallet").textContent = "Зоос: " + Shop.wallet;
+  $("shopWallet").textContent = `Зоос: ${Shop.wallet} · Алтан ембүү: ${Shop.ingots}`;
   $("tabHorse").classList.toggle("active", shopTab === "horse");
   $("tabRider").classList.toggle("active", shopTab === "rider");
   $("tabMap").classList.toggle("active", shopTab === "map");
@@ -243,6 +243,9 @@ function renderShop() {
   }
 }
 function renderPerks(grid) {
+  const note = document.createElement("div"); note.className = "perk-note";
+  note.textContent = `Эрхийг зоосоор биш алтан ембүүгээр авна. Танд ${Shop.ingots} алтан ембүү байна. Ембүү тоглолтын үеэр маш ховор, өндөрт гарч ирдэг — үсэрч аваарай. Наадмын уралдаанд түрүүлбэл бас нэгийг авна.`;
+  grid.append(note);
   for (const p of PERKS) {
     const card = document.createElement("div"); card.className = "card";
     const icon = document.createElement("div"); icon.textContent = p.icon;
@@ -269,8 +272,8 @@ function renderPerks(grid) {
     }
     const btn = document.createElement("button");
     if (price === null) { btn.textContent = "Дээд түвшин"; btn.disabled = true; btn.className = "secondary"; }
-    else if (Shop.wallet >= price) { btn.textContent = `Авах · ${price} зоос`; btn.onclick = () => { if (Shop.buyPerk(p)) { Account.save(false); Sfx.ensure(); Sfx.life(); } renderShop(); }; }
-    else { btn.textContent = `${price} зоос`; btn.disabled = true; }
+    else if (Shop.ingots >= price) { btn.textContent = `Авах · ${price} ембүү`; btn.onclick = () => { if (Shop.buyPerk(p)) { Account.save(false); Sfx.ensure(); Sfx.life(); } renderShop(); }; }
+    else { btn.textContent = `${price} алтан ембүү`; btn.disabled = true; }
     card.append(btn); grid.append(card);
   }
 }

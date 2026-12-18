@@ -68,7 +68,7 @@ function drawHud(t) {
   const s = H / 720;
   Hud.begin();
   text(`Оноо: ${Score.score}`, 20 * s, 16 * s, 30 * s);
-  text(`${Math.floor(Score.distance)} м · 🪙 ${Score.coins}`, 20 * s, 54 * s, 22 * s);
+  text(`${Math.floor(Score.distance)} м · 🪙 ${Score.coins}` + (Score.ingots ? ` · Ембүү ${Score.ingots}` : ""), 20 * s, 54 * s, 22 * s);
   if (Score.mult > 1) Hud.left(`КОМБО ×${Score.mult}`, "#ffb347");
   drawLives(s);
   // Дараагийн 500 м-ийн шагнал хүртэлх явц

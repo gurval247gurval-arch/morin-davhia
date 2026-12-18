@@ -477,3 +477,6 @@ body.eye #c { filter: sepia(.14) saturate(.92) brightness(.93) contrast(.95); }
 .card.legend-card { background: linear-gradient(160deg, rgba(255,215,110,.16), rgba(120,170,255,.10)); box-shadow: 0 0 0 2px rgba(255,211,92,.55), 0 0 18px rgba(255,211,92,.25); }
 .badge.legend { background: linear-gradient(90deg, #ffd35c, #ffb347); color: #2a1a00; font-weight: 800; }
 .card button.lock { white-space: normal; font-size: 12px; line-height: 1.25; }
+
+/* Эрх: алтан ембүүний тайлбар */
+.perk-note { grid-column: 1 / -1; background: rgba(255, 211, 92, .14); border: 1px solid rgba(255, 211, 92, .45); color: #ffe7a3; border-radius: 10px; padding: 8px 12px; font-size: 13.5px; line-height: 1.35; text-align: left; }
