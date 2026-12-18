@@ -340,7 +340,7 @@ const Race = {
     const f = [0.94, 0.955, 0.97, 0.98, 0.99, 0.997];
     for (let i = 0; i < 6; i++) {
       const h = HORSES[(i + 1) % HORSES.length], r = RIDERS[(i + 2) % RIDERS.length];
-      this.rivals.push({ name: RACE_NAMES[i], f: f[i], d: 0, ph: Math.random() * 6, horse: h, rider: r, w: Math.random() * 6 });
+      this.rivals.push({ name: RACE_NAMES[i], f: f[i], d: -[0, 2.6, 5.2, 1.3, 3.9, 6.5][i], lane: i % 3, ph: Math.random() * 6, horse: h, rider: r, w: Math.random() * 6 });
     }
     Env.banner = `Наадмын уралдаан: ${this.goal} м · Мөргөх бүрт 40 м хоцорно`; Env.bannerUntil = performance.now() / 1000 + 3;
   },
@@ -351,7 +351,7 @@ const Race = {
     for (const r of this.rivals) r.d += speed * r.f * (1 + 0.04 * Math.sin(t * 0.7 + r.w)) * dt;
     if (this.pd >= this.goal) this.finish(true);
   },
-  hit() { if (this.active) { this.pd = Math.max(0, this.pd - 40); FX.pop("Бүдэрлээ −40 м", CFG.PlayerX + 1, CFG.GroundY + 3.2, "#ff9a8a", 0.5); } },
+  hit() { if (this.active) { this.pd = Math.max(0, this.pd - 40); FX.pop("Бүдэрлээ −40 м", CFG.PlayerX + 2.4, CFG.GroundY + 4.4, "#ff9a8a", 0.5); } },
   finish(arrived) {
     if (!this.active || this.result) return;
     const place = arrived ? this.place() : null;
@@ -364,15 +364,35 @@ const Race = {
   },
   draw(t) {
     if (!this.active) return;
-    for (const r of this.rivals) {
-      const diff = r.d - this.pd, x = CFG.PlayerX + diff;
+    // Морьд 3 эгнээнд: холын эгнээ дээшээ, жижиг, бүдэг — бие биенээ халхлахгүй
+    const lab = [];
+    for (const lane of [2, 1, 0]) for (const r of this.rivals) {
+      if (r.lane !== lane) continue;
+      const x = CFG.PlayerX + (r.d - this.pd);
       if (x < camX - halfW - 2 || x > camX + halfW + 2) continue;
-      const by = CFG.GroundY + 0.55;
-      ctx.save(); ctx.globalAlpha = 0.92; ctx.translate(sx(x), sy(by)); ctx.scale(unit * 0.82, -unit * 0.82);
+      const by = CFG.GroundY + 0.55 + lane * 0.34, sc = 0.82 - lane * 0.07;
+      ctx.save(); ctx.globalAlpha = 0.92 - lane * 0.1; ctx.translate(sx(x), sy(by)); ctx.scale(unit * sc, -unit * sc);
       drawFigure(ctx, r.horse, r.rider, t * 22 + r.ph, t, { wind: 0.8, lean: 0 });
       ctx.restore();
-      ctx.font = `700 ${Math.round(unit * 0.28)}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.fillStyle = "rgba(0,0,0,.55)";
-      ctx.fillText(r.name, sx(x) + 1, sy(by + 2.75) + 1); ctx.fillStyle = "#fff"; ctx.fillText(r.name, sx(x), sy(by + 2.75));
+      lab.push({ t: r.name, x: sx(x), y: sy(by + 2.75 * sc / 0.82) });
+    }
+    // Нэрс давхцахгүй: зүүнээс баруун тийш байрлуулж, давхцвал дээш мөр ахиулна (3 мөр хүртэл)
+    const fs = Math.round(unit * 0.26), lh = fs * 1.25, pad = fs * 0.35;
+    ctx.font = `700 ${fs}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    const placed = [];
+    if (typeof Foal !== "undefined" && Foal.name) { const w = ctx.measureText(Foal.name).width + pad * 2; placed.push({ x0: sx(CFG.PlayerX) - w / 2, x1: sx(CFG.PlayerX) + w / 2, y: sy(CFG.GroundY + Player.y + 3.05) }); }
+    lab.sort((p, q) => p.x - q.x);
+    for (const l of lab) {
+      const w = ctx.measureText(l.t).width + pad * 2;
+      let y = l.y, ok = false;
+      for (let k = 0; k < 4; k++, y -= lh) {
+        if (!placed.some(p => l.x - w / 2 < p.x1 && l.x + w / 2 > p.x0 && Math.abs(p.y - y) < lh * 0.95)) { ok = true; break; }
+      }
+      if (!ok) continue;
+      placed.push({ x0: l.x - w / 2, x1: l.x + w / 2, y });
+      ctx.fillStyle = "rgba(20,28,45,.55)";
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(l.x - w / 2, y - fs * 0.95, w, fs * 1.25, fs * 0.4); ctx.fill(); } else ctx.fillRect(l.x - w / 2, y - fs * 0.95, w, fs * 1.25);
+      ctx.fillStyle = "#fff"; ctx.fillText(l.t, l.x, y);
     }
   },
   drawHud() {
