@@ -61,16 +61,18 @@ const Shop = {
   inv: (() => { try { return JSON.parse(store.get("morin_inv", "{}")) || {}; } catch (e) { return {}; } })(),
   armed: (() => { try { return JSON.parse(store.get("morin_armed", "{}")) || {}; } catch (e) { return {}; } })(),
   upg: (() => { try { return JSON.parse(store.get("morin_upg", "{}")) || {}; } catch (e) { return {}; } })(),
+  // Нэг удаагийн эрх бүрийг хэдэн удаа худалдаж авсан — дахин авах бүрт үнэ нь 2 ембүүгээр өснө
+  bought: (() => { try { return JSON.parse(store.get("morin_bought", "{}")) || {}; } catch (e) { return {}; } })(),
   active: {}, // энэ тоглолтод идэвхжсэн эрхүүд
-  savePerks() { store.set("morin_inv", JSON.stringify(this.inv)); store.set("morin_armed", JSON.stringify(this.armed)); store.set("morin_upg", JSON.stringify(this.upg)); },
+  savePerks() { store.set("morin_inv", JSON.stringify(this.inv)); store.set("morin_armed", JSON.stringify(this.armed)); store.set("morin_upg", JSON.stringify(this.upg)); store.set("morin_bought", JSON.stringify(this.bought)); },
   level(id) { return this.upg[id] | 0; },
-  perkPrice(p) { return p.kind === "upgrade" ? (p.prices[this.level(p.id)] ?? null) : p.price; },
+  perkPrice(p) { return p.kind === "upgrade" ? (p.prices[this.level(p.id)] ?? null) : p.price + 2 * (this.bought[p.id] | 0); },
   buyPerk(p) {
     const price = this.perkPrice(p);
     if (price === null || this.ingots < price) return false;
     this.addIngots(-price);
     if (p.kind === "upgrade") this.upg[p.id] = this.level(p.id) + 1;
-    else { this.inv[p.id] = (this.inv[p.id] | 0) + 1; this.armed[p.id] = true; }
+    else { this.inv[p.id] = (this.inv[p.id] | 0) + 1; this.armed[p.id] = true; this.bought[p.id] = (this.bought[p.id] | 0) + 1; }
     this.savePerks(); return true;
   },
   // Тоглолт эхлэхэд идэвхжүүлсэн эрх бүрээс нэгийг зарцуулна

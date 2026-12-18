@@ -5,7 +5,7 @@
 // UI — цэс, дэлгүүр, заавар, профайл
 // =====================================================================
 // Хувилбарын тэмдэг: шинэчлэл бүрт энд өөрчилнө (мөн sw.js доторх CACHE, index.html доторх ?v=)
-const APP_VERSION = "12.23";
+const APP_VERSION = "12.24";
 // Туршилтын мөр (D, K, хурд): анхдагчаар нуугдана, «🔬 Туршилт» цонхноос асаана
 CFG.ShowDebugOverlay = store.get("morin_debug", "0") === "1";
 
@@ -261,7 +261,7 @@ function renderPerks(grid) {
       if (lv === 0) { info.style.background = "rgba(255,255,255,.18)"; info.style.color = "#fff"; }
     } else {
       const n = Shop.inv[p.id] | 0;
-      info.textContent = n ? `Байгаа: ${n}` : "Байхгүй";
+      info.textContent = (n ? `Байгаа: ${n}` : "Байхгүй") + ((Shop.bought[p.id] | 0) ? ` · ${Shop.bought[p.id]} удаа авсан` : "");
       if (!n) { info.style.background = "rgba(255,255,255,.18)"; info.style.color = "#fff"; }
       if (n) {
         const t = document.createElement("button"); t.className = "small secondary";
