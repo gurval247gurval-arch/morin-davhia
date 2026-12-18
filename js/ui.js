@@ -5,7 +5,7 @@
 // UI — цэс, дэлгүүр, заавар, профайл
 // =====================================================================
 // Хувилбарын тэмдэг: шинэчлэл бүрт энд өөрчилнө (мөн sw.js доторх CACHE, index.html доторх ?v=)
-const APP_VERSION = "12.20";
+const APP_VERSION = "12.21";
 // Туршилтын мөр (D, K, хурд): анхдагчаар нуугдана, «🔬 Туршилт» цонхноос асаана
 CFG.ShowDebugOverlay = store.get("morin_debug", "0") === "1";
 
@@ -208,6 +208,11 @@ function renderShop() {
       card.append(b);
       if (item.desc && shopTab !== "map") { const d = document.createElement("div"); d.className = "desc"; d.textContent = item.desc; card.append(d); }
     }
+    if (item.legend) {
+      const b = document.createElement("div"); b.className = "badge legend"; b.textContent = "✨ Онцгой зүс"; card.append(b);
+      const d = document.createElement("div"); d.className = "desc"; d.textContent = item.desc; card.append(d);
+      card.classList.add("legend-card");
+    }
     if (shopTab === "map") {
       if (item.promoFree && !Shop.owned.includes(item.id)) {
         const b = document.createElement("div"); b.className = "badge"; b.textContent = "Түр үнэгүй!"; card.append(b);
@@ -225,6 +230,7 @@ function renderShop() {
     }
     const btn = document.createElement("button");
     if (item.id === equippedId) { btn.textContent = "Сонгогдсон"; btn.disabled = true; btn.className = "secondary"; }
+    else if (item.legend && !Shop.isOwned(item)) { btn.textContent = `🔒 ${item.how} · ${Legend.progress(item)}`; btn.disabled = true; btn.className = "secondary lock"; }
     else if (Shop.isOwned(item)) { btn.textContent = "Сонгох"; btn.className = "secondary"; btn.onclick = () => { Shop.equip(shopTab, item); Account.save(true); renderShop(); }; }
     else {
       const fmt = n => n.toLocaleString("en-US").replace(/,/g, " ");
