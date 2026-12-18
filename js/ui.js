@@ -5,7 +5,7 @@
 // UI — цэс, дэлгүүр, заавар, профайл
 // =====================================================================
 // Хувилбарын тэмдэг: шинэчлэл бүрт энд өөрчилнө (мөн sw.js доторх CACHE, index.html доторх ?v=)
-const APP_VERSION = "12.14";
+const APP_VERSION = "12.15";
 // Туршилтын мөр (D, K, хурд): анхдагчаар нуугдана, «🔬 Туршилт» цонхноос асаана
 CFG.ShowDebugOverlay = store.get("morin_debug", "0") === "1";
 
@@ -15,7 +15,7 @@ function refreshMenu() {
   $("menuMap").textContent = `🗺 ${Shop.map.name}`;
   const armed = PERKS.filter(p => p.kind === "once" && Shop.armed[p.id] && (Shop.inv[p.id] | 0) > 0).map(p => p.icon + " " + p.name);
   $("menuPerks").textContent = armed.length ? "Дараагийн тоглолтод: " + armed.join(", ") : "";
-  $("pid").textContent = "Оролцогч: " + Logger.pid + " · хувилбар " + APP_VERSION;
+  $("pid").textContent = "Оролцогч: " + Logger.pid + " · хувилбар " + APP_VERSION + " · © 2026";
   $("condBtn").textContent = Game.selectedAdaptive ? "Хувилбар: A — DDA" : "Хувилбар: B — Тогтмол";
   $("dbgBtn").textContent = CFG.ShowDebugOverlay ? "Харуулж байна" : "Нуусан";
   if (typeof Race !== "undefined") {

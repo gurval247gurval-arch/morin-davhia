@@ -458,3 +458,6 @@ html[data-lang="mvs"] body { font-family: system-ui, -apple-system, "Segoe UI", 
 .ol-over { background: rgba(14, 22, 40, .94); padding: 10px 18px; border-radius: 12px; }
 .ol-over button { margin-top: 6px; align-self: center; }
 @container game (max-height: 440px) { .ol-code { font-size: 32px; } .ol-count { font-size: 40px; } #onlineBtn { font-size: 15px; } }
+
+/* Зохиогчийн эрхийн тэмдэглэгээ */
+.copy { font-size: 12px; opacity: .7; text-align: center; margin: 6px 0 2px; }
