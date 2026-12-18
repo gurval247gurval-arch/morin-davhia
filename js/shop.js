@@ -26,14 +26,14 @@ const RIDERS = [
 // Нэмэлт эрхүүд: зоосоор биш, тоглолтын үеэр ховор гардаг АЛТАН ЕМБҮҮГЭЭР авна (үнэ = ембүүний тоо).
 // once — нэг тоглолтод хэрэглэгдэнэ; upgrade — үүрд, түвшинтэй
 const PERKS = [
-  { id: "life", kind: "once", name: "Нэмэлт амь", icon: "❤", price: 2, desc: "Тоглолтыг 4 амьтай эхлүүлнэ" },
-  { id: "shield", kind: "once", name: "Бамбай", icon: "🛡", price: 3, desc: "Анхны мөргөлтөөс нэг удаа хамгаална" },
-  { id: "magnet", kind: "once", name: "Соронз", icon: "🧲", price: 3, desc: "Ойрхон байгаа зоосыг өөр рүүгээ татна" },
-  { id: "double", kind: "once", name: "Давхар зоос", icon: "✕2", price: 4, desc: "Зоос бүр хоёр тоологдоно" },
-  { id: "head", kind: "once", name: "Хурдан эхлэл", icon: "⏩", price: 5, desc: "500 м-ээс эхэлж, айрагтай гараанаас гарна" },
-  { id: "revive", kind: "once", name: "Хоёр дахь боломж", icon: "✦", price: 8, desc: "Бүх амиа алдахад нэг удаа сэргэнэ" },
-  { id: "airag", kind: "upgrade", name: "Айраг удаан", icon: "🥛", prices: [6, 12, 20], desc: "Айрагны хамгаалалт түвшин тутам +1 сек" },
-  { id: "combo", kind: "upgrade", name: "Комбо ахиулах", icon: "★", prices: [15, 30], desc: "Комбо дээд хязгаар ×5 → ×6 → ×7" }
+  { id: "life", kind: "once", name: "Нэмэлт амь", icon: "❤", price: 10, desc: "Тоглолтыг 4 амьтай эхлүүлнэ" },
+  { id: "shield", kind: "once", name: "Бамбай", icon: "🛡", price: 12, desc: "Анхны мөргөлтөөс нэг удаа хамгаална" },
+  { id: "magnet", kind: "once", name: "Соронз", icon: "🧲", price: 14, desc: "Ойрхон байгаа зоосыг өөр рүүгээ татна" },
+  { id: "double", kind: "once", name: "Давхар зоос", icon: "✕2", price: 16, desc: "Зоос бүр хоёр тоологдоно" },
+  { id: "head", kind: "once", name: "Хурдан эхлэл", icon: "⏩", price: 20, desc: "500 м-ээс эхэлж, айрагтай гараанаас гарна" },
+  { id: "revive", kind: "once", name: "Хоёр дахь боломж", icon: "✦", price: 25, desc: "Бүх амиа алдахад нэг удаа сэргэнэ" },
+  { id: "airag", kind: "upgrade", name: "Айраг удаан", icon: "🥛", prices: [30, 45, 60], desc: "Айрагны хамгаалалт түвшин тутам +1 сек" },
+  { id: "combo", kind: "upgrade", name: "Комбо ахиулах", icon: "★", prices: [40, 60], desc: "Комбо дээд хязгаар ×5 → ×6 → ×7" }
 ];
 
 const Shop = {
