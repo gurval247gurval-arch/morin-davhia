@@ -78,6 +78,28 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Онлайн уралдааны өрөө: нэвтэрсэн хэн ч уншина, өрөөг зөвхөн эзэн нь удирдана
+    match /rooms/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && code.size() == 4
+        && request.resource.data.host == request.auth.uid
+        && request.resource.data.status == "lobby";
+      allow update: if signedIn() && resource.data.host == request.auth.uid
+        && request.resource.data.host == resource.data.host
+        && request.resource.data.status in ["lobby", "running", "closed"];
+      allow delete: if false;
+      // Тоглогч бүр зөвхөн өөрийн мөрөө бичнэ
+      match /p/{uid} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(["name", "horse", "rider", "ci", "d", "lives", "fin", "left", "round", "at"])
+          && str(request.resource.data.name, 24)
+          && request.resource.data.d is int && request.resource.data.d >= 0 && request.resource.data.d < 1000000
+          && request.resource.data.ci is int && request.resource.data.ci >= 0 && request.resource.data.ci < 4;
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
     // Туршилтын лог: тоглогч (зочин ч гэсэн) зөвхөн нэмнэ, зөвхөн судлаач уншина (admin.html), хэн ч өөрчлөхгүй
     match /runs/{runId} {
       allow create: if signedIn()

@@ -1,6 +1,9 @@
 // js/obstacles.js — Саадын төрлүүд, Object Pool, саад үүсгэгч (Spawner)
 "use strict";
 
+// Саад үүсгэх санамсаргүй тоо: онлайн уралдаанд бүх тоглогчид ижил seed өгнө (js/online.js)
+const SpawnRand = { fn: Math.random };
+
 // =====================================================================
 // Obstacle / Collectible / ObjectPool / ObstacleSpawner
 // =====================================================================
@@ -84,7 +87,7 @@ const Spawner = {
   tick(dt, speed, prof, now) {
     this.timer -= dt;
     if (this.timer <= 0) {
-      this.timer = prof.gapMin + Math.random() * (prof.gapMax - prof.gapMin);
+      this.timer = prof.gapMin + SpawnRand.fn() * (prof.gapMax - prof.gapMin);
       const o = this.spawnObstacle(prof);
       this.spawnItems(o, speed);
     }
@@ -122,18 +125,18 @@ const Spawner = {
   // DDA-гийн магадлал газрын саадад буулгагдана: "eagle" → бөхийх саад, "wolf" → дунд, бусад → хөнгөн
   spawnType(type, offset = 0) {
     const o = poolFor(type).get();
-    o.type = type; o.x = this.spawnX() + offset; o.seen = false; o.resolved = false; o.minGap = undefined; o.t = Math.random() * 1.4;
-    if (type === "car") o.color = CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)];
+    o.type = type; o.x = this.spawnX() + offset; o.seen = false; o.resolved = false; o.minGap = undefined; o.t = SpawnRand.fn() * 1.4;
+    if (type === "car") o.color = CAR_COLORS[Math.floor(SpawnRand.fn() * CAR_COLORS.length)];
     this.obstacles.push(o); return o;
   },
   spawnObstacle(p) {
-    const map = Shop.map, r = Math.random();
-    const easy = () => map.easy[Math.floor(Math.random() * map.easy.length)];
+    const map = Shop.map, r = SpawnRand.fn();
+    const easy = () => map.easy[Math.floor(SpawnRand.fn() * map.easy.length)];
     const type = r < p.eagle ? map.duck : (r < p.eagle + p.wolf ? map.mid : easy());
     const o = this.spawnType(type);
     // Хэд хэдэн саад дараалан: хос, газрын дараа агаарын, гурван хэмнэлт
-    if (Math.random() < p.cluster && !OB[type].duck) {
-      const v = Game.worldSpeed, k = Math.random();
+    if (SpawnRand.fn() < p.cluster && !OB[type].duck) {
+      const v = Game.worldSpeed, k = SpawnRand.fn();
       if (k < 0.35) { this.spawnType(type === map.mid ? easy() : type, OB[type].w / 2 + 0.55); }
       else if (k < 0.7) { this.spawnType(map.duck, v * 0.95); this.timer += 0.95; }
       else { this.spawnType(easy(), v * 0.85); this.spawnType(easy(), v * 1.7); this.timer += 1.7; }
@@ -142,14 +145,14 @@ const Spawner = {
   },
   spawnItems(o, speed) {
     const x = this.spawnX(), d = OB[o.type];
-    if (Math.random() < CFG.CoinChance) {
+    if (SpawnRand.fn() < CFG.CoinChance) {
       if (d.duck) { for (let i = -1; i <= 1; i++) this.addItem("coin", x + i * 0.8, 0.4); }
       else {
         const top = d.bottom + d.h;
         this.addItem("coin", x - 1, top + 1.0); this.addItem("coin", x, top + 1.5); this.addItem("coin", x + 1, top + 1.0);
       }
     }
-    const midX = x + speed * this.timer * 0.5, roll = Math.random();
+    const midX = x + speed * this.timer * 0.5, roll = SpawnRand.fn();
     // Хадаг ховор: дөрөв ба түүнээс олон амьтай үед огт гарахгүй
     if (roll < CFG.HadagChance) { if (Player.lives < 4) this.addItem("hadag", midX, 0.6); }
     else if (roll < CFG.HadagChance + CFG.AiragChance) this.addItem("airag", midX, 0.6);
@@ -164,7 +167,7 @@ const Spawner = {
       if (n > 1) Score.coins += v; // хоёр дахь нь доорх үйл явдлаар нэмэгдэнэ
     }
     if (type === "chest") {
-      const gain = 300 + Math.floor(Math.random() * 501);
+      const gain = 300 + Math.floor(SpawnRand.fn() * 501);
       Score.coins += gain; Sfx.life(); Sfx.coin(); FX.kick(0.2);
       FX.burst(x, y, 30, "#ffd84a", 8, 6, 0.14, 1.0); FX.pop(`Эрдэнэс! +${gain} зоос`, x, y + 0.8, "#ffe27a", 0.7);
     }

@@ -438,3 +438,23 @@ button.back { min-width: 200px; position: sticky; bottom: 0; flex: none; }
 /* Хэл сонгогч ба монгол бичиг */
 .langsel { min-width: 170px; font: inherit; font-size: clamp(14px, 2.4cqh, 17px); padding: .45em .7em; border-radius: 10px; border: 0; background: #e8eef6; color: #1d2633; box-shadow: 0 3px 0 #9aa7b8; cursor: pointer; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, "Noto Sans Mongolian", "Mongolian Baiti"; }
 html[data-lang="mvs"] body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, "Noto Sans Mongolian", "Mongolian Baiti"; }
+
+/* ---------- Онлайн уралдаан ---------- */
+.playrow { display: flex; gap: 10px; align-items: stretch; justify-content: center; }
+#onlineBtn { min-width: 0; padding: .4em 1em; font-size: clamp(15px, 2.6cqh, 19px); }
+.ol-start { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: min(420px, 90%); }
+.ol-or { opacity: .75; font-size: 14px; }
+.ol-join { display: flex; gap: 8px; }
+.ol-join input { width: 9em; text-align: center; font-size: 20px; font-weight: 800; letter-spacing: .25em; text-transform: uppercase; }
+.ol-join input::placeholder { letter-spacing: 0; font-size: 14px; font-weight: 600; text-transform: none; }
+.ol-lobby { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: min(460px, 92%); }
+.ol-code { font-size: clamp(34px, 7cqh, 54px); font-weight: 900; letter-spacing: .3em; color: #ffd35c; line-height: 1.1; }
+.ol-list, .ol-over { display: flex; flex-direction: column; gap: 4px; }
+.ol-p { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
+.ol-p.mine { color: #ffe27a; }
+.ol-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
+.ol-count { font-size: clamp(40px, 9cqh, 72px); font-weight: 900; color: #ffd35c; min-height: 0; }
+.ol-head { font-weight: 800; margin-bottom: 2px; }
+.ol-over { background: rgba(14, 22, 40, .94); padding: 10px 18px; border-radius: 12px; }
+.ol-over button { margin-top: 6px; align-self: center; }
+@container game (max-height: 440px) { .ol-code { font-size: 32px; } .ol-count { font-size: 40px; } #onlineBtn { font-size: 15px; } }

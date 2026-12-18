@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Морин давхиа">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Морин давхиа — DDA arcade</title>
-<link rel="stylesheet" href="css/style.css?v=12.13-k">
+<link rel="stylesheet" href="css/style.css?v=12.14">
 </head>
 <body>
 <div id="wrap">
@@ -56,7 +56,7 @@
         <span class="stat" id="menuHigh">🏆 Рекорд 0</span>
         <span class="stat" id="menuMap">🗺 —</span>
       </div>
-      <button id="playBtn">ТОГЛОХ</button>
+      <div class="playrow"><button id="playBtn">ТОГЛОХ</button><button id="onlineBtn" class="secondary">🌐 Онлайн</button></div>
       <div class="mgrid">
         <button id="shopBtn" class="secondary">🛒 Дэлгүүр</button>
         <button id="collectBtn" class="secondary">🏆 Цуглуулга</button>
@@ -98,6 +98,7 @@
     <div class="ok" id="overSave"></div>
     <div class="big" id="overRace" style="color:#ffe7a0"></div>
     <div id="overGhost" class="hint"></div>
+    <div id="overOnline" class="panel ol-over" style="display:none"></div>
     <div id="magtaal" class="panel" style="display:none">
       <div class="mg-title" id="magTitle"></div>
       <div class="mg-text" id="magText"></div>
@@ -323,6 +324,27 @@
     <button class="secondary small back" id="quizClose">Буцах</button>
   </div>
 
+  <div id="online" class="overlay screen">
+    <div class="big">🌐 Онлайн уралдаан</div>
+    <div class="sub">Найзуудтайгаа нэг замд зэрэг уралдаарай (2–4 хүн). Хамгийн хол давхисан нь түрүүлнэ.</div>
+    <div class="panel ol-start" id="olStart">
+      <button id="olCreate">Өрөө үүсгэх</button>
+      <div class="ol-or">эсвэл найзынхаа өрөөнд нэгдэх</div>
+      <div class="ol-join"><input id="olCode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Өрөөний код"><button id="olJoin" class="secondary">Нэгдэх</button></div>
+    </div>
+    <div class="panel ol-lobby" id="olLobby" style="display:none">
+      <div class="hint">Өрөөний код</div>
+      <div id="olRoom" class="ol-code">—</div>
+      <div id="olMap" class="hint"></div>
+      <div id="olPlayers" class="ol-list"></div>
+      <div id="olWait" class="hint"></div>
+      <div id="olCount" class="ol-count"></div>
+      <div class="mrow"><button id="olGo">Эхлүүлэх</button><button id="olShare" class="secondary small">Код хуваалцах</button><button id="olLeave" class="secondary small">Өрөөнөөс гарах</button></div>
+    </div>
+    <div id="olMsg" class="hint"></div>
+    <button class="secondary small back" id="olClose">Буцах</button>
+  </div>
+
   <div id="research" class="overlay screen">
     <div class="big">Туршилт (судлаачид)</div>
     <div class="hint" id="researchPid">Оролцогч: —</div>
@@ -418,46 +440,47 @@
   </div>
 </div>
 
-<script src="js/i18n.js?v=12.13-k"></script>
-<script src="js/config.js?v=12.13-k"></script>
-<script src="js/dda.js?v=12.13-k"></script>
-<script src="js/storage.js?v=12.13-k"></script>
-<script src="js/events.js?v=12.13-k"></script>
-<script src="js/render.js?v=12.13-k"></script>
-<script src="js/audio.js?v=12.13-k"></script>
-<script src="js/fx.js?v=12.13-k"></script>
-<script src="js/input.js?v=12.13-k"></script>
-<script src="js/art.js?v=12.13-k"></script>
-<script src="js/animals.js?v=12.13-k"></script>
-<script src="js/objects.js?v=12.13-k"></script>
-<script src="js/culture.js?v=12.13-k"></script>
-<script src="js/newyear.js?v=12.13-k"></script>
-<script src="js/quiz.js?v=12.13-k"></script>
-<script src="js/extras.js?v=12.13-k"></script>
-<script src="js/shop.js?v=12.13-k"></script>
-<script src="js/skins.js?v=12.13-k"></script>
-<script src="js/sprites.js?v=12.13-k"></script>
-<script src="js/player.js?v=12.13-k"></script>
-<script src="js/obstacles.js?v=12.13-k"></script>
-<script src="js/difficulty.js?v=12.13-k"></script>
-<script src="js/score.js?v=12.13-k"></script>
-<script src="js/logger.js?v=12.13-k"></script>
-<script src="js/maps.js?v=12.13-k"></script>
-<script src="js/countries.js?v=12.13-k"></script>
-<script src="js/scenery.js?v=12.13-k"></script>
-<script src="js/surprises.js?v=12.13-k"></script>
-<script src="js/firebase-config.js?v=12.13-k"></script>
-<script src="js/firebasedb.js?v=12.13-k"></script>
-<script src="js/localdb.js?v=12.13-k"></script>
-<script src="js/account.js?v=12.13-k"></script>
-<script src="js/game.js?v=12.13-k"></script>
-<script src="js/ui.js?v=12.13-k"></script>
-<script src="js/feedback.js?v=12.13-k"></script>
-<script src="js/hud.js?v=12.13-k"></script>
-<script src="js/progress.js?v=12.13-k"></script>
-<script src="js/shine.js?v=12.13-k"></script>
-<script src="js/main.js?v=12.13-k"></script>
-<script src="js/intro.js?v=12.13-k"></script>
+<script src="js/i18n.js?v=12.14"></script>
+<script src="js/config.js?v=12.14"></script>
+<script src="js/dda.js?v=12.14"></script>
+<script src="js/storage.js?v=12.14"></script>
+<script src="js/events.js?v=12.14"></script>
+<script src="js/render.js?v=12.14"></script>
+<script src="js/audio.js?v=12.14"></script>
+<script src="js/fx.js?v=12.14"></script>
+<script src="js/input.js?v=12.14"></script>
+<script src="js/art.js?v=12.14"></script>
+<script src="js/animals.js?v=12.14"></script>
+<script src="js/objects.js?v=12.14"></script>
+<script src="js/culture.js?v=12.14"></script>
+<script src="js/newyear.js?v=12.14"></script>
+<script src="js/quiz.js?v=12.14"></script>
+<script src="js/extras.js?v=12.14"></script>
+<script src="js/shop.js?v=12.14"></script>
+<script src="js/skins.js?v=12.14"></script>
+<script src="js/sprites.js?v=12.14"></script>
+<script src="js/player.js?v=12.14"></script>
+<script src="js/obstacles.js?v=12.14"></script>
+<script src="js/difficulty.js?v=12.14"></script>
+<script src="js/score.js?v=12.14"></script>
+<script src="js/logger.js?v=12.14"></script>
+<script src="js/maps.js?v=12.14"></script>
+<script src="js/countries.js?v=12.14"></script>
+<script src="js/scenery.js?v=12.14"></script>
+<script src="js/surprises.js?v=12.14"></script>
+<script src="js/firebase-config.js?v=12.14"></script>
+<script src="js/firebasedb.js?v=12.14"></script>
+<script src="js/localdb.js?v=12.14"></script>
+<script src="js/account.js?v=12.14"></script>
+<script src="js/game.js?v=12.14"></script>
+<script src="js/ui.js?v=12.14"></script>
+<script src="js/feedback.js?v=12.14"></script>
+<script src="js/hud.js?v=12.14"></script>
+<script src="js/progress.js?v=12.14"></script>
+<script src="js/shine.js?v=12.14"></script>
+<script src="js/online.js?v=12.14"></script>
+<script src="js/main.js?v=12.14"></script>
+<script src="js/intro.js?v=12.14"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
