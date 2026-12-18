@@ -95,7 +95,7 @@ const Player = {
     ctx.scale(unit * sxk, -unit * k * syk);
     ctx.rotate(tilt);
     // Мөргөлдөх агшинд нэг удаа зөөлөн гэрэлтээд жигд унтарна (анивчилтгүй)
-    if (this.flashT > 0) ctx.filter = `brightness(${(1 + 0.5 * this.flashT / 0.3).toFixed(2)})`;
+    if (this.flashT > 0 && !Eye.on) ctx.filter = `brightness(${(1 + 0.5 * this.flashT / 0.3).toFixed(2)})`;
     drawFigure(ctx, Shop.horse, Shop.rider, ph, t, mo);
     ctx.filter = "none";
     ctx.restore();

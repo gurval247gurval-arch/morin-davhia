@@ -468,3 +468,7 @@ html[data-lang="mvs"] body { font-family: system-ui, -apple-system, "Segoe UI", 
 .bd-aimsel select option { color: #111; }
 .bd-row.click { cursor: pointer; }
 .bd-row.click:hover { background: rgba(255,215,120,.12); }
+
+/* Нүдэнд ээлтэй горим: дулаан, зөөлөн өнгө (цэнхэр гэрэл бага), тод байдал бага */
+#c { transition: filter .4s ease; }
+body.eye #c { filter: sepia(.14) saturate(.92) brightness(.93) contrast(.95); }

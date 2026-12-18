@@ -81,7 +81,7 @@ function drawHud(t) {
   // Мөргөлдөх үеийн улаан: зөвхөн дэлгэцийн захаар, сул (≤0.22), 0.45 с-д жигд унтарна
   if (Player.redT > 0) {
     const q = Player.redT / 0.45, g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
-    g.addColorStop(0, "rgba(255,60,40,0)"); g.addColorStop(1, `rgba(255,60,40,${(0.22 * q * q).toFixed(3)})`);
+    g.addColorStop(0, "rgba(255,60,40,0)"); g.addColorStop(1, `rgba(255,60,40,${((Eye.on ? 0.1 : 0.22) * q * q).toFixed(3)})`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
   // Баруун багана: идэвхтэй төлөвүүд
