@@ -461,3 +461,10 @@ html[data-lang="mvs"] body { font-family: system-ui, -apple-system, "Segoe UI", 
 
 /* Зохиогчийн эрхийн тэмдэглэгээ */
 .copy { font-size: 12px; opacity: .7; text-align: center; margin: 6px 0 2px; }
+
+/* Самбар: аймаг доторх эрэмбэ */
+.bd-aimsel { display: flex; justify-content: center; flex: none; margin-top: 6px; }
+.bd-aimsel select { font: inherit; font-size: 14px; font-weight: 700; padding: 5px 12px; border-radius: 10px; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.2); }
+.bd-aimsel select option { color: #111; }
+.bd-row.click { cursor: pointer; }
+.bd-row.click:hover { background: rgba(255,215,120,.12); }

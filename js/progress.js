@@ -315,9 +315,47 @@ const ProgUI = {
       rows.forEach((r, i) => {
         const d = document.createElement("div"); d.className = "bd-row" + (r.a === Prog.aimag ? " me" : "");
         d.innerHTML = `<span class="bd-rank">${MED[i] || i + 1}</span><span class="bd-name">${pEsc(r.a)}</span><span class="bd-horse">${r.n} тоглогч</span><span class="bd-score">${r.sum.toLocaleString("en-US")}</span>`;
+        d.classList.add("click"); d.title = "Аймгийн доторх эрэмбэ"; d.onclick = () => ProgUI.boardTab("i", r.a);
         t.append(d);
       });
       if (Prog.aimag) { const k = rows.findIndex(r => r.a === Prog.aimag); me.textContent = k >= 0 ? `Таны аймаг ${Prog.aimag}: ${k + 1}-р байр` : `Таны аймаг ${Prog.aimag} одоохондоо жагсаалтад алга. Тоглоод оноо нэмээрэй!`; }
+    } catch (e) { $("boardNote").textContent = "Жагсаалтыг ачаалж чадсангүй."; }
+  },
+  // Самбарын таб солих: p = тоглогчид, a = аймгууд, i = аймаг дотор
+  boardTab(k, aimag) {
+    ["P", "A", "I"].forEach(x => $("bdTab" + x).classList.toggle("active", x.toLowerCase() === k));
+    $("board").classList.add("show"); $("bdAimWrap").style.display = k === "i" ? "" : "none";
+    if (k === "p") openBoard(); else if (k === "a") this.boardAimag(); else this.boardInAimag(aimag);
+  },
+  // Аймаг доторх эрэмбэ: тухайн аймгийг сонгосон тоглогчид рекордоороо байр эзэлнэ
+  async boardInAimag(aimag) {
+    const t = $("boardTable"), pod = $("boardPodium"), me = $("boardMe"), sel = $("bdAimSel");
+    const cur = aimag || sel.value || Prog.aimag || AIMAGS[0];
+    sel.innerHTML = AIMAGS.map(a => `<option${a === cur ? " selected" : ""}>${pEsc(a)}</option>`).join("");
+    sel.onchange = () => this.boardInAimag(sel.value);
+    t.innerHTML = ""; pod.innerHTML = ""; me.innerHTML = ""; $("boardNote").textContent = "Ачааллаж байна…";
+    const coat = (id) => { const h = HORSES.find(x => x.id === id) || (typeof COATS !== "undefined" && COATS.find(x => x.id === id)) || HORSES[0]; return { name: h.name, col: "rgb(" + h.body.map(v => Math.round(v * 255)).join(",") + ")" }; };
+    try {
+      const all = await Account.leaderboardAll();
+      if (sel.value !== cur) return;                       // хэрэглэгч энэ хооронд өөр аймаг сонгосон
+      const list = all.filter(p => p.aimag === cur).sort((a, b) => (b.highScore | 0) - (a.highScore | 0));
+      $("boardNote").textContent = list.length ? `${cur} аймгийн ${list.length} тоглогч рекордоороо эрэмбэлэгдэв` : `${cur} аймгаас одоохондоо тоглогч алга.`;
+      const MED = ["🥇", "🥈", "🥉"];
+      [1, 0, 2].forEach(i => { const p = list[i]; if (!p) return; const c = coat(p.horse);
+        const d = document.createElement("div"); d.className = "bd-pod p" + (i + 1) + (p.id === Account.uid ? " me" : "");
+        d.innerHTML = `<div class="bd-medal">${MED[i]}</div><div class="bd-pname">${pEsc(p.nickname || "Тоглогч")}</div>
+          <div class="bd-horse"><span class="bd-dot" style="background:${c.col}"></span>${pEsc(c.name)}</div>
+          <div class="bd-pscore">${(p.highScore | 0).toLocaleString("en-US")}</div><div class="bd-step">${i + 1}</div>`;
+        pod.append(d); });
+      list.slice(3).forEach((p, k) => { const c = coat(p.horse);
+        const r = document.createElement("div"); r.className = "bd-row" + (p.id === Account.uid ? " me" : "");
+        r.innerHTML = `<span class="bd-rank">${k + 4}</span><span class="bd-name">${pEsc(p.nickname || "Тоглогч")}<span class="bd-ttl">${pEsc(titleFor(p.highScore))}</span></span>
+          <span class="bd-horse"><span class="bd-dot" style="background:${c.col}"></span>${pEsc(c.name)}</span><span class="bd-score">${(p.highScore | 0).toLocaleString("en-US")}</span>`;
+        t.append(r); });
+      const k = list.findIndex(p => p.id === Account.uid);
+      if (k >= 0) me.textContent = `Та ${cur} аймагтаа ${k + 1}-р байр · ${(list[k].highScore | 0).toLocaleString("en-US")} оноо`;
+      else if (Prog.aimag === cur) me.textContent = `Та ${cur} аймгийн жагсаалтад хараахан ороогүй байна. Бүртгүүлж, тоглоод оноо нэмээрэй!`;
+      else if (!Prog.aimag) me.textContent = "Аймгаа сонгоод аймагтаа байр эзлээрэй («Цуглуулга → Медаль»).";
     } catch (e) { $("boardNote").textContent = "Жагсаалтыг ачаалж чадсангүй."; }
   },
 };
@@ -328,11 +366,10 @@ $("colTabMedals").onclick = () => Collect.open("medals");
 $("collectClose").onclick = () => Collect.close();
 // Самбарын табууд
 {
-  const ob = openBoard;
-  const setTab = (k) => { $("bdTabP").classList.toggle("active", k === "p"); $("bdTabA").classList.toggle("active", k === "a"); };
-  $("bdTabP").onclick = () => { setTab("p"); ob(); };
-  $("bdTabA").onclick = () => { setTab("a"); ProgUI.boardAimag(); };
-  $("acctBoard").onclick = () => { setTab("p"); ob(); };
+  $("bdTabP").onclick = () => ProgUI.boardTab("p");
+  $("bdTabA").onclick = () => ProgUI.boardTab("a");
+  $("bdTabI").onclick = () => ProgUI.boardTab("i");
+  $("acctBoard").onclick = () => ProgUI.boardTab("p");
 }
 // Цэс: цол, улирлын мэдээ
 {
