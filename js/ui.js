@@ -5,7 +5,7 @@
 // UI — цэс, дэлгүүр, заавар, профайл
 // =====================================================================
 // Хувилбарын тэмдэг: шинэчлэл бүрт энд өөрчилнө (мөн sw.js доторх CACHE, index.html доторх ?v=)
-const APP_VERSION = "12.25";
+const APP_VERSION = "12.26";
 // Туршилтын мөр (D, K, хурд): анхдагчаар нуугдана, «🔬 Туршилт» цонхноос асаана
 CFG.ShowDebugOverlay = store.get("morin_debug", "0") === "1";
 
@@ -354,6 +354,24 @@ $("copyLog").onclick = async () => {
 document.addEventListener("visibilitychange", () => { if (document.hidden) Game.pause(); });
 
 // Хэл сонгох (js/i18n.js)
-[...$("langSel").options].forEach(o => { if (!LANGS_READY.includes(o.value)) o.remove(); });
-$("langSel").value = I18N.lang;
-$("langSel").onchange = e => { I18N.set(e.target.value); };
+// Хэл сонгох: товчлол бүхий өнгөт тэмдэгтэй хэлний товчнууд (нэр нь тухайн хэлээрээ)
+const LANG_UI = [
+  ["mn", "МН", "Монгол", "#c4272f"], ["mvs", "ᠮᠣ", "ᠮᠣᠩᠭᠣᠯ", "#8a5a2b"], ["en", "EN", "English", "#2f5fb3"], ["ru", "RU", "Русский", "#3a7d44"],
+  ["zh", "中", "中文", "#d23b2a"], ["ko", "한", "한국어", "#3b6fd6"], ["ja", "日", "日本語", "#c0396b"],
+];
+function renderLangPick() {
+  const box = $("langPick"); box.innerHTML = "";
+  for (const [id, code, name, col] of LANG_UI) {
+    if (!LANGS_READY.includes(id)) continue;
+    const b = document.createElement("button"); b.type = "button"; b.className = "lp" + (I18N.lang === id ? " on" : ""); b.dataset.noi18n = "";
+    b.setAttribute("role", "radio"); b.setAttribute("aria-checked", I18N.lang === id ? "true" : "false"); b.lang = id === "mvs" ? "mn-Mong" : id;
+    const ic = document.createElement("span"); ic.className = "lp-ic"; ic.style.background = col; ic.textContent = code;
+    const nm = document.createElement("span"); nm.className = "lp-nm"; nm.textContent = name;
+    b.append(ic, nm);
+    b.title = name;
+    if (I18N.lang === id) $("langCur").textContent = ": " + name;
+    b.onclick = async () => { if (I18N.lang === id) return; await I18N.set(id); renderLangPick(); };
+    box.append(b);
+  }
+}
+renderLangPick();
