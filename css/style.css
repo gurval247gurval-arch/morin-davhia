@@ -525,3 +525,6 @@ body.eye #c { filter: sepia(.14) saturate(.92) brightness(.93) contrast(.95); }
 .rk-row.done { opacity: .95; } .rk-row.cur { opacity: 1; background: rgba(255,211,92,.16); box-shadow: inset 0 0 0 2px #ffd35c; }
 .rk-name { font-weight: 800; } .rk-sub { font-size: 12px; opacity: .8; }
 @container game (max-height: 440px) { .rk-emb.big { font-size: 1.05em; } .rk-now-t { font-size: 17px; } .rk-panel { max-height: 58cqh; } #rankGoal { font-size: 11.5px; } .rk-now { flex-direction: row; gap: 10px; } }
+
+.rk-btn { background: linear-gradient(180deg, #ffd35c, #e9a91c); color: #2a1a00; font-weight: 900; }
+.ol-rkhead { font-weight: 900; font-size: 18px; color: #ffd35c; }

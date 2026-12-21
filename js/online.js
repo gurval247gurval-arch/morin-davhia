@@ -12,6 +12,7 @@
 const OL_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const OL_COLORS = ["#ffd35c", "#7fd6ff", "#ff9e8a", "#b8f08a"];
 const OL_MAX = 4;
+const OL_RANK_MAPS = ["summer", "autumn", "winter", "spring", "gobi", "ub"];   // зэрэглэлийн уралдаанд санамсаргүй газар
 
 // seed-тэй санамсаргүй тоо (mulberry32)
 function olRng(seed) {
@@ -48,6 +49,10 @@ const Online = {
     $("olLobby").style.display = inRoom ? "" : "none";
     if (!inRoom) return;
     $("olRoom").textContent = this.code;
+    const rk = !!(this.room && this.room.ranked);
+    $("olRoom").style.display = rk ? "none" : ""; $("olRoom").previousElementSibling.style.display = rk ? "none" : "";
+    $("olShare").style.display = rk ? "none" : "";
+    $("olRankHead").style.display = rk ? "" : "none";
     const m = MAPS.find(x => x.id === (this.room && this.room.map)) || MAPS[0];
     $("olMap").textContent = "Газар: " + m.name;
     const list = this.list();
@@ -60,8 +65,13 @@ const Online = {
     });
     $("olLobby").querySelector(".mrow").style.display = this.phase === "count" ? "none" : "";
     const go = $("olGo");
-    go.style.display = this.isHost ? "" : "none";
+    go.style.display = this.isHost && !rk ? "" : "none";
     go.disabled = list.length < 2 || this.phase !== "lobby";
+    if (rk) {
+      const left = this.autoAt ? Math.max(0, Math.ceil((this.autoAt - Date.now()) / 1000)) : 0;
+      $("olWait").textContent = this.phase !== "lobby" ? "" : list.length < 2 ? `Өрсөлдөгч хайж байна… (${list.length}/${OL_MAX})` : `${list.length}/${OL_MAX} тоглогч · ${left} секундын дараа эхэлнэ`;
+      return;
+    }
     $("olWait").textContent = this.phase === "lobby" ? (this.isHost ? (list.length < 2 ? "Найзаа хүлээж байна… Кодоо хуваалцаарай." : "Бүгд бэлэн бол «Эхлүүлэх» дарна уу.") : "Эзэн уралдааныг эхлүүлэхийг хүлээж байна…") : "";
   },
   list() {
@@ -70,7 +80,7 @@ const Online = {
   },
 
   // ---------- өрөө үүсгэх / нэгдэх ----------
-  async create() {
+  async create(ranked) {
     if (!this.ok) return;
     this.me = FirebaseBackend.uid; this.msg("Өрөө үүсгэж байна…");
     try {
@@ -78,32 +88,62 @@ const Online = {
         let code = ""; for (let i = 0; i < 4; i++) code += OL_ABC[(Math.random() * OL_ABC.length) | 0];
         const r = this.ref("rooms/" + code);
         if ((await this.F.getDoc(r)).exists()) continue;
-        await this.F.setDoc(r, { host: this.me, seed: (Math.random() * 2 ** 31) | 0, map: Shop.mapId, status: "lobby", round: 0, created: this.F.serverTimestamp() });
+        const room = { host: this.me, seed: (Math.random() * 2 ** 31) | 0, map: Shop.mapId, status: "lobby", round: 0, created: this.F.serverTimestamp() };
+        if (ranked) { room.ranked = true; room.pub = "open"; room.t = Date.now(); room.map = OL_RANK_MAPS[(Math.random() * OL_RANK_MAPS.length) | 0]; }
+        await this.F.setDoc(r, room);
         await this.enter(code, 0);
         this.msg(""); return;
       }
       this.msg("Өрөө үүсгэж чадсангүй. Дахин оролдоно уу.", true);
     } catch (e) { console.warn(e); this.msg("Өрөө үүсгэж чадсангүй. Интернэт холболтоо шалгана уу.", true); }
   },
-  async join() {
-    if (!this.ok) return;
-    const code = $("olCode").value.trim().toUpperCase();
-    if (!/^[A-Z0-9]{4}$/.test(code)) { this.msg("4 тэмдэгттэй кодоо оруулна уу.", true); return; }
-    this.me = FirebaseBackend.uid; this.msg("Нэгдэж байна…");
+  async join(codeArg, quiet) {
+    if (!this.ok) return false;
+    const code = codeArg || $("olCode").value.trim().toUpperCase();
+    const say = (t, bad) => { if (!quiet) this.msg(t, bad); };
+    if (!/^[A-Z0-9]{4}$/.test(code)) { say("4 тэмдэгттэй кодоо оруулна уу.", true); return false; }
+    this.me = FirebaseBackend.uid; say("Нэгдэж байна…");
     try {
       const s = await this.F.getDoc(this.ref("rooms/" + code));
-      if (!s.exists()) { this.msg("Ийм кодтой өрөө олдсонгүй.", true); return; }
+      if (!s.exists()) { say("Ийм кодтой өрөө олдсонгүй.", true); return false; }
       const room = s.data();
-      if (room.status === "closed") { this.msg("Энэ өрөө хаагдсан байна.", true); return; }
-      if (room.status !== "lobby") { this.msg("Уралдаан аль хэдийн эхэлсэн байна. Дууссаны дараа дахин оролдоно уу.", true); return; }
+      if (room.status === "closed") { say("Энэ өрөө хаагдсан байна.", true); return false; }
+      if (room.status !== "lobby") { say("Уралдаан аль хэдийн эхэлсэн байна. Дууссаны дараа дахин оролдоно уу.", true); return false; }
       const ps = await this.F.getDocs(this.F.collection(FirebaseBackend.fs, "rooms/" + code + "/p"));
       const used = []; let n = 0;
       ps.forEach(d => { const p = d.data(); if (!p.left && d.id !== this.me) { n++; used.push(p.ci); } });
-      if (n >= OL_MAX) { this.msg("Өрөө дүүрсэн байна (дээд тал нь 4 хүн).", true); return; }
+      if (n >= OL_MAX) { say("Өрөө дүүрсэн байна (дээд тал нь 4 хүн).", true); return false; }
       let ci = 0; while (used.includes(ci)) ci++;
       await this.enter(code, ci);
+      say(""); return true;
+    } catch (e) { console.warn(e); say("Нэгдэж чадсангүй. Интернэт холболтоо шалгана уу.", true); return false; }
+  },
+  // Зэрэглэлийн уралдаан: нээлттэй өрөө хайж нэгдэнэ, олдохгүй бол шинээр үүсгэж хүлээнэ
+  async findRanked() {
+    if (!this.ok) { this.open(); return; }
+    if (this.phase !== "none") await this.leave();
+    $("online").classList.add("show");
+    this.me = FirebaseBackend.uid; this.msg("Өрсөлдөгч хайж байна…");
+    try {
+      const F = this.F, snap = await F.getDocs(F.query(F.collection(FirebaseBackend.fs, "rooms"), F.where("pub", "==", "open"), F.limit(10)));
+      const now = Date.now(), cand = [];
+      snap.forEach(d => { const r = d.data(); if (r.ranked && r.pub === "open" && r.status === "lobby" && now - (r.t || 0) < 90000 && r.host !== this.me) cand.push(d.id); });
+      for (const code of cand) if (await this.join(code, true)) { this.msg(""); return; }
+      await this.create(true);
       this.msg("");
-    } catch (e) { console.warn(e); this.msg("Нэгдэж чадсангүй. Интернэт холболтоо шалгана уу.", true); }
+    } catch (e) { console.warn(e); this.msg("Өрсөлдөгч хайж чадсангүй. Интернэт холболтоо шалгана уу.", true); }
+  },
+  // Зэрэглэлийн өрөөний эзэн: 4 хүн бол шууд, 2+ хүн бол 12 секундын дараа автоматаар эхлүүлнэ
+  autoStart() {
+    if (!this.room || !this.room.ranked || !this.isHost || this.phase !== "lobby") return;
+    const n = this.list().length;
+    if (n >= OL_MAX) { clearTimeout(this.autoT); this.autoT = null; this.start(); return; }
+    if (n >= 2 && !this.autoT) {
+      this.autoAt = Date.now() + 12000;
+      this.autoT = setTimeout(() => { this.autoT = null; if (this.phase === "lobby" && this.list().length >= 2) this.start(); }, 12000);
+      this.F.updateDoc(this.ref("rooms/" + this.code), { startIn: this.autoAt }).catch(() => {});
+    }
+    if (n < 2 && this.autoT) { clearTimeout(this.autoT); this.autoT = null; this.autoAt = 0; }
   },
   async enter(code, ci) {
     this.code = code; this.phase = "lobby"; this.players = {}; this.room = null;
@@ -118,7 +158,7 @@ const Online = {
         p.rx = now; this.players[d.id] = p;
       });
       q.docChanges().forEach(ch => { if (ch.type === "removed") delete this.players[ch.doc.id]; });
-      this.view(); this.overList();
+      this.view(); this.overList(); this.autoStart();
     }));
     try { history.replaceState(null, "", location.pathname + "?room=" + code); } catch (e) {}
     this.view();
@@ -134,6 +174,7 @@ const Online = {
       return;
     }
     const prev = this.room; this.room = room;
+    if (room.ranked && !this.isHost) this.autoAt = room.startIn || 0;
     if (prev && room.round !== prev.round && room.status === "lobby") {
       // эзэн шинэ уралдаан эхлүүлэх гэж байна — өөрийн мөрийг шинэчилнэ
       this.F.setDoc(this.ref(`rooms/${this.code}/p/${this.me}`), this.fresh(this.myCi)).catch(() => {});
@@ -147,7 +188,9 @@ const Online = {
   async start() {
     if (!this.isHost || this.list().length < 2) return;
     $("olGo").disabled = true;
-    try { await this.F.updateDoc(this.ref("rooms/" + this.code), { status: "running", seed: (Math.random() * 2 ** 31) | 0, map: Shop.mapId, startAt: this.F.serverTimestamp() }); }
+    const up = { status: "running", seed: (Math.random() * 2 ** 31) | 0, map: this.room.ranked ? this.room.map : Shop.mapId, startAt: this.F.serverTimestamp() };
+    if (this.room.ranked) up.pub = "closed";
+    try { await this.F.updateDoc(this.ref("rooms/" + this.code), up); }
     catch (e) { console.warn(e); this.msg("Эхлүүлж чадсангүй.", true); $("olGo").disabled = false; }
   },
   countdown() {
@@ -253,15 +296,19 @@ const Online = {
     });
     box.replaceChildren(head, ...rows);
     const btn = document.createElement("button"); btn.className = "small";
-    btn.textContent = this.isHost ? "🔁 Дахин уралдах" : "🌐 Өрөө рүү буцах";
-    btn.disabled = this.isHost && !done;
-    btn.onclick = () => this.again();
+    const rk = !!(this.room && this.room.ranked);
+    btn.textContent = rk ? "🏅 Дахин хайх" : this.isHost ? "🔁 Дахин уралдах" : "🌐 Өрөө рүү буцах";
+    btn.disabled = !rk && this.isHost && !done;
+    btn.onclick = () => rk ? (Game.setState("menu"), this.findRanked()) : this.again();
     box.append(btn);
     if (done && !this.resultShown) {
       this.resultShown = true;
       const me = st.findIndex(p => p.mine);
       if (me === 0 && st.length > 1 && typeof Legend !== "undefined") Legend.add("onlineWins");
-      if (me === 0 && st.length > 1 && typeof Rank !== "undefined") Rank.onlineWin();
+      if (rk && typeof Rank !== "undefined") {
+        const n = st.length, d = n <= 2 ? (me === 0 ? 1 : -1) : n === 3 ? [1, 0, -1][me] : [2, 1, -1, -1][me];
+        Rank.show(Rank.change(d));
+      }
       $("overRace").textContent = me === 0 ? "🥇 Та онлайн уралдаанд түрүүллээ!" : `Та ${me + 1}-р байр эзэллээ`;
     }
   },
@@ -277,7 +324,7 @@ const Online = {
     const code = this.code, host = this.isHost;
     if (code) {
       try {
-        if (host) await this.F.updateDoc(this.ref("rooms/" + code), { status: "closed" });
+        if (host) await this.F.updateDoc(this.ref("rooms/" + code), { status: "closed", pub: "closed" });
         await this.F.updateDoc(this.ref(`rooms/${code}/p/${this.me}`), { left: true });
       } catch (e) {}
     }
@@ -285,7 +332,7 @@ const Online = {
   },
   cleanup() {
     this.unsubs.forEach(u => { try { u(); } catch (e) {} }); this.unsubs = [];
-    clearInterval(this.cdTimer);
+    clearInterval(this.cdTimer); clearTimeout(this.autoT); this.autoT = null; this.autoAt = 0;
     this.phase = "none"; this.code = null; this.room = null; this.players = {}; this.mapId = null;
     this.racing = false; SpawnRand.fn = Math.random; this.resultShown = false;
     $("olCount").textContent = "";
@@ -339,6 +386,8 @@ const Online = {
 
 $("onlineBtn").onclick = () => Online.open();
 $("olCreate").onclick = () => Online.create();
+$("olRanked").onclick = () => Online.findRanked();
+setInterval(() => { if (Online.room && Online.room.ranked && Online.phase === "lobby") Online.view(); }, 1000);
 $("olJoin").onclick = () => Online.join();
 $("olCode").addEventListener("keydown", e => { if (e.key === "Enter") Online.join(); });
 $("olCode").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4); });
