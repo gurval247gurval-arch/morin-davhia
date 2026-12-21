@@ -504,3 +504,24 @@ body.eye #c { filter: sepia(.14) saturate(.92) brightness(.93) contrast(.95); }
   .srow.lang-row { align-items: center; } .srow.lang-row > span { padding-top: 0; }
   .lang-cur { display: inline; opacity: .8; }
 }
+
+/* ---------- Зэрэглэл ---------- */
+.rk-emb { display: inline-grid; place-items: center; width: 1.6em; height: 1.75em; vertical-align: middle; font-size: .95em; line-height: 1;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 60%, #000));
+  clip-path: polygon(50% 0, 100% 18%, 100% 62%, 50% 100%, 0 62%, 0 18%); }
+.rk-emb.big { width: 3.4em; height: 3.7em; font-size: 1.4em; }
+.rk-emb.myth { box-shadow: 0 0 12px var(--c); filter: drop-shadow(0 0 6px var(--c)); }
+.rk-chip { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.rk-chip:hover { filter: brightness(1.15); }
+.rk-st { color: #ffd35c; letter-spacing: 1px; font-size: .9em; }
+.rk-st.big { font-size: 22px; }
+.rk-over { font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.rk-over.up { color: #b8f08a; } .rk-over.down { color: #ff9e8a; }
+.rk-panel { display: flex; flex-direction: column; gap: 8px; width: min(560px, 94%); max-height: 70cqh; }
+.rk-now { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.rk-now-t { font-size: 22px; font-weight: 900; }
+.rk-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; min-height: 0; flex: 1; }
+.rk-row { display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-radius: 10px; background: rgba(255,255,255,.05); text-align: left; opacity: .7; }
+.rk-row.done { opacity: .95; } .rk-row.cur { opacity: 1; background: rgba(255,211,92,.16); box-shadow: inset 0 0 0 2px #ffd35c; }
+.rk-name { font-weight: 800; } .rk-sub { font-size: 12px; opacity: .8; }
+@container game (max-height: 440px) { .rk-emb.big { font-size: 1.05em; } .rk-now-t { font-size: 17px; } .rk-panel { max-height: 58cqh; } #rankGoal { font-size: 11.5px; } .rk-now { flex-direction: row; gap: 10px; } }

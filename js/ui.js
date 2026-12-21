@@ -5,7 +5,7 @@
 // UI — цэс, дэлгүүр, заавар, профайл
 // =====================================================================
 // Хувилбарын тэмдэг: шинэчлэл бүрт энд өөрчилнө (мөн sw.js доторх CACHE, index.html доторх ?v=)
-const APP_VERSION = "12.26";
+const APP_VERSION = "12.27";
 // Туршилтын мөр (D, K, хурд): анхдагчаар нуугдана, «🔬 Туршилт» цонхноос асаана
 CFG.ShowDebugOverlay = store.get("morin_debug", "0") === "1";
 
@@ -128,7 +128,7 @@ async function openBoard() {
     // 4-өөс доош
     list.slice(3).forEach((p, k) => { const i = k + 3, c = coat(p.horse);
       const r = document.createElement("div"); r.className = "bd-row" + (p.id === Account.uid ? " me" : "");
-      r.innerHTML = `<span class="bd-rank">${i + 1}</span><span class="bd-name">${esc(p.nickname || "Тоглогч")}${typeof titleFor === "function" ? `<span class="bd-ttl">${esc(titleFor(p.highScore))}${p.aimag ? " · " + esc(p.aimag) : ""}</span>` : ""}</span>
+      r.innerHTML = `<span class="bd-rank">${i + 1}</span><span class="bd-name">${esc(p.nickname || "Тоглогч")}${typeof titleFor === "function" ? `<span class="bd-ttl">${esc(boardTitle(p))}${p.aimag ? " · " + esc(p.aimag) : ""}</span>` : ""}</span>
         <span class="bd-horse"><span class="bd-dot" style="background:${c.col}"></span>${esc(c.name)}</span><span class="bd-score">${(p.highScore | 0).toLocaleString("en-US")}</span>`;
       t.append(r); });
     const mine = list.findIndex(p => p.id === Account.uid);

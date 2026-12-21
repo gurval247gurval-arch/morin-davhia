@@ -261,6 +261,7 @@ const Online = {
       this.resultShown = true;
       const me = st.findIndex(p => p.mine);
       if (me === 0 && st.length > 1 && typeof Legend !== "undefined") Legend.add("onlineWins");
+      if (me === 0 && st.length > 1 && typeof Rank !== "undefined") Rank.onlineWin();
       $("overRace").textContent = me === 0 ? "🥇 Та онлайн уралдаанд түрүүллээ!" : `Та ${me + 1}-р байр эзэллээ`;
     }
   },

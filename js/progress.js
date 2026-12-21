@@ -125,6 +125,8 @@ const AIMAGS = ["Улаанбаатар", "Архангай", "Баян-Өлги
 const TITLES = [
   [0, "Шинэ уяач"], [1500, "Уяач"], [4000, "Сумын алдарт уяач"], [8000, "Аймгийн алдарт уяач"], [15000, "Улсын алдарт уяач"], [30000, "Улсын манлай уяач"],
 ];
+// Самбарт: зэрэглэлтэй бол зэрэглэл, үгүй бол рекордын цол
+function boardTitle(p) { return (typeof Rank !== "undefined" && typeof p.rank === "number") ? Rank.info(p.rank).r.name : titleFor(p.highScore); }
 function titleFor(score) { let t = TITLES[0][1]; for (const [s, n] of TITLES) if ((score | 0) >= s) t = n; return t; }
 function nextTitle(score) { return TITLES.find(([s]) => s > (score | 0)) || null; }
 const MEDALS = [
@@ -213,8 +215,11 @@ Events.on("passed", (o) => {
   // Шилдэг тоглогчдын жагсаалтад аймаг нэмнэ (дүрэм зөвшөөрөхгүй бол аймаггүйгээр)
   Account.writeBoard = async function () {
     const p = this.profile, doc = { nickname: p.nickname, highScore: p.highScore | 0, horse: Shop.horseId, rider: Shop.riderId, runs: p.runs | 0, updatedAt: new Date().toISOString() };
-    if (Prog.aimag) { try { await this.db.doc("players/" + this.uid).set({ ...doc, aimag: Prog.aimag }); return; } catch (e) {} }
-    await this.db.doc("players/" + this.uid).set(doc);
+    if (Prog.aimag) doc.aimag = Prog.aimag;
+    // Зэрэглэлийг нэмж бичнэ; дүрэм шинэчлэгдээгүй бол зэрэглэлгүй, дараа нь аймаггүйгээр оролдоно
+    if (typeof Rank !== "undefined") { try { await this.db.doc("players/" + this.uid).set({ ...doc, rank: Rank.pts }); return; } catch (e) {} }
+    try { await this.db.doc("players/" + this.uid).set(doc); return; } catch (e) { if (!doc.aimag) throw e; }
+    delete doc.aimag; await this.db.doc("players/" + this.uid).set(doc);
   };
   Account.leaderboardAll = async function () {
     const snap = await this.db.collection("players").orderBy("highScore", "desc").limit(300).get();
@@ -349,7 +354,7 @@ const ProgUI = {
         pod.append(d); });
       list.slice(3).forEach((p, k) => { const c = coat(p.horse);
         const r = document.createElement("div"); r.className = "bd-row" + (p.id === Account.uid ? " me" : "");
-        r.innerHTML = `<span class="bd-rank">${k + 4}</span><span class="bd-name">${pEsc(p.nickname || "Тоглогч")}<span class="bd-ttl">${pEsc(titleFor(p.highScore))}</span></span>
+        r.innerHTML = `<span class="bd-rank">${k + 4}</span><span class="bd-name">${pEsc(p.nickname || "Тоглогч")}<span class="bd-ttl">${pEsc(boardTitle(p))}</span></span>
           <span class="bd-horse"><span class="bd-dot" style="background:${c.col}"></span>${pEsc(c.name)}</span><span class="bd-score">${(p.highScore | 0).toLocaleString("en-US")}</span>`;
         t.append(r); });
       const k = list.findIndex(p => p.id === Account.uid);
