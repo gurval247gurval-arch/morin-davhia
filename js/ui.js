@@ -5,7 +5,7 @@
 // UI — цэс, дэлгүүр, заавар, профайл
 // =====================================================================
 // Хувилбарын тэмдэг: шинэчлэл бүрт энд өөрчилнө (мөн sw.js доторх CACHE, index.html доторх ?v=)
-const APP_VERSION = "12.31";
+const APP_VERSION = "12.32";
 // Туршилтын мөр (D, K, хурд): анхдагчаар нуугдана, «🔬 Туршилт» цонхноос асаана
 CFG.ShowDebugOverlay = store.get("morin_debug", "0") === "1";
 
@@ -318,6 +318,7 @@ $("condBtn").onclick = () => { Game.selectedAdaptive = !Game.selectedAdaptive; r
 $("nyBtn").onclick = () => NewYear.toggle();
 $("quizBtn").onclick = () => Quiz.open();
 $("quizClose").onclick = () => Quiz.close();
+$("quizBoard").onclick = () => { Quiz.close(); ProgUI.boardTab("q"); };
 $("dailyBtn").onclick = () => Daily.open();
 $("dailyClose").onclick = () => { $("daily").classList.remove("show"); refreshMenu(); };
 $("modeBtn").onclick = () => Race.toggle();

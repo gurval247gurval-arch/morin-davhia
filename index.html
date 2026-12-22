@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Морин давхиа">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Морин давхиа — DDA arcade</title>
-<link rel="stylesheet" href="css/style.css?v=12.31">
+<link rel="stylesheet" href="css/style.css?v=12.32">
 </head>
 <body>
 <div id="wrap">
@@ -98,7 +98,7 @@
   </div>
 
   <div id="paused" class="overlay">
-    <h1>ТҮР ЗОГСООН</h1>
+    <h1>ТҮР ЗОГСОЛТ</h1>
     <button id="resumeBtn">Үргэлжлүүлэх</button>
     <button id="pauseHelpBtn" class="secondary">Заавар</button>
     <button id="pauseMenuBtn" class="secondary">Цэс рүү</button>
@@ -278,7 +278,7 @@
         <div class="bd-title">🏆 Шилдэг тоглогчид</div>
         <button class="bd-x" id="boardClose" aria-label="Хаах">✕</button>
       </div>
-      <div class="bd-tabs"><button id="bdTabP" class="active">Тоглогчид</button><button id="bdTabA">Аймгууд</button><button id="bdTabI">Аймаг дотор</button></div>
+      <div class="bd-tabs"><button id="bdTabP" class="active">Тоглогчид</button><button id="bdTabA">Аймгууд</button><button id="bdTabI">Аймаг дотор</button><button id="bdTabQ">📚 Мэргэд</button></div>
       <div class="bd-aimsel" id="bdAimWrap" style="display:none"><select id="bdAimSel" aria-label="Аймаг"></select></div>
       <div class="bd-podium" id="boardPodium"></div>
       <div class="bd-list" id="boardTable"></div>
@@ -336,8 +336,9 @@
 
   <div id="quiz" class="overlay screen">
     <div class="big">Танин мэдэхүйн булан</div>
-    <div class="hint">Газар бүрийн онцлог, ёс заншлын асуултад хариулаад зоос, дараагийн тоглолтод нэмэлт амь, оноо аваарай.</div>
-    <div id="quizTopics" class="qtopics"></div>
+    <div class="qhead"><div id="quizRank" class="qrank"></div><button class="secondary small" id="quizBoard">🏆 Мэргэд</button></div>
+    <div id="quizLevels" class="qlevels"></div>
+    <div class="hint qlock" id="quizLock"></div>
     <div class="wallet" id="quizStat"></div>
     <div id="quizBox" class="panel qbox"></div>
     <button class="secondary small back" id="quizClose">Буцах</button>
@@ -480,49 +481,49 @@
   </div>
 </div>
 
-<script src="js/i18n.js?v=12.31"></script>
-<script src="js/config.js?v=12.31"></script>
-<script src="js/dda.js?v=12.31"></script>
-<script src="js/storage.js?v=12.31"></script>
-<script src="js/events.js?v=12.31"></script>
-<script src="js/render.js?v=12.31"></script>
-<script src="js/audio.js?v=12.31"></script>
-<script src="js/fx.js?v=12.31"></script>
-<script src="js/input.js?v=12.31"></script>
-<script src="js/art.js?v=12.31"></script>
-<script src="js/animals.js?v=12.31"></script>
-<script src="js/objects.js?v=12.31"></script>
-<script src="js/culture.js?v=12.31"></script>
-<script src="js/newyear.js?v=12.31"></script>
-<script src="js/quiz.js?v=12.31"></script>
-<script src="js/extras.js?v=12.31"></script>
-<script src="js/shop.js?v=12.31"></script>
-<script src="js/skins.js?v=12.31"></script>
-<script src="js/sprites.js?v=12.31"></script>
-<script src="js/player.js?v=12.31"></script>
-<script src="js/obstacles.js?v=12.31"></script>
-<script src="js/difficulty.js?v=12.31"></script>
-<script src="js/score.js?v=12.31"></script>
-<script src="js/logger.js?v=12.31"></script>
-<script src="js/maps.js?v=12.31"></script>
-<script src="js/countries.js?v=12.31"></script>
-<script src="js/scenery.js?v=12.31"></script>
-<script src="js/surprises.js?v=12.31"></script>
-<script src="js/firebase-config.js?v=12.31"></script>
-<script src="js/firebasedb.js?v=12.31"></script>
-<script src="js/localdb.js?v=12.31"></script>
-<script src="js/account.js?v=12.31"></script>
-<script src="js/game.js?v=12.31"></script>
-<script src="js/ui.js?v=12.31"></script>
-<script src="js/feedback.js?v=12.31"></script>
-<script src="js/hud.js?v=12.31"></script>
-<script src="js/progress.js?v=12.31"></script>
-<script src="js/shine.js?v=12.31"></script>
-<script src="js/online.js?v=12.31"></script>
-<script src="js/legend.js?v=12.31"></script>
-<script src="js/rank.js?v=12.31"></script>
-<script src="js/main.js?v=12.31"></script>
-<script src="js/intro.js?v=12.31"></script>
+<script src="js/i18n.js?v=12.32"></script>
+<script src="js/config.js?v=12.32"></script>
+<script src="js/dda.js?v=12.32"></script>
+<script src="js/storage.js?v=12.32"></script>
+<script src="js/events.js?v=12.32"></script>
+<script src="js/render.js?v=12.32"></script>
+<script src="js/audio.js?v=12.32"></script>
+<script src="js/fx.js?v=12.32"></script>
+<script src="js/input.js?v=12.32"></script>
+<script src="js/art.js?v=12.32"></script>
+<script src="js/animals.js?v=12.32"></script>
+<script src="js/objects.js?v=12.32"></script>
+<script src="js/culture.js?v=12.32"></script>
+<script src="js/newyear.js?v=12.32"></script>
+<script src="js/quiz.js?v=12.32"></script>
+<script src="js/extras.js?v=12.32"></script>
+<script src="js/shop.js?v=12.32"></script>
+<script src="js/skins.js?v=12.32"></script>
+<script src="js/sprites.js?v=12.32"></script>
+<script src="js/player.js?v=12.32"></script>
+<script src="js/obstacles.js?v=12.32"></script>
+<script src="js/difficulty.js?v=12.32"></script>
+<script src="js/score.js?v=12.32"></script>
+<script src="js/logger.js?v=12.32"></script>
+<script src="js/maps.js?v=12.32"></script>
+<script src="js/countries.js?v=12.32"></script>
+<script src="js/scenery.js?v=12.32"></script>
+<script src="js/surprises.js?v=12.32"></script>
+<script src="js/firebase-config.js?v=12.32"></script>
+<script src="js/firebasedb.js?v=12.32"></script>
+<script src="js/localdb.js?v=12.32"></script>
+<script src="js/account.js?v=12.32"></script>
+<script src="js/game.js?v=12.32"></script>
+<script src="js/ui.js?v=12.32"></script>
+<script src="js/feedback.js?v=12.32"></script>
+<script src="js/hud.js?v=12.32"></script>
+<script src="js/progress.js?v=12.32"></script>
+<script src="js/shine.js?v=12.32"></script>
+<script src="js/online.js?v=12.32"></script>
+<script src="js/legend.js?v=12.32"></script>
+<script src="js/rank.js?v=12.32"></script>
+<script src="js/main.js?v=12.32"></script>
+<script src="js/intro.js?v=12.32"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

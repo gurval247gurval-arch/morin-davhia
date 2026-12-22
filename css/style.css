@@ -187,6 +187,31 @@ button.back { min-width: 200px; position: sticky; bottom: 0; flex: none; }
 .qfact { font-size: 15px; line-height: 1.45; color: #e8eef6; min-height: 1.4em; }
 .qfact b { color: #ffd35c; }
 .qbox > button { align-self: center; min-width: 220px; }
+/* Танин мэдэхүй: цол, түвшин, хугацаа */
+.qhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.qrank { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 99px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.15); }
+.qr-emb { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; font-size: 20px; background: radial-gradient(circle at 35% 30%, #fff8, transparent 60%), var(--c); box-shadow: 0 0 0 2px #fff5, 0 2px 6px #0006; }
+.qr-main { display: flex; flex-direction: column; line-height: 1.1; } .qr-main b { font-size: 17px; }
+.qr-sub { font-size: 13px; color: #ffd35c; font-weight: 800; }
+.qr-next { font-size: 12px; opacity: .75; max-width: 170px; line-height: 1.2; }
+.qlevels { display: flex; gap: 8px; justify-content: center; }
+.qlv { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 12px; background: #e8eef6; color: #1d2633; box-shadow: 0 3px 0 #9aa7b8; border: 2px solid transparent; }
+.qlv b { font-size: 15px; } .qlv small { font-size: 12px; opacity: .7; font-weight: 700; }
+.qlv.active { background: var(--c); color: #1b1305; box-shadow: 0 3px 0 rgba(0,0,0,.35); border-color: #fff8; }
+.qlv.locked { opacity: .55; cursor: not-allowed; }
+.qlock { min-height: 0; font-size: 12.5px; } .qlock:empty { display: none; }
+.qlv-tag { display: inline-block; padding: 1px 8px; border-radius: 99px; background: var(--c); color: #1b1305; font-weight: 800; font-size: 12px; margin-right: 6px; }
+.qxp { float: right; color: #ffd35c; font-weight: 900; }
+.qtimer { height: 7px; border-radius: 99px; background: rgba(0,0,0,.3); overflow: hidden; }
+.qtimer i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #8fe3a8, #4caf50); transition: width .1s linear; }
+.qtimer i.low { background: linear-gradient(90deg, #ff9a8a, #e0533d); }
+.qres { display: flex; align-items: baseline; gap: 10px; font-weight: 800; }
+.qres-st { font-size: 26px; color: #e8eef6; } .qres-st.up { color: #8fe3a8; } .qres-st.down { color: #ff9a8a; }
+.qres-xp { font-size: 22px; color: #ffd35c; }
+.qunlock { font-weight: 900; font-size: 17px; color: #8fe3a8; animation: qPop .6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes qPop { from { transform: scale(.6); opacity: 0; } }
+.qbtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+@container game (max-height: 440px) { .qr-next { display: none; } .qlv { padding: 5px 10px; } .qrank { padding: 3px 10px 3px 3px; } .qr-emb { width: 30px; height: 30px; font-size: 16px; } }
 
 /* Өдрийн сорилт, шагай */
 .drow { padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,.12); text-align: left; }
