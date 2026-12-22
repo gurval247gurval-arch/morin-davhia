@@ -50,11 +50,31 @@ const Intro = {
     $("inBar").style.width = "100%"; $("inMsg").textContent = "Бэлэн!";
     try { Sfx.ensure(); } catch (e) {}
     setTimeout(() => this.el.classList.add("out"), 250);
-    setTimeout(() => {
-      this.el.style.display = "none";
-      const menu = $("menu"); menu.classList.add("enter"); menu.classList.remove("pre");
-      setTimeout(() => menu.classList.remove("enter"), 1600);
-    }, 1150);
+    // зохиогчийн эрхийн дэлгэц нээлтийн доор бэлэн болж, нээлт бүдгэрэхэд хөдөлгөөн нь эхэлнэ
+    setTimeout(() => this.credits(), 300);
+    setTimeout(() => { this.el.style.display = "none"; }, 1150);
+  },
+
+  // Зохиогчийн эрхийн дэлгэц: 4 секунд (энэ сессэд үзсэн бол 2.5 с); 1 секундийн дараа товшиж алгасна
+  credits() {
+    const cr = $("credits"); let seen = false;
+    try { seen = !!sessionStorage.getItem("morin_credits"); sessionStorage.setItem("morin_credits", "1"); } catch (e) {}
+    const dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 2500 : seen ? 2500 : 4000, t0 = performance.now();
+    let done = false;
+    const end = () => {
+      if (done) return; done = true;
+      cr.classList.add("out");
+      setTimeout(() => { cr.style.display = "none"; this.showMenu(); }, 650);
+    };
+    cr.classList.add("show");
+    setTimeout(() => cr.classList.add("go"), 650);
+    cr.addEventListener("pointerdown", () => { if (performance.now() - t0 > 1600) end(); });
+    setTimeout(end, dur + 650);
+  },
+
+  showMenu() {
+    const menu = $("menu"); menu.classList.add("enter"); menu.classList.remove("pre");
+    setTimeout(() => menu.classList.remove("enter"), 1600);
   },
 };
 Intro.init();
