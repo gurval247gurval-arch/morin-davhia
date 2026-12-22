@@ -51,13 +51,16 @@ const Intro = {
     try { Sfx.ensure(); } catch (e) {}
     setTimeout(() => this.el.classList.add("out"), 250);
     // зохиогчийн эрхийн дэлгэц нээлтийн доор бэлэн болж, нээлт бүдгэрэхэд хөдөлгөөн нь эхэлнэ
-    setTimeout(() => this.credits(), 300);
+    setTimeout(() => { try { this.credits(); } catch (e) { this.showMenu(); } }, 300);
     setTimeout(() => { this.el.style.display = "none"; }, 1150);
   },
 
   // Зохиогчийн эрхийн дэлгэц: 4 секунд (энэ сессэд үзсэн бол 2.5 с); 1 секундийн дараа товшиж алгасна
   credits() {
     const cr = $("credits"); let seen = false;
+    // Хамгаалалт: дэлгэц олдохгүй (хуучин кэштэй хуудас) бол шууд цэс; юу ч болсон 9 секундэд цэс заавал гарна
+    if (!cr) return this.showMenu();
+    setTimeout(() => { if ($("menu").classList.contains("pre")) { cr.style.display = "none"; this.showMenu(); } }, 9000);
     try { seen = !!sessionStorage.getItem("morin_credits"); sessionStorage.setItem("morin_credits", "1"); } catch (e) {}
     const dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 2500 : seen ? 2500 : 4000, t0 = performance.now();
     let done = false;
@@ -73,6 +76,7 @@ const Intro = {
   },
 
   showMenu() {
+    if (this.menuShown) return; this.menuShown = true;
     const menu = $("menu"); menu.classList.add("enter"); menu.classList.remove("pre");
     setTimeout(() => menu.classList.remove("enter"), 1600);
   },
