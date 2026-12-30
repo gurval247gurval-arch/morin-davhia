@@ -24,6 +24,24 @@ window.addEventListener("resize", resize);
 window.addEventListener("orientationchange", () => { resize(); setTimeout(resize, 250); setTimeout(resize, 700); });
 if (window.visualViewport) visualViewport.addEventListener("resize", resize);
 resize();
+// Утсан дээр анх товшиход бүтэн дэлгэц болгож, хэвтээ байрлалд түгжинэ (Android Chrome, Samsung, Firefox).
+// iPhone Safari энэ боломжийг дэмждэггүй тул тэнд өмнөх шигээ тоглоомыг 90° эргүүлж харуулна.
+const LandLock = {
+  busy: false,
+  async go() {
+    if (this.busy || !matchMedia("(pointer: coarse)").matches) return;
+    const so = screen.orientation;
+    if (!so || !so.lock || (so.type || "").startsWith("landscape")) return;
+    this.busy = true;
+    try {
+      const el = document.documentElement, rf = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!document.fullscreenElement && rf) await rf.call(el, { navigationUI: "hide" });
+      await so.lock("landscape");
+    } catch (e) { /* дэмжихгүй эсвэл татгалзсан — CSS эргүүлэлт хэвээр */ }
+    this.busy = false; setTimeout(resize, 300);
+  },
+};
+for (const ev of ["pointerup", "touchend"]) window.addEventListener(ev, () => LandLock.go(), { capture: true, passive: true });
 const sx = x => (x - camX + halfW) * unit;
 const sy = y => (5 - y) * unit;
 
