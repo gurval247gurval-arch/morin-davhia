@@ -12,11 +12,31 @@ html, body { margin: 0; height: 100%; background: #1d2633; overflow: hidden; fon
 #wrap { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none;
         container: game / size; } /* доорх cqw/cqh, @container нь эргүүлсэн ч тоглоомын бодит хэмжээгээр тооцогдоно */
 canvas { display: block; width: 100%; height: 100%; }
-/* Утас босоо байхад (iPhone-ийн эргэлтийн түгжээ асаалттай ч) тоглоомыг хэвтээгээр харуулна */
-@media (orientation: portrait) and (pointer: coarse) {
-  #wrap { inset: auto; top: 0; left: 0; width: 100vh; height: 100vw; width: 100dvh; height: 100dvw;
-          transform-origin: top left; transform: rotate(90deg) translateY(-100%); }
-}
+/* Утас босоо байхад «Утсаа эргүүлнэ үү» дэлгэц (тоглоом хэвтээ дэлгэцэнд зориулагдсан) */
+#turnGate { position: fixed; inset: 0; z-index: 1000; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  padding: 24px; box-sizing: border-box; text-align: center; color: #f6ecd2; font-family: Inter, system-ui, sans-serif;
+  background: radial-gradient(ellipse at 50% 40%, #24406b 0%, #12203a 55%, #0a1222 100%); }
+@media (orientation: portrait) and (pointer: coarse) { #turnGate { display: flex; } }
+.tg-logo { font-size: 26px; font-weight: 900; letter-spacing: .04em; color: #ffd35c; text-shadow: 0 3px 0 rgba(0,0,0,.4); }
+.tg-phone { position: relative; width: 78px; height: 138px; margin: 26px 0 14px; border: 5px solid #f6ecd2; border-radius: 16px; box-shadow: 0 0 24px rgba(255,211,92,.35);
+  animation: tgTurn 2.6s cubic-bezier(.6,0,.3,1) infinite; }
+.tg-phone::before { content: ""; position: absolute; top: 6px; left: 50%; width: 22px; height: 4px; margin-left: -11px; border-radius: 3px; background: #f6ecd2; }
+.tg-phone i { position: absolute; inset: 16px 6px; border-radius: 6px; background: linear-gradient(180deg, #8fd0ff, #f6d37a 70%, #6fae4a 70%); overflow: hidden; }
+.tg-phone i::after { content: "🐎"; position: absolute; left: 50%; bottom: 6px; font-size: 22px; transform: translateX(-50%) scaleX(-1); }
+.tg-arrow { position: absolute; top: 50%; left: 50%; width: 170px; height: 170px; margin: -85px 0 0 -85px; border-radius: 50%;
+  border: 4px dashed rgba(255,211,92,.55); border-left-color: transparent; border-bottom-color: transparent; animation: tgArrow 2.6s ease-in-out infinite; }
+.tg-wrap { position: relative; }
+@keyframes tgTurn { 0%, 20% { transform: rotate(0); } 50%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@keyframes tgArrow { 0%, 20% { opacity: 0; transform: rotate(40deg); } 35% { opacity: 1; } 50%, 80% { opacity: 0; transform: rotate(-50deg); } 100% { opacity: 0; } }
+.tg-title { font-size: 22px; font-weight: 900; line-height: 1.25; }
+.tg-sub { font-size: 15px; opacity: .8; max-width: 300px; line-height: 1.4; }
+.tg-btn { padding: 14px 26px; font-size: 17px; font-weight: 900; border-radius: 14px; border: 0; color: #2a1a00; background: linear-gradient(135deg, #ffd35c, #e9a21c);
+  box-shadow: 0 5px 0 #9a6a0e; animation: tgPulse 1.6s ease-in-out infinite; }
+.tg-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #9a6a0e; }
+@keyframes tgPulse { 50% { transform: scale(1.05); } }
+.tg-ios { font-size: 13.5px; opacity: .85; max-width: 310px; line-height: 1.45; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.08); }
+.tg-ios:empty, .tg-btn[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .tg-phone, .tg-arrow, .tg-btn { animation: none; } .tg-phone { transform: rotate(-90deg); } }
 .overlay { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
            background: rgba(0,0,0,.45); color: #fff; text-align: center; gap: 12px; padding: 16px; box-sizing: border-box; }
 .overlay.show { display: flex; }

@@ -46,6 +46,14 @@ const Intro = {
 
   finish() {
     if (this.finished) return;
+    // Утас босоо байвал («Утсаа эргүүлнэ үү» дэлгэц) нээлт, зохиогчийн эрхийг эргүүлсний дараа үзүүлнэ
+    if (typeof TurnGate !== "undefined" && TurnGate.mq.matches) {
+      if (!this.waitTurn) {
+        this.waitTurn = () => { if (!TurnGate.mq.matches) { TurnGate.mq.removeEventListener("change", this.waitTurn); setTimeout(() => this.finish(), 500); } };
+        TurnGate.mq.addEventListener("change", this.waitTurn);
+      }
+      return;
+    }
     this.finished = true; clearInterval(this.msgTimer);
     $("inBar").style.width = "100%"; $("inMsg").textContent = "Бэлэн!";
     try { Sfx.ensure(); } catch (e) {}

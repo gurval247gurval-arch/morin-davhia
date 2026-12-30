@@ -17,8 +17,8 @@ function resize() {
   const hint = document.getElementById("rotate");
   if (hint) hint.style.display = W < H ? "block" : "none";
 }
-// Босоо утсан дээр CSS тоглоомыг 90° эргүүлсэн эсэх (style.css-ийн media query-тэй ижил нөхцөл)
-const forcedLandscape = () => matchMedia("(orientation: portrait) and (pointer: coarse)").matches;
+// Өмнө нь босоо утсан дээр тоглоомыг 90° эргүүлдэг байсан; одоо «Утсаа эргүүлнэ үү» дэлгэц гарах тул эргүүлэхгүй
+const forcedLandscape = () => false;
 window.addEventListener("resize", resize);
 // iOS Safari эргүүлсний дараа хэмжээг хоцорч мэдээлдэг тул дахин тооцно
 window.addEventListener("orientationchange", () => { resize(); setTimeout(resize, 250); setTimeout(resize, 700); });
@@ -42,6 +42,20 @@ const LandLock = {
   },
 };
 for (const ev of ["pointerup", "touchend"]) window.addEventListener(ev, () => LandLock.go(), { capture: true, passive: true });
+// «Утсаа эргүүлнэ үү» дэлгэц: босоо үед тоглоомыг түр зогсооно; Android дээр товч, iPhone дээр эргэлтийн түгжээний зөвлөгөө
+const TurnGate = {
+  mq: matchMedia("(orientation: portrait) and (pointer: coarse)"),
+  ios: /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
+  init() {
+    const so = screen.orientation;
+    if (!this.ios && so && so.lock) { const b = document.getElementById("tgLock"); b.hidden = false; b.onclick = () => LandLock.go(); }
+    if (this.ios) document.getElementById("tgIos").textContent = "Эргүүлэхэд өөрчлөгдөхгүй бол эргэлтийн түгжээг унтраана уу: дэлгэцийн баруун дээд булангаас доош татаж 🔒 товчийг дарна.";
+    const chk = () => { if (this.mq.matches && typeof Game !== "undefined") Game.pause(); };
+    this.mq.addEventListener ? this.mq.addEventListener("change", chk) : this.mq.addListener(chk);
+    chk();
+  },
+};
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => TurnGate.init()); else TurnGate.init();
 const sx = x => (x - camX + halfW) * unit;
 const sy = y => (5 - y) * unit;
 
