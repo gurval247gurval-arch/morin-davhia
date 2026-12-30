@@ -28,28 +28,50 @@ resize();
 // iPhone Safari энэ боломжийг дэмждэггүй тул тэнд өмнөх шигээ тоглоомыг 90° эргүүлж харуулна.
 const LandLock = {
   busy: false,
-  async go() {
-    if (this.busy || !matchMedia("(pointer: coarse)").matches) return;
+  // Facebook, Messenger, Instagram зэрэг аппын доторх хөтөч бүтэн дэлгэц, түгжээг дэмждэггүй
+  inApp: /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|KAKAOTALK|; wv\)/.test(navigator.userAgent),
+  // manual: «Хэвтээ болгох» товч — алдаа гарвал шалтгааныг харуулна
+  async go(manual) {
+    if ((this.busy && !manual) || !matchMedia("(pointer: coarse)").matches) return;
     const so = screen.orientation;
-    if (!so || !so.lock || (so.type || "").startsWith("landscape")) return;
+    if (!so || !so.lock || (so.type || "").startsWith("landscape")) { if (manual) TurnGate.msg("no"); return; }
     this.busy = true;
-    try {
-      const el = document.documentElement, rf = el.requestFullscreen || el.webkitRequestFullscreen;
-      if (!document.fullscreenElement && rf) await rf.call(el, { navigationUI: "hide" });
-      await so.lock("landscape");
-    } catch (e) { /* дэмжихгүй эсвэл татгалзсан — CSS эргүүлэлт хэвээр */ }
+    let err = null;
+    try { await so.lock("landscape"); }            // суулгасан апп дээр шууд түгжигдэнэ
+    catch (e1) {
+      try {
+        const el = document.documentElement, rf = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (!(document.fullscreenElement || document.webkitFullscreenElement)) {
+          if (!rf) throw new Error("NoFullscreen");
+          await rf.call(el, { navigationUI: "hide" });
+        }
+        await new Promise(r => setTimeout(r, 120));   // зарим утас бүтэн дэлгэцэд шилжиж дуусахыг хүлээнэ
+        await so.lock("landscape");
+      } catch (e2) { err = e2; }
+    }
     this.busy = false; setTimeout(resize, 300);
+    if (err && manual) TurnGate.msg("fail", err.name || err.message);
   },
 };
-for (const ev of ["pointerup", "touchend"]) window.addEventListener(ev, () => LandLock.go(), { capture: true, passive: true });
+window.addEventListener("pointerup", e => { if (!e.target.closest || !e.target.closest("#tgLock")) LandLock.go(); }, { capture: true, passive: true });
 // «Утсаа эргүүлнэ үү» дэлгэц: босоо үед тоглоомыг түр зогсооно; Android дээр товч, iPhone дээр эргэлтийн түгжээний зөвлөгөө
 const TurnGate = {
   mq: matchMedia("(orientation: portrait) and (pointer: coarse)"),
   ios: /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
+  note(t, code) {   // код тусдаа элементэд — орчуулга бүтэн өгүүлбэрийг таньдаг
+    const el = document.getElementById("tgIos"), sp = document.createElement("span"); sp.textContent = t; el.replaceChildren(sp);
+    if (code) { const c = document.createElement("small"); c.setAttribute("data-noi18n", ""); c.textContent = " (" + code + ")"; el.append(c); }
+  },
+  msg(kind, code) {
+    if (kind === "fail" || kind === "no")
+      this.note((LandLock.inApp ? "Энэ аппын доторх хөтөч автоматаар эргүүлэхийг дэмжихгүй байна. Баруун дээд «⋮» цэснээс «Chrome-д нээх»-ийг сонгоно уу, эсвэл утсаа гараараа хэвтээ эргүүлнэ үү."
+        : "Таны хөтөч автоматаар эргүүлэхийг зөвшөөрсөнгүй. Утсаа гараараа хэвтээ эргүүлнэ үү (утасны «Автомат эргэлт» асаалттай байх хэрэгтэй)."), code);
+  },
   init() {
-    const so = screen.orientation;
-    if (!this.ios && so && so.lock) { const b = document.getElementById("tgLock"); b.hidden = false; b.onclick = () => LandLock.go(); }
-    if (this.ios) document.getElementById("tgIos").textContent = "Эргүүлэхэд өөрчлөгдөхгүй бол эргэлтийн түгжээг унтраана уу: дэлгэцийн баруун дээд булангаас доош татаж 🔒 товчийг дарна.";
+    const so = screen.orientation, b = document.getElementById("tgLock");
+    if (!this.ios && so && so.lock) { b.hidden = false; b.onclick = () => LandLock.go(true); }
+    if (this.ios) this.note("Эргүүлэхэд өөрчлөгдөхгүй бол эргэлтийн түгжээг унтраана уу: дэлгэцийн баруун дээд булангаас доош татаж 🔒 товчийг дарна.");
+    else if (LandLock.inApp) this.msg("no");
     const chk = () => { if (this.mq.matches && typeof Game !== "undefined") Game.pause(); };
     this.mq.addEventListener ? this.mq.addEventListener("change", chk) : this.mq.addListener(chk);
     chk();
