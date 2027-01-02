@@ -66,7 +66,7 @@ npm run android
 
 ## 6. Шалгах зүйлс
 
-- [ ] `privacy.html` доторх `CONTACT_EMAIL`-ийг өөрийн и-мэйл хаягаар сольсон
+- [x] `privacy.html` доторх холбоо барих и-мэйлийг оруулсан (gurval247gurval@gmail.com)
 - [ ] Firebase Hosting-д байршуулсан (`npx -y firebase-tools@latest deploy --only hosting`), privacy хуудас нээгдэж байна
 - [ ] Firebase Console → Authentication → Settings → Authorized domains жагсаалтад `localhost` байгаа (апп дотор нэвтрэхэд хэрэгтэй)
 - [ ] Апп дотор бүртгүүлэх, нэвтрэх, **Профайл → Бүртгэл устгах** ажиллаж байна
