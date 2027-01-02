@@ -658,3 +658,10 @@ button.danger { background: linear-gradient(#ff6b5a, #d9412e); color: #fff; box-
 .ig-pack { position: relative; width: 150px; background: linear-gradient(180deg, rgba(255,211,92,.18), rgba(255,255,255,.05)); border: 2px solid #c99a2a; border-radius: 14px; padding: 14px 10px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .ig-big { font-size: 40px; } .ig-name { font-weight: 900; } .ig-amt { color: #ffd35c; font-weight: 800; font-size: 14px; }
 .ig-tag { position: absolute; top: -10px; background: #e0402c; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+
+/* Алтан ембүүний дүрс (завь хэлбэртэй) */
+.ingot { display: inline-block; width: 1.45em; height: .96em; vertical-align: -.16em; background: url("../img/ingot.webp") center / contain no-repeat; }
+.ig-stack { display: flex; flex-direction: column; align-items: center; line-height: 0; height: 64px; justify-content: flex-end; }
+.ig-stack > div { display: flex; margin-top: -9px; }
+.ig-stack .ingot { width: 40px; height: 27px; margin: 0 -3px; }
+.ig-stack > div:only-child .ingot { width: 66px; height: 44px; }

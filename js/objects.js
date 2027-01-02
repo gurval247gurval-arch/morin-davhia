@@ -174,15 +174,20 @@ function drawAirag(c) {
   oval(c, -0.1, 0.1, 0.07, 0.014, "#ffffff");
   for (const [x, y] of [[0.1, 0.095], [0.16, 0.08], [0.02, 0.07]]) oval(c, x, y, 0.012, 0.007, "#fff");   // хөөс
 }
-// Алтан ембүү (завь хэлбэртэй): гэрэлтэж, бага зэрэг эргэлдэнэ
+// Алтан ембүү (завь хэлбэртэй): зургаар зурна, гэрэлтэж, бага зэрэг хөвнө
+const INGOT_IMG = (() => { const i = new Image(); i.src = "img/ingot.webp"; return i; })();
 function drawIngot(c, t) {
   faint(c, 0.3 + 0.15 * Math.sin(t * 5), () => oval(c, 0, 0.02, 0.62, 0.42, "#fff3b0"));
-  const B = [[-0.42, 0.06], [-0.3, -0.14], [0.3, -0.14], [0.42, 0.06], [0.24, 0.0], [-0.24, 0.0]];
-  form(c, B, "#d9a520", { kt: 1.35, kb: 0.62 });
-  oval(c, 0, 0.06, 0.22, 0.12, "#f2c94c"); oval(c, 0, 0.09, 0.15, 0.07, "#ffe48a");
-  stroke(c, [[-0.36, 0.04], [-0.26, -0.1], [0.26, -0.1]], 0.014, "rgba(255,255,255,.55)");
+  if (INGOT_IMG.complete && INGOT_IMG.naturalWidth) {
+    const w = 0.8, h = w * 212 / 320, bob = 0.025 * Math.sin(t * 3);
+    c.save(); c.translate(0, 0.02 + bob); c.rotate(0.06 * Math.sin(t * 2)); c.scale(1, -1); c.drawImage(INGOT_IMG, -w / 2, -h / 2, w, h); c.restore();
+  } else {
+    const B = [[-0.42, 0.06], [-0.3, -0.14], [0.3, -0.14], [0.42, 0.06], [0.24, 0.0], [-0.24, 0.0]];
+    form(c, B, "#d9a520", { kt: 1.35, kb: 0.62 });
+    oval(c, 0, 0.06, 0.22, 0.12, "#f2c94c"); oval(c, 0, 0.09, 0.15, 0.07, "#ffe48a");
+  }
   const s2 = 0.5 + 0.5 * Math.sin(t * 7);
-  faint(c, s2, () => { stroke(c, [[0.18, 0.2], [0.3, 0.2]], 0.012, "#fff", false); stroke(c, [[0.24, 0.14], [0.24, 0.26]], 0.012, "#fff", false); });
+  faint(c, s2, () => { stroke(c, [[0.22, 0.24], [0.34, 0.24]], 0.012, "#fff", false); stroke(c, [[0.28, 0.18], [0.28, 0.3]], 0.012, "#fff", false); });
 }
 function drawChest(c, t) {
   faint(c, 0.22 + 0.1 * Math.sin(t * 6), () => oval(c, 0, 0, 0.7, 0.55, "#fff3b0"));     // туяа
