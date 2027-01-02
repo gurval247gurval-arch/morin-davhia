@@ -175,11 +175,11 @@ function drawAirag(c) {
   for (const [x, y] of [[0.1, 0.095], [0.16, 0.08], [0.02, 0.07]]) oval(c, x, y, 0.012, 0.007, "#fff");   // хөөс
 }
 // Алтан ембүү (завь хэлбэртэй): зургаар зурна, гэрэлтэж, бага зэрэг хөвнө
-const INGOT_IMG = (() => { const i = new Image(); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg width="256" height="176" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 44"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#e0a521"/><stop offset="1" stop-color="#9c6508"/></linearGradient><radialGradient id="b" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffd24a"/><stop offset="1" stop-color="#c88a12"/></radialGradient></defs><ellipse cx="32" cy="40" rx="22" ry="3" fill="rgba(0,0,0,.25)"/><path d="M2 14C6 9 11 12 15 19H49C53 12 58 9 62 14C61 28 52 37 40 38H24C12 37 3 28 2 14Z" fill="url(#a)" stroke="#8a5606" stroke-width="1.2"/><path d="M5 15C8 12 11 14 14 20" fill="none" stroke="#fff3b0" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><ellipse cx="32" cy="19" rx="15" ry="11" fill="url(#b)" stroke="#8a5606" stroke-width="1.2"/><ellipse cx="27" cy="14" rx="5" ry="3" fill="#fffbe6" opacity=".75"/><path d="M15 26Q32 32 49 26" fill="none" stroke="#a8700c" stroke-width="1" opacity=".6"/></svg>'); return i; })();
+const INGOT_IMG = (() => { const i = new Image(); i.src = "img/ingot.webp"; return i; })();
 function drawIngot(c, t) {
   faint(c, 0.3 + 0.15 * Math.sin(t * 5), () => oval(c, 0, 0.02, 0.62, 0.42, "#fff3b0"));
   if (INGOT_IMG.complete && INGOT_IMG.naturalWidth) {
-    const w = 0.86, h = w * 44 / 64, bob = 0.025 * Math.sin(t * 3);
+    const w = 0.8, h = w * 212 / 320, bob = 0.025 * Math.sin(t * 3);
     c.save(); c.translate(0, 0.02 + bob); c.rotate(0.06 * Math.sin(t * 2)); c.scale(1, -1); c.drawImage(INGOT_IMG, -w / 2, -h / 2, w, h); c.restore();
   } else {
     const B = [[-0.42, 0.06], [-0.3, -0.14], [0.3, -0.14], [0.42, 0.06], [0.24, 0.0], [-0.24, 0.0]];

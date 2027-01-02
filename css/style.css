@@ -660,8 +660,8 @@ button.danger { background: linear-gradient(#ff6b5a, #d9412e); color: #fff; box-
 .ig-tag { position: absolute; top: -10px; background: #e0402c; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
 
 /* Алтан ембүүний дүрс (завь хэлбэртэй) */
-.ingot { display: inline-block; width: 1.4em; height: .96em; vertical-align: -.16em; background: url("data:image/svg+xml,%3Csvg width='256' height='176' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 44'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe27a'/%3E%3Cstop offset='.55' stop-color='%23e0a521'/%3E%3Cstop offset='1' stop-color='%239c6508'/%3E%3C/linearGradient%3E%3CradialGradient id='b' cx='.4' cy='.35' r='.7'%3E%3Cstop offset='0' stop-color='%23fff6c8'/%3E%3Cstop offset='.5' stop-color='%23ffd24a'/%3E%3Cstop offset='1' stop-color='%23c88a12'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='32' cy='40' rx='22' ry='3' fill='rgba(0,0,0,.25)'/%3E%3Cpath d='M2 14C6 9 11 12 15 19H49C53 12 58 9 62 14C61 28 52 37 40 38H24C12 37 3 28 2 14Z' fill='url(%23a)' stroke='%238a5606' stroke-width='1.2'/%3E%3Cpath d='M5 15C8 12 11 14 14 20' fill='none' stroke='%23fff3b0' stroke-width='1.6' stroke-linecap='round' opacity='.8'/%3E%3Cellipse cx='32' cy='19' rx='15' ry='11' fill='url(%23b)' stroke='%238a5606' stroke-width='1.2'/%3E%3Cellipse cx='27' cy='14' rx='5' ry='3' fill='%23fffbe6' opacity='.75'/%3E%3Cpath d='M15 26Q32 32 49 26' fill='none' stroke='%23a8700c' stroke-width='1' opacity='.6'/%3E%3C/svg%3E") center / contain no-repeat; }
+.ingot { display: inline-block; width: 1.45em; height: .96em; vertical-align: -.16em; background: url("../img/ingot.webp") center / contain no-repeat; }
 .ig-stack { display: flex; flex-direction: column; align-items: center; line-height: 0; height: 64px; justify-content: flex-end; }
 .ig-stack > div { display: flex; margin-top: -9px; }
-.ig-stack .ingot { width: 38px; height: 26px; margin: 0 -3px; }
-.ig-stack > div:only-child .ingot { width: 58px; height: 40px; }
+.ig-stack .ingot { width: 40px; height: 27px; margin: 0 -3px; }
+.ig-stack > div:only-child .ingot { width: 66px; height: 44px; }
