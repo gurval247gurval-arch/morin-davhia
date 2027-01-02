@@ -643,3 +643,8 @@ button.danger { background: linear-gradient(#ff6b5a, #d9412e); color: #fff; box-
 .danger-link { background: none !important; box-shadow: none !important; color: #ff9a8a !important; text-decoration: underline; min-width: 0 !important; margin-top: 6px; }
 #delAcc a.sub, #register a.sub { color: #9fc4ff; }
 #delAcc { background: rgba(15, 22, 33, .97); }
+
+/* Google-ээр нэвтрэх */
+.google-btn { background: #fff !important; color: #1f1f1f !important; box-shadow: 0 3px 0 #b8c0cc !important; display: inline-flex; align-items: center; gap: 10px; justify-content: center; }
+.google-btn .g { font-weight: 900; font-size: 1.15em; background: conic-gradient(from -45deg, #ea4335 0 25%, #4285f4 0 50%, #34a853 0 75%, #fbbc05 0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#regOr { margin: 2px 0; opacity: .7; }

@@ -9,8 +9,10 @@
     "android": "npm run build && npx cap sync android && npx cap open android"
   },
   "dependencies": {
+    "@capacitor-firebase/authentication": "^8.0.0",
     "@capacitor/android": "^8.0.0",
-    "@capacitor/core": "^8.0.0"
+    "@capacitor/core": "^8.0.0",
+    "firebase": "^12.15.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.0.0"

@@ -54,7 +54,50 @@ const FirebaseBackend = {
     const c = await this.A.signInWithEmailAndPassword(this.auth, this.email(name), pass);
     this.uid = c.user.uid; this.anon = false; return this.uid;
   },
-  async signOut() { await this.A.signOut(this.auth); this.uid = null; this.anon = true; },
+  async signOut() {
+    if (this.native) { try { await this.plugin.signOut(); } catch (e) {} }   // дараа нь өөр Google хаяг сонгох боломжтой
+    await this.A.signOut(this.auth); this.uid = null; this.anon = true;
+  },
+
+  // --- Google-ээр нэвтрэх ---
+  // Вэб: Firebase-ийн popup (хаагдвал redirect). Android апп: Google апп доторх хөтчөөр (WebView) нэвтрэхийг
+  // хориглодог тул @capacitor-firebase/authentication plugin-ээр утасны Google нэвтрэлтийг ашиглаж,
+  // гарсан токеноор Firebase JS SDK-д нэвтэрнэ (capacitor.config.json: skipNativeAuth = true).
+  get native() { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); },
+  get plugin() { return window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.FirebaseAuthentication; },
+  get providers() { const u = this.auth && this.auth.currentUser; return u ? u.providerData.map(p => p.providerId) : []; },
+  get isGoogle() { return this.providers.includes("google.com"); },
+  get hasPassword() { return this.providers.includes("password"); },
+  async googleCredential() {
+    if (!this.plugin) throw Object.assign(new Error("no plugin"), { code: "auth/no-google-plugin" });
+    const r = await this.plugin.signInWithGoogle();
+    const token = r && r.credential && r.credential.idToken;
+    if (!token) throw Object.assign(new Error("cancelled"), { code: "auth/cancelled-popup-request" });
+    return this.A.GoogleAuthProvider.credential(token);
+  },
+  // Нэвтэрсэн бол uid буцаана; вэб дээр redirect хийвэл хуудас дахин ачаалагдана (null)
+  async signInGoogle() {
+    const A = this.A;
+    if (this.native) { const c = await A.signInWithCredential(this.auth, await this.googleCredential()); this.uid = c.user.uid; this.anon = false; return this.uid; }
+    const provider = new A.GoogleAuthProvider(); provider.setCustomParameters({ prompt: "select_account" });
+    try {
+      const c = await A.signInWithPopup(this.auth, provider); this.uid = c.user.uid; this.anon = false; return this.uid;
+    } catch (e) {
+      if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) { await A.signInWithRedirect(this.auth, provider); return null; }
+      throw e;
+    }
+  },
+  // Нэр + нууц үгтэй бүртгэлд Google хаяг холбоно (дараа нь Google-ээр ч орж болно)
+  async linkGoogle() {
+    const A = this.A, u = this.auth.currentUser;
+    if (this.native) await A.linkWithCredential(u, await this.googleCredential());
+    else await A.linkWithPopup(u, new A.GoogleAuthProvider());
+  },
+  async reauthGoogle() {
+    const A = this.A, u = this.auth.currentUser;
+    if (this.native) await A.reauthenticateWithCredential(u, await this.googleCredential());
+    else await A.reauthenticateWithPopup(u, new A.GoogleAuthProvider());
+  },
   // Бүртгэл устгахын өмнө нууц үгээр дахин баталгаажуулна (Firebase сүүлд нэвтэрснийг шаарддаг)
   async reauth(name, pass) {
     const cred = this.A.EmailAuthProvider.credential(this.email(name), pass);

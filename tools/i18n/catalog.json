@@ -12466,5 +12466,96 @@
   "zh": "账户已删除。",
   "ko": "계정이 삭제되었습니다.",
   "ja": "アカウントを削除しました。"
+ },
+ "эсвэл": {
+  "en": "or",
+  "ru": "или",
+  "zh": "或",
+  "ko": "또는",
+  "ja": "または"
+ },
+ "Google-ээр нэвтрэх": {
+  "en": "Sign in with Google",
+  "ru": "Войти через Google",
+  "zh": "使用 Google 登录",
+  "ko": "Google로 로그인",
+  "ja": "Googleでログイン"
+ },
+ "Google холбох": {
+  "en": "Link Google",
+  "ru": "Привязать Google",
+  "zh": "关联 Google",
+  "ko": "Google 연결",
+  "ja": "Googleを連携"
+ },
+ "Тоглогчийн нэрээ сонгоно уу": {
+  "en": "Choose your player name",
+  "ru": "Выберите имя игрока",
+  "zh": "请选择玩家名",
+  "ko": "플레이어 이름을 선택하세요",
+  "ja": "プレイヤー名を選んでください"
+ },
+ "Дараа": {
+  "en": "Later",
+  "ru": "Позже",
+  "zh": "稍后",
+  "ko": "나중에",
+  "ja": "あとで"
+ },
+ "Google-ээр нэвтэрлээ. Шилдэг тоглогчдын жагсаалтад харагдах нэрээ сонгоно уу. Gmail хаяг тань бусдад харагдахгүй.": {
+  "en": "Signed in with Google. Choose the name shown on the leaderboard. Your Gmail address is not shown to others.",
+  "ru": "Вы вошли через Google. Выберите имя для таблицы лидеров. Ваш адрес Gmail не виден другим.",
+  "zh": "已使用 Google 登录。请选择在排行榜上显示的名字。其他人看不到您的 Gmail 地址。",
+  "ko": "Google로 로그인했습니다. 순위표에 표시될 이름을 선택하세요. Gmail 주소는 다른 사람에게 보이지 않습니다.",
+  "ja": "Googleでログインしました。ランキングに表示する名前を選んでください。Gmailアドレスは他の人には表示されません。"
+ },
+ "Google хаяг холбогдлоо. Дараа нь «Google-ээр нэвтрэх» товчоор орж болно.": {
+  "en": "Google account linked. Next time you can use «Sign in with Google».",
+  "ru": "Аккаунт Google привязан. В следующий раз можно войти кнопкой «Войти через Google».",
+  "zh": "Google 账户已关联。下次可以使用“使用 Google 登录”。",
+  "ko": "Google 계정이 연결되었습니다. 다음부터 «Google로 로그인»을 사용할 수 있습니다.",
+  "ja": "Googleアカウントを連携しました。次回から「Googleでログイン」で入れます。"
+ },
+ "«Бүрмөсөн устгах» дарахад Google хаягаараа дахин баталгаажуулна.": {
+  "en": "When you press «Delete permanently», you will confirm again with your Google account.",
+  "ru": "После нажатия «Удалить навсегда» нужно снова подтвердить вход через Google.",
+  "zh": "点击“永久删除”后，需要用您的 Google 账户再次确认。",
+  "ko": "«영구 삭제»를 누르면 Google 계정으로 다시 확인합니다.",
+  "ja": "「完全に削除」を押すと、Googleアカウントで再確認します。"
+ },
+ "Нэвтрэлт цуцлагдлаа.": {
+  "en": "Sign-in cancelled.",
+  "ru": "Вход отменён.",
+  "zh": "登录已取消。",
+  "ko": "로그인이 취소되었습니다.",
+  "ja": "ログインがキャンセルされました。"
+ },
+ "Энэ Google хаяг өөр бүртгэлтэй холбогдсон байна.": {
+  "en": "This Google account is already linked to another player.",
+  "ru": "Этот аккаунт Google уже привязан к другому игроку.",
+  "zh": "此 Google 账户已关联到其他玩家。",
+  "ko": "이 Google 계정은 이미 다른 플레이어에 연결되어 있습니다.",
+  "ja": "このGoogleアカウントは別のプレイヤーに連携済みです。"
+ },
+ "Google нэвтрэлт энэ апп-д тохируулагдаагүй байна.": {
+  "en": "Google sign-in is not set up in this app.",
+  "ru": "Вход через Google не настроен в этом приложении.",
+  "zh": "此应用尚未配置 Google 登录。",
+  "ko": "이 앱에는 Google 로그인이 설정되지 않았습니다.",
+  "ja": "このアプリではGoogleログインが設定されていません。"
+ },
+ "Энэ сайтын хаягийг Firebase Console → Authentication → Authorized domains-д нэмэх хэрэгтэй.": {
+  "en": "This site's address must be added in Firebase Console → Authentication → Authorized domains.",
+  "ru": "Адрес сайта нужно добавить в Firebase Console → Authentication → Authorized domains.",
+  "zh": "需要在 Firebase Console → Authentication → Authorized domains 中添加此网站地址。",
+  "ko": "Firebase Console → Authentication → Authorized domains에 이 사이트 주소를 추가해야 합니다.",
+  "ja": "Firebase Console → Authentication → Authorized domains にこのサイトのアドレスを追加する必要があります。"
+ },
+ "Аюулгүй байдлын үүднээс дахин нэвтрээд оролдоно уу.": {
+  "en": "For security, please sign in again and retry.",
+  "ru": "В целях безопасности войдите снова и повторите попытку.",
+  "zh": "出于安全考虑，请重新登录后再试。",
+  "ko": "보안을 위해 다시 로그인한 후 시도하세요.",
+  "ja": "セキュリティのため、もう一度ログインしてからお試しください。"
  }
 }

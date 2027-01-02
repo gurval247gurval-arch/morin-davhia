@@ -33,13 +33,14 @@
     <tr><th>Өгөгдөл</th><th>Хэзээ</th><th>Юунд ашиглах</th></tr>
     <tr><td>Тоглогчийн нэр (nickname)</td><td>Бүртгүүлэхэд</td><td>Нэвтрэх, шилдэг тоглогчдын жагсаалтад харуулах</td></tr>
     <tr><td>Нууц үг</td><td>Бүртгүүлэхэд</td><td>Нэвтрэх. Нууц үгийг Google Firebase Authentication шифрлэн хадгалдаг. Бид харах боломжгүй.</td></tr>
+    <tr><td>Google хаяг (и-мэйл, нэр, дүрс) — зөвхөн «Google-ээр нэвтрэх» сонгосон үед</td><td>Google-ээр нэвтрэхэд</td><td>Зөвхөн нэвтрэлтэд ашиглана, Firebase Authentication хадгална. Тоглоомд болон шилдэг тоглогчдын жагсаалтад харагдахгүй, бусдад дамжуулахгүй.</td></tr>
     <tr><td>Тоглоомын ахиц: зоос, худалдаж авсан зүйлс, рекорд, медаль, зүс, хүлгийн нэр, сонгосон аймаг</td><td>Тоглох явцад</td><td>Ахицыг хадгалж, өөр төхөөрөмжөөс үргэлжлүүлэх</td></tr>
     <tr><td>Шилдэг тоглогчдын мөр: нэр, рекорд, морь, хувцас, аймаг, тоглолтын тоо, зэрэглэлийн оноо, Танин мэдэхүйн оноо</td><td>Рекорд, зэрэглэл шинэчлэгдэхэд</td><td>Бусад тоглогчдод харагдах жагсаалт, зэрэглэлийн уралдаанд өрсөлдөгч сонгох</td></tr>
     <tr><td>Онлайн уралдааны өрөө: нэр, морь, хувцас, туулсан зай, амь</td><td>Найзуудтайгаа эсвэл зэрэглэлийн онлайн уралдаанд орох үед</td><td>Нэг өрөөний тоглогчид бие биенээ замд харах. Уралдаан дуусахад шаардлагагүй болно</td></tr>
     <tr><td>Санал хүсэлт: бичсэн текст, хүсвэл өгсөн холбоо барих хаяг, тоглоомын хувилбар, төхөөрөмжийн төрөл (Android/iOS г.м.) ба дэлгэцийн хэмжээ</td><td>Зөвхөн та «Санал хүсэлт» илгээхэд</td><td>Алдаа засах, тоглоомыг сайжруулах</td></tr>
     <tr><td>Тоглолтын техникийн тэмдэглэл (зай, оноо, мөргөлдөөн, хүндрэлийн тохиргоо, үнэлгээ 1–5) ба нэргүй дугаар</td><td>Тоглолт бүрийн дараа</td><td>Тоглоомын хүндрэлийг тохируулах судалгаа, сайжруулалт</td></tr>
   </table>
-  <p>Бид таны <b>нэр, утасны дугаар, и-мэйл, байршил, харилцагчид, зураг, микрофон</b> зэрэг хувийн мэдээллийг цуглуулдаггүй. Тоглоомд <b>зар сурталчилгаа байхгүй</b>, өгөгдлийг <b>гуравдагч этгээдэд худалддаггүй</b>.</p>
+  <p>Бид таны <b>утасны дугаар, байршил, харилцагчид, зураг, микрофон</b> зэрэг мэдээллийг цуглуулдаггүй. Нэр, и-мэйлийг зөвхөн та «Google-ээр нэвтрэх» сонгосон үед Google нэвтрэлтээр авч, нэвтрэлтэд л ашиглана. Тоглоомд <b>зар сурталчилгаа байхгүй</b>, өгөгдлийг <b>гуравдагч этгээдэд худалддаггүй</b>.</p>
 
   <h2>2. Өгөгдөл хаана хадгалагдах вэ</h2>
   <p>Өгөгдөл Google-ийн <b>Firebase</b> (Authentication, Cloud Firestore) үйлчилгээнд хадгалагдана. Сервертэй холбогдож чадахгүй үед ахиц тань зөвхөн өөрийн төхөөрөмжийн санах ойд (localStorage) түр хадгалагдана. Firebase-ийн нууцлалын нөхцөлийг <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">энд</a> үзнэ үү.</p>
@@ -52,9 +53,9 @@
   <div class="box">
     <p><b>Апп эсвэл вэб хувилбар дотроос (шууд устгана):</b></p>
     <ol>
-      <li>Тоглоомыг нээгээд нэр, нууц үгээрээ нэвтэрнэ (апп суулгаагүй бол <a href="index.html">вэб хувилбараар</a> орж болно).</li>
+      <li>Тоглоомыг нээгээд нэр, нууц үгээрээ эсвэл Google-ээр нэвтэрнэ (апп суулгаагүй бол <a href="index.html">вэб хувилбараар</a> орж болно).</li>
       <li>Дээд талын нэр дээрээ дарж <b>Профайл</b> цонхыг нээнэ.</li>
-      <li><b>Бүртгэл устгах</b> → нууц үгээ оруулаад → <b>Бүрмөсөн устгах</b>.</li>
+      <li><b>Бүртгэл устгах</b> → нууц үгээ оруулаад (Google-ээр нэвтэрдэг бол Google хаягаараа баталгаажуулаад) → <b>Бүрмөсөн устгах</b>.</li>
     </ol>
     <p>Профайл, зоос, худалдан авалт, рекорд, медаль, зэрэглэл, шилдэг тоглогчдын жагсаалт дахь мөр, тоглогчийн нэр, нэвтрэх эрх бүрмөсөн устгагдана.</p>
     <p><b>И-мэйлээр хүсэлт гаргах:</b> нууц үгээ мартсан, эсвэл тоглолтын техникийн тэмдэглэл, илгээсэн санал хүсэлт, онлайн уралдааны өрөөний мөрөө ч устгуулах бол <a href="mailto:gurval247gurval@gmail.com?subject=Морин%20давхиа%20-%20бүртгэл%20устгах">gurval247gurval@gmail.com</a> хаягт тоглогчийн нэрээ бичиж илгээнэ үү. 30 хоногийн дотор устгаж, хариу өгнө.</p>
@@ -71,8 +72,8 @@
 
   <h2 lang="en">Privacy Policy (English summary)</h2>
   <div class="en" lang="en">
-    <p>«Morin Davhia» (Mongolian horse racing game) collects only: a player nickname and password (via Google Firebase Authentication; we never see the password), game progress (coins, items, records, medals), a public leaderboard entry (nickname, best score, horse, rider, province, rank and quiz points), temporary online race room data (nickname, horse, distance, lives), feedback you choose to send (text, optional contact, app version, device type and screen size), and anonymous gameplay telemetry used to tune difficulty. We do not collect real names, email, phone, location, contacts, photos or microphone data. There are no ads and no data is sold. Data is stored in Google Firebase and transmitted over HTTPS.</p>
-    <p><b>Account deletion:</b> sign in → Profile → «Бүртгэл устгах» (Delete account) → enter password → confirm. This permanently deletes your profile, leaderboard entry, nickname and login. You can also do this on the web version, or email <a href="mailto:gurval247gurval@gmail.com">gurval247gurval@gmail.com</a> with your nickname; requests are completed within 30 days.</p>
+    <p>«Morin Davhia» (Mongolian horse racing game) collects only: a player nickname and password (via Google Firebase Authentication; we never see the password) or, if you choose «Sign in with Google», your Google account email, name and photo (used only for sign-in, never shown in the game or leaderboard), game progress (coins, items, records, medals), a public leaderboard entry (nickname, best score, horse, rider, province, rank and quiz points), temporary online race room data (nickname, horse, distance, lives), feedback you choose to send (text, optional contact, app version, device type and screen size), and anonymous gameplay telemetry used to tune difficulty. We do not collect phone numbers, location, contacts, photos or microphone data. There are no ads and no data is sold. Data is stored in Google Firebase and transmitted over HTTPS.</p>
+    <p><b>Account deletion:</b> sign in → Profile → «Бүртгэл устгах» (Delete account) → enter password (or re-confirm with Google) → confirm. This permanently deletes your profile, leaderboard entry, nickname and login. You can also do this on the web version, or email <a href="mailto:gurval247gurval@gmail.com">gurval247gurval@gmail.com</a> with your nickname; requests are completed within 30 days.</p>
   </div>
 </main>
 </body>
