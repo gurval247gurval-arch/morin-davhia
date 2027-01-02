@@ -15,9 +15,9 @@ const MONETIZE = {
   AD_DAILY_MAX: 5,     // өдөрт хэдэн удаа ембүүний зар үзэж болох
   // Play Console → Monetize → Products → In-app products хэсэгт яг ийм ID-тай бараа үүсгэнэ
   PACKS: [
-    { id: "ingot_50", ingots: 50, name: "Уут ембүү", icon: "👝" },
-    { id: "ingot_150", ingots: 150, name: "Хайрцаг ембүү", icon: "🎁", tag: "Их ашигтай" },
-    { id: "ingot_500", ingots: 500, name: "Авдар ембүү", icon: "🧰", tag: "Хамгийн ашигтай" },
+    { id: "ingot_50", ingots: 50, name: "Уут ембүү", rows: [1] },
+    { id: "ingot_150", ingots: 150, name: "Хайрцаг ембүү", rows: [1, 2], tag: "Их ашигтай" },
+    { id: "ingot_500", ingots: 500, name: "Авдар ембүү", rows: [1, 2, 3], tag: "Хамгийн ашигтай" },
   ],
 };
 const nativeApp = () => !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
@@ -137,7 +137,7 @@ const Monetize = {
     Shop.addIngots(MONETIZE.AD_INGOTS); Account.save(true); Sfx.life();
     this.adMsg = `+${MONETIZE.AD_INGOTS} алтан ембүү авлаа!`; renderShop();
   },
-  // Дэлгүүрийн «💎 Ембүү» таб
+  // Дэлгүүрийн «Ембүү» таб
   renderShop(grid) {
     grid.innerHTML = "";
     const box = document.createElement("div"); box.className = "ig-wrap";
@@ -154,7 +154,7 @@ const Monetize = {
     const packs = document.createElement("div"); packs.className = "ig-packs";
     for (const pk of MONETIZE.PACKS) {
       const c = document.createElement("div"); c.className = "ig-pack";
-      c.innerHTML = `${pk.tag ? `<div class="ig-tag">${pk.tag}</div>` : ""}<div class="ig-big">${pk.icon}</div><div class="ig-name">${pk.name}</div><div class="ig-amt">${pk.ingots} алтан ембүү</div>`;
+      c.innerHTML = `${pk.tag ? `<div class="ig-tag">${pk.tag}</div>` : ""}<div class="ig-stack">${pk.rows.map(n => `<div>${'<span class="ingot"></span>'.repeat(n)}</div>`).join("")}</div><div class="ig-name">${pk.name}</div><div class="ig-amt">${pk.ingots} алтан ембүү</div>`;
       const b = document.createElement("button"); b.className = "small";
       if (IAP.ok) { b.textContent = IAP.prices[pk.id] || "Авах"; b.disabled = IAP.busy || !IAP.ready; }
       else { b.textContent = "Апп дээр"; b.disabled = true; }
