@@ -468,7 +468,7 @@ const Music = {
   // Уралдааны морины 4 цохилттой давхилт: «тагдаг-тагдаг» + агаарт нисэх богино зай
   gallopTick(c) {
     if (Game.state !== "playing") { this.next = c.currentTime + 0.05; return; }
-    const sp = Math.max(1, Game.worldSpeed), P = Math.min(0.55, Math.max(0.27, 0.48 * Math.sqrt(9 / sp))), surf = this.surface();
+    const sp = Math.max(1, Game.worldSpeed), P = Math.min(0.72, Math.max(0.38, 0.62 * Math.sqrt(9 / sp))), surf = this.surface();
     if (this.next < c.currentTime) this.next = c.currentTime + 0.02;
     while (this.next < c.currentTime + 0.2) {
       const t = this.next;
