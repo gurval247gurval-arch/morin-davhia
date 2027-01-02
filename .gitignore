@@ -1,2 +1,10 @@
 tools/i18n/todo-*.txt
 tools/i18n/src.txt
+node_modules/
+www/
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+*.jks
+*.keystore

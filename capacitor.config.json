@@ -1,0 +1,9 @@
+{
+  "appId": "mn.morindavhia.app",
+  "appName": "Морин давхиа",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#1d2633",
+    "allowMixedContent": false
+  }
+}

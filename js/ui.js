@@ -5,7 +5,7 @@
 // UI — цэс, дэлгүүр, заавар, профайл
 // =====================================================================
 // Хувилбарын тэмдэг: шинэчлэл бүрт энд өөрчилнө (мөн sw.js доторх CACHE, index.html доторх ?v=)
-const APP_VERSION = "12.35";
+const APP_VERSION = "12.36";
 // Туршилтын мөр (D, K, хурд): анхдагчаар нуугдана, «🔬 Туршилт» цонхноос асаана
 CFG.ShowDebugOverlay = store.get("morin_debug", "0") === "1";
 
@@ -105,6 +105,7 @@ function openProfile() {
   const t = $("profTable"); t.innerHTML = "";
   for (const [k, v] of rows) { const tr = document.createElement("tr"); const a = document.createElement("td"); a.textContent = k; const b = document.createElement("td"); b.className = "num"; b.textContent = v; tr.append(a, b); t.append(tr); }
   $("profSignOut").style.display = Account.local || Account.pw ? "inline-block" : "none";
+  $("profDelete").style.display = Account.registered ? "inline-block" : "none";
   $("profRename").style.display = Account.pw ? "none" : "inline-block"; // нэвтрэх нэр нь бүртгэлийн түлхүүр тул Firebase дээр солихгүй
   $("profile").classList.add("show");
 }
@@ -153,6 +154,20 @@ $("regCancel").onclick = () => $("register").classList.remove("show");
 $("profRename").onclick = () => { $("profile").classList.remove("show"); openRegister(true); };
 $("profClose").onclick = () => $("profile").classList.remove("show");
 $("profSignOut").onclick = async () => { $("profSignOut").disabled = true; await Account.signOut(); location.reload(); };
+// Бүртгэл устгах: нууц үгээр баталгаажуулаад бүх өгөгдлийг устгана
+$("profDelete").onclick = () => {
+  $("delPass").value = ""; $("delErr").textContent = ""; $("delConfirm").disabled = false;
+  $("delPass").style.display = Account.pw ? "" : "none";
+  $("profile").classList.remove("show"); $("delAcc").classList.add("show");
+};
+$("delCancel").onclick = () => $("delAcc").classList.remove("show");
+$("delConfirm").onclick = async () => {
+  $("delConfirm").disabled = true; $("delErr").textContent = "Устгаж байна…";
+  const err = await Account.deleteAccount($("delPass").value);
+  if (err) { $("delErr").textContent = err; $("delConfirm").disabled = false; return; }
+  $("delErr").textContent = "Бүртгэл устгагдлаа."; setTimeout(() => location.reload(), 900);
+};
+$("privacyBtn").onclick = () => { location.href = "privacy.html"; };
 // Хуудсыг хаах, өөр апп руу шилжих үед сүүлийн өөрчлөлтийг серверт хадгална
 document.addEventListener("visibilitychange", () => { if (document.hidden) Account.save(); });
 $("boardClose").onclick = () => $("board").classList.remove("show");
