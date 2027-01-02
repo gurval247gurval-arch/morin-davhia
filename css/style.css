@@ -648,3 +648,13 @@ button.danger { background: linear-gradient(#ff6b5a, #d9412e); color: #fff; box-
 .google-btn { background: #fff !important; color: #1f1f1f !important; box-shadow: 0 3px 0 #b8c0cc !important; display: inline-flex; align-items: center; gap: 10px; justify-content: center; }
 .google-btn .g { font-weight: 900; font-size: 1.15em; background: conic-gradient(from -45deg, #ea4335 0 25%, #4285f4 0 50%, #34a853 0 75%, #fbbc05 0); -webkit-background-clip: text; background-clip: text; color: transparent; }
 #regOr { margin: 2px 0; opacity: .7; }
+
+/* Орлого: шагналтай зар, ембүүний багц */
+.ad-btn { background: linear-gradient(#5ee08a, #2fae5c) !important; color: #06351a !important; box-shadow: 0 4px 0 #1d7a3e !important; }
+.ig-wrap { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; grid-column: 1 / -1; }
+.ig-ad { display: flex; align-items: center; gap: 12px; width: min(560px, 94%); background: rgba(94, 224, 138, .12); border: 2px solid #3cc56c; border-radius: 14px; padding: 10px 14px; }
+.ig-ico { font-size: 30px; } .ig-txt { flex: 1; display: flex; flex-direction: column; text-align: left; } .ig-txt span { font-size: 13px; opacity: .8; }
+.ig-packs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.ig-pack { position: relative; width: 150px; background: linear-gradient(180deg, rgba(255,211,92,.18), rgba(255,255,255,.05)); border: 2px solid #c99a2a; border-radius: 14px; padding: 14px 10px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ig-big { font-size: 40px; } .ig-name { font-weight: 900; } .ig-amt { color: #ffd35c; font-weight: 800; font-size: 14px; }
+.ig-tag { position: absolute; top: -10px; background: #e0402c; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }

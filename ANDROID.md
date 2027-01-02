@@ -56,6 +56,41 @@ npx -y firebase-tools@latest deploy --only firestore:rules
 
 **Вэб хувилбар:** тоглоомоо Firebase Hosting-оос өөр хаягаар (жишээ нь GitHub Pages) нээдэг бол тэр хаягийг **Authentication → Settings → Authorized domains**-д нэмнэ.
 
+### Орлого: шагналтай зар ба алтан ембүүний багц (нэг удаа)
+
+Код бэлэн (`js/monetize.js`). Одоогоор **Google-ийн тест зар** гарах бөгөөд худалдан авалт Play Console-д бараа үүсгэтэл ажиллахгүй.
+
+**A. Шагналтай зар (AdMob)**
+1. [admob.google.com](https://admob.google.com)-д Gmail-ээрээ бүртгүүлнэ (төлбөр авах хаяг, банкны мэдээллээ оруулна).
+2. **Apps → Add app → Android** → «Морин давхиа». **App ID** (`ca-app-pub-XXXX~YYYY`) гарна.
+3. Апп дотор **Ad units → Add → Rewarded** → нэр нь «Шагнал». **Ad unit ID** (`ca-app-pub-XXXX/ZZZZ`) гарна.
+4. `android/app/src/main/AndroidManifest.xml` доторх `<application>` дотор нэмнэ (App ID-аа бичнэ):
+   ```xml
+   <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-XXXX~YYYY"/>
+   ```
+5. `js/monetize.js`-ийн эхэнд `REWARDED_ID`-г өөрийн **Ad unit ID**-аар сольж, `TEST: false` болгоно.
+   ⚠️ Өөрийн жинхэнэ зар дээр өөрөө олон дахин дарж болохгүй — AdMob бүртгэлийг хаадаг. Туршихдаа `TEST: true` хэвээр үлдээнэ.
+6. (Зөвлөмж) AdMob-ийн **app-ads.txt** мөрийг тоглоомын сайтын үндсэн хаягт `app-ads.txt` нэртэй файлаар байршуулна.
+
+**B. Алтан ембүүний багц (Google Play Billing)**
+1. Play Console → **Setup → Payments profile** үүсгэнэ (Монгол улс merchant бүртгэлийг дэмждэг, орлого USD-ээр шилжинэ).
+2. `android/app/src/main/AndroidManifest.xml`-д нэмнэ:
+   ```xml
+   <uses-permission android:name="com.android.vending.BILLING" />
+   ```
+3. Апп-ыг **Internal testing**-д нэг удаа оруулсны дараа **Monetize → Products → In-app products** хэсэгт 3 бараа үүсгэнэ:
+
+   | Product ID | Нэр | Санал болгох үнэ |
+   | --- | --- | --- |
+   | `ingot_50` | Уут ембүү (50) | ₮3,000 орчим |
+   | `ingot_150` | Хайрцаг ембүү (150) | ₮7,500 орчим |
+   | `ingot_500` | Авдар ембүү (500) | ₮20,000 орчим |
+
+   Product ID яг ийм байх ёстой (кодод ингэж бичигдсэн). Үнийг хүссэнээрээ тавина.
+4. **Setup → License testing**-д өөрийн Gmail-ийг нэмбэл жинхэнэ мөнгө төлөхгүйгээр туршиж болно.
+
+**Data safety (нэмэлт):** Device or other IDs → Advertising ID (Google AdMob-д дамжуулна, зар харуулах зорилгоор); Financial info → Purchase history (апп-ын үйл ажиллагаа). «Contains ads» → **Yes**.
+
 ## 3. Кодоо шинэчлэх бүрт
 
 ```bash
@@ -80,7 +115,7 @@ npm run android
 | Privacy policy URL | `https://morin-aylal-1e99a.web.app/privacy.html` (Firebase Hosting-д байршуулсны дараа) |
 | Data safety → Account deletion URL | `https://morin-aylal-1e99a.web.app/privacy.html#delete` |
 | Data safety → цуглуулдаг өгөгдөл | Personal info: User IDs (тоглогчийн нэр). App activity: App interactions (тоглоомын ахиц, тоглолтын тэмдэглэл). Бусдад дамжуулдаггүй, HTTPS-ээр шифрлэгдсэн, хэрэглэгч устгуулах боломжтой |
-| Ads | Зар сурталчилгаагүй |
+| Ads | Contains ads: **Yes** (шагналтай зар, AdMob) |
 | Content rating | Асуулгыг бөглөнө (хүчирхийлэлгүй тоглоом) |
 | Target audience | Насны бүлгээ сонгоно. 13-аас доош насны хүүхдэд зориулбал Families бодлогын нэмэлт шаардлага үйлчилнэ |
 | App category | Game → Racing |
