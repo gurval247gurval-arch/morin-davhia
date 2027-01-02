@@ -8,7 +8,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isUser(uid) { return signedIn() && request.auth.uid == uid; }
     // Нэр, нууц үгээр нэвтэрсэн (нэргүй зочин биш) хэрэглэгч
-    function isMember(uid) { return isUser(uid) && request.auth.token.firebase.sign_in_provider == "password"; }
+    function isMember(uid) { return isUser(uid) && request.auth.token.firebase.sign_in_provider in ["password", "google.com"]; }
     function str(v, max) { return v is string && v.size() <= max; }
     // Судлаач (тоглоомын нэр: Temka) — admin.html самбараас runs, ratings, feedback-ийг уншина
     function isResearcher() {

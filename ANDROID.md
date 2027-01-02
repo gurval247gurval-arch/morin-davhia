@@ -33,6 +33,29 @@ android:screenOrientation="sensorLandscape"
 
 Android Studio-д `app` дээр баруун товшоод **New → Image Asset** сонгоно. Дүрсний эх файлаар `icons/icon-512.png`-ийг (дэвсгэртэй хувилбарт `icons/icon-512-maskable.png`) сонгоно.
 
+### Google-ээр нэвтрэх тохиргоо (нэг удаа)
+
+1. **Firebase Console → Authentication → Sign-in method** хэсэгт **Google**-ийг идэвхжүүлнэ (Enable, холбоо барих и-мэйлээ сонгоно).
+2. **Firebase Console → Project settings → Your apps → Add app → Android**. Package name: `mn.morindavhia.app`.
+3. **SHA-1 хурууны хээ** нэмнэ. Android Studio-гийн терминалд:
+   ```bash
+   cd android && ./gradlew signingReport
+   ```
+   (Windows: `gradlew signingReport`). Гарсан `SHA1`-ийг Firebase-д нэмнэ. Дараа нь Play Console → **Setup → App signing** хэсэгт харагдах **App signing key certificate**-ийн SHA-1-ийг бас нэмнэ. Үүнгүйгээр Play-ээс суулгасан апп дээр Google нэвтрэлт ажиллахгүй.
+4. Firebase-ээс **google-services.json** татаж `android/app/` хавтсанд хуулна.
+5. `android/variables.gradle` файлын `ext { ... }` дотор дараах мөрийг нэмнэ:
+   ```gradle
+   rgcfaIncludeGoogle = true
+   ```
+6. `npm run android` гээд утсан дээр «Google-ээр нэвтрэх» товчийг туршина.
+
+**Firestore дүрэм:** Google-ээр нэвтэрсэн тоглогч хадгалах эрхтэй болохын тулд шинэчилсэн дүрмийг байршуулна:
+```bash
+npx -y firebase-tools@latest deploy --only firestore:rules
+```
+
+**Вэб хувилбар:** тоглоомоо Firebase Hosting-оос өөр хаягаар (жишээ нь GitHub Pages) нээдэг бол тэр хаягийг **Authentication → Settings → Authorized domains**-д нэмнэ.
+
 ## 3. Кодоо шинэчлэх бүрт
 
 ```bash

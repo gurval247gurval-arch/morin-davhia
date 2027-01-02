@@ -5,7 +5,7 @@
 // UI — цэс, дэлгүүр, заавар, профайл
 // =====================================================================
 // Хувилбарын тэмдэг: шинэчлэл бүрт энд өөрчилнө (мөн sw.js доторх CACHE, index.html доторх ?v=)
-const APP_VERSION = "12.36";
+const APP_VERSION = "12.37";
 // Туршилтын мөр (D, K, хурд): анхдагчаар нуугдана, «🔬 Туршилт» цонхноос асаана
 CFG.ShowDebugOverlay = store.get("morin_debug", "0") === "1";
 
@@ -49,7 +49,8 @@ function refreshSaveNote() {
 // Бүртгүүлэх / нэвтрэх цонх. Firebase холбосон үед нэр + нууц үг асууна (loginMode: нэвтрэх эсэх)
 let loginMode = false;
 function openRegister(rename, login) {
-  const pw = Account.pw && !rename; loginMode = pw && !!login;
+  const pick = !rename && Account.signedInNoProfile;   // Google-ээр нэвтэрсэн, нэрээ сонгоно
+  const pw = Account.pw && !rename && !pick; loginMode = pw && !!login;
   $("regTitle").textContent = rename ? "Нэр солих" : loginMode ? "Нэвтрэх" : "Бүртгүүлэх";
   $("regBtn").textContent = rename ? "Хадгалах" : loginMode ? "Нэвтрэх" : "Бүртгүүлэх";
   $("regCancel").textContent = rename ? "Болих" : "Зочноор тоглох";
@@ -63,6 +64,11 @@ function openRegister(rename, login) {
   $("regSwitch").style.display = pw ? "inline-block" : "none";
   $("regSwitch").textContent = loginMode ? "Шинээр бүртгүүлэх" : "Бүртгэлтэй юу? Нэвтрэх";
   $("regName").value = rename && Account.profile ? Account.profile.nickname : "";
+  $("regGoogle").style.display = $("regOr").style.display = pw ? "" : "none"; $("regGoogle").disabled = false;
+  if (pick) {
+    $("regTitle").textContent = "Тоглогчийн нэрээ сонгоно уу"; $("regBtn").textContent = "Хадгалах"; $("regCancel").textContent = "Дараа";
+    $("regSub").textContent = "Google-ээр нэвтэрлээ. Шилдэг тоглогчдын жагсаалтад харагдах нэрээ сонгоно уу. Gmail хаяг тань бусдад харагдахгүй.";
+  }
   $("regErr").textContent = "";
   $("register").classList.add("show");
   setTimeout(() => $("regName").focus(), 50);
@@ -88,7 +94,7 @@ async function showLocalAccounts(rename) {
 async function submitRegister() {
   const btn = $("regBtn"); btn.disabled = true; $("regErr").textContent = "";
   const name = $("regName").value, pass = $("regPass").value;
-  const err = Account.pw && !Account.registered ? await (loginMode ? Account.signIn(name, pass) : Account.signUp(name, pass)) : await Account.register(name);
+  const err = Account.pw && !Account.registered && !Account.signedInNoProfile ? await (loginMode ? Account.signIn(name, pass) : Account.signUp(name, pass)) : await Account.register(name);
   btn.disabled = false;
   if (err) { $("regErr").textContent = err; return; }
   $("register").classList.remove("show");
@@ -106,6 +112,8 @@ function openProfile() {
   for (const [k, v] of rows) { const tr = document.createElement("tr"); const a = document.createElement("td"); a.textContent = k; const b = document.createElement("td"); b.className = "num"; b.textContent = v; tr.append(a, b); t.append(tr); }
   $("profSignOut").style.display = Account.local || Account.pw ? "inline-block" : "none";
   $("profDelete").style.display = Account.registered ? "inline-block" : "none";
+  $("profGoogle").style.display = Account.pw && FirebaseBackend.hasPassword && !FirebaseBackend.isGoogle ? "inline-block" : "none";
+  $("profMsg").textContent = "";
   $("profRename").style.display = Account.pw ? "none" : "inline-block"; // нэвтрэх нэр нь бүртгэлийн түлхүүр тул Firebase дээр солихгүй
   $("profile").classList.add("show");
 }
@@ -151,13 +159,33 @@ $("regName").addEventListener("keydown", e => { e.stopPropagation(); if (e.key =
 $("regPass").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") submitRegister(); });
 $("regSwitch").onclick = () => openRegister(false, !loginMode);
 $("regCancel").onclick = () => $("register").classList.remove("show");
+// Google-ээр нэвтрэх
+$("regGoogle").onclick = async () => {
+  const b = $("regGoogle"); b.disabled = true; $("regErr").textContent = "";
+  const r = await Account.signInGoogle();
+  b.disabled = false;
+  if (r === "redirect") return;                       // вэб: Google-ийн хуудас руу шилжинэ
+  if (r === "pickName") { openRegister(false); return; }
+  if (r) { $("regErr").textContent = r; return; }
+  $("register").classList.remove("show"); Sfx.ensure(); Sfx.life();
+};
+// Нэр + нууц үгтэй бүртгэлд Google холбох
+$("profGoogle").onclick = async () => {
+  $("profGoogle").disabled = true; $("profMsg").textContent = "";
+  const err = await Account.linkGoogle();
+  $("profGoogle").disabled = false;
+  $("profMsg").textContent = err || "Google хаяг холбогдлоо. Дараа нь «Google-ээр нэвтрэх» товчоор орж болно.";
+  if (!err) $("profGoogle").style.display = "none";
+};
 $("profRename").onclick = () => { $("profile").classList.remove("show"); openRegister(true); };
 $("profClose").onclick = () => $("profile").classList.remove("show");
 $("profSignOut").onclick = async () => { $("profSignOut").disabled = true; await Account.signOut(); location.reload(); };
 // Бүртгэл устгах: нууц үгээр баталгаажуулаад бүх өгөгдлийг устгана
 $("profDelete").onclick = () => {
   $("delPass").value = ""; $("delErr").textContent = ""; $("delConfirm").disabled = false;
-  $("delPass").style.display = Account.pw ? "" : "none";
+  const googleOnly = Account.pw && !FirebaseBackend.hasPassword && FirebaseBackend.isGoogle;
+  $("delPass").style.display = Account.pw && !googleOnly ? "" : "none";
+  if (googleOnly) $("delErr").textContent = "«Бүрмөсөн устгах» дарахад Google хаягаараа дахин баталгаажуулна.";
   $("profile").classList.remove("show"); $("delAcc").classList.add("show");
 };
 $("delCancel").onclick = () => $("delAcc").classList.remove("show");

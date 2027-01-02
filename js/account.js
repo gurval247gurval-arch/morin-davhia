@@ -18,6 +18,8 @@ const Account = {
   saving: false, dirty: false, lastSave: "",
   get registered() { return this.mode === "registered"; },
   get pw() { return this.backend === "firebase"; }, // нэр + нууц үгээр нэвтэрдэг эсэх
+  // Google-ээр нэвтэрсэн ч тоглогчийн нэрээ хараахан сонгоогүй (профайлгүй) эсэх
+  get signedInNoProfile() { return this.pw && !this.registered && !!FirebaseBackend.uid && !FirebaseBackend.anon; },
   async init() {
     const timer = setTimeout(() => {
       if (this.mode === "loading") { this.mode = "guest"; this.note = "Сервертэй холбогдож чадсангүй. Зочин горимд тоглож байна, ахиц энэ браузерт хадгалагдана."; refreshAccount(); }
@@ -136,6 +138,11 @@ const Account = {
     if (code === "auth/too-many-requests") return "Хэт олон удаа оролдлоо. Хэдэн минутын дараа дахин оролдоно уу.";
     if (code === "auth/operation-not-allowed") return "Firebase консолд Authentication → Sign-in method → Email/Password-ийг идэвхжүүлээгүй байна.";
     if (code === "auth/network-request-failed") return "Интернэт холболтоо шалгана уу.";
+    if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request" || code === "auth/user-cancelled") return "Нэвтрэлт цуцлагдлаа.";
+    if (code === "auth/credential-already-in-use" || code === "auth/account-exists-with-different-credential") return "Энэ Google хаяг өөр бүртгэлтэй холбогдсон байна.";
+    if (code === "auth/no-google-plugin") return "Google нэвтрэлт энэ апп-д тохируулагдаагүй байна.";
+    if (code === "auth/unauthorized-domain") return "Энэ сайтын хаягийг Firebase Console → Authentication → Authorized domains-д нэмэх хэрэгтэй.";
+    if (code === "auth/requires-recent-login") return "Аюулгүй байдлын үүднээс дахин нэвтрээд оролдоно уу.";
     return "Холболтын алдаа гарлаа. Дахин оролдоно уу.";
   },
   // Шинэ бүртгэл: энэ төхөөрөмж дээр зочноор цуглуулсан ахиц шинэ бүртгэлд шилжинэ
@@ -162,6 +169,25 @@ const Account = {
       return null;
     } catch (e) { return "Бүртгэлийг ачаалж чадсангүй. Дахин оролдоно уу."; }
   },
+  // Google-ээр нэвтрэх: профайл байвал ачаална, үгүй бол "pickName" (нэр сонгуулна), вэб redirect бол "redirect"
+  async signInGoogle() {
+    let uid;
+    try { uid = await FirebaseBackend.signInGoogle(); } catch (e) { return this.authError(e); }
+    if (!uid) return "redirect";
+    this.uid = uid;
+    try {
+      const snap = await this.db.doc(`data/users/${uid}/profile`).get();
+      if (!snap.exists) { this.profile = null; this.mode = "needsRegister"; refreshAccount(); return "pickName"; }
+      this.profile = JSON.parse(JSON.stringify(snap.data()));
+      this.applyProfile();
+      this.mode = "registered"; this.note = "";
+      refreshAccount();
+      return null;
+    } catch (e) { return "Бүртгэлийг ачаалж чадсангүй. Дахин оролдоно уу."; }
+  },
+  async linkGoogle() {
+    try { await FirebaseBackend.linkGoogle(); return null; } catch (e) { return this.authError(e); }
+  },
   async signOut() {
     try { await this.save(); } catch (e) {}
     LocalUser.signOut(); // энэ төхөөрөмж дээрх нөөц хуулбарыг цэвэрлэнэ (дараагийн хүнд шилжихгүй)
@@ -173,8 +199,11 @@ const Account = {
     if (!this.registered) return "Бүртгэлгүй байна.";
     const nick = (this.profile && this.profile.nickname) || "";
     if (this.pw) {
-      if (!pass) return "Нууц үгээ оруулна уу.";
-      try { await FirebaseBackend.reauth(nick, pass); } catch (e) { return this.authError(e); }
+      try {
+        if (FirebaseBackend.hasPassword && pass) await FirebaseBackend.reauth(nick, pass);
+        else if (FirebaseBackend.isGoogle) await FirebaseBackend.reauthGoogle();
+        else return "Нууц үгээ оруулна уу.";
+      } catch (e) { return this.authError(e); }
     }
     try {
       const db = this.db;
