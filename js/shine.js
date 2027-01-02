@@ -182,7 +182,7 @@ const Giingoo = {
     FX.burst(CFG.PlayerX, CFG.GroundY + Player.y + 1.6, 14, "#fff3b0", 5, 3, 0.12, 0.6);
     this.ui();
   },
-  // Хүүхэд уяачийн «Гии-ингоо» дуудлага. music/giingoo.mp3 бичлэг байвал түүнийг, үгүй бол хүний хоолойг дуурайн нийлэгжүүлнэ.
+  // Гийнгоо дуудлага. music/giingoo.mp3 бичлэг (жишээ нь жинхэнэ хүүхэд уяачийн дуу) байвал түүнийг, үгүй бол хөгжилтэй богино дуу тоглуулна.
   rec: undefined,
   voice() {
     const c = Sfx.ctx; if (!c || Sfx.muted) return;
@@ -193,40 +193,28 @@ const Giingoo = {
     if (this.rec) { const s = c.createBufferSource(), g = c.createGain(); g.gain.value = 0.9; s.buffer = this.rec; s.connect(g).connect(c.destination); s.start(); return; }
     this.synth(c);
   },
-  // Формант нийлэгжүүлэлт: «гии» (өндөр, урт, чичиргээтэй) → «нгоо» (уруудах). Хүүхдийн хоолой ~600 Гц.
+  // Хурдасгуурын хөгжилтэй богино дуу (~0.7 сек): дээш өгсөх пентатоник «тинь-тинь-тинь» + салхины «шуу».
+  // (Өмнөх хоолой дуурайсан урт дуу аймшгийн кино шиг сонсогддог байсан тул солив.)
   synth(c) {
-    const t = c.currentTime + 0.02, T = 2.6;
-    const out = c.createGain(); out.gain.value = 0.0001; out.connect(c.destination);
-    const src = c.createOscillator(); src.type = "sawtooth";
-    // аялгуу: эхлэл → өсөж удаан барина → «нгоо» дээр уруудна
-    const f = src.frequency;
-    f.setValueAtTime(520, t); f.linearRampToValueAtTime(640, t + 0.18); f.setValueAtTime(640, t + 1.15);
-    f.linearRampToValueAtTime(600, t + 1.35); f.setValueAtTime(600, t + 1.9); f.exponentialRampToValueAtTime(470, t + T);
-    // чичиргээ (vibrato) 5.5 Гц, удаан нэмэгдэнэ
-    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.5;
-    lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(14, t + 0.7); lg.gain.setValueAtTime(14, t + 1.1); lg.gain.linearRampToValueAtTime(4, t + 1.3); lg.gain.linearRampToValueAtTime(16, t + 2.2);
-    lfo.connect(lg).connect(f);
-    // амьсгалын шуугиан
-    const nb = c.createBuffer(1, c.sampleRate * T, c.sampleRate), nd = nb.getChannelData(0);
-    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-    const noise = c.createBufferSource(), ng = c.createGain(); noise.buffer = nb; ng.gain.value = 0.05;
-    // формантууд: «и» (350/2900/3600) → «н» (280/1700) → «о» (520/880/2700)
-    const F = [[350, 280, 520], [2900, 1700, 880], [3600, 2600, 2700]], G = [1, 0.45, 0.3];
-    const mix = c.createGain(); mix.gain.value = 1;
-    F.forEach((fr, k) => {
-      const bp = c.createBiquadFilter(), g = c.createGain(); bp.type = "bandpass"; bp.Q.value = k ? 9 : 6; g.gain.value = G[k] * 3.2;
-      bp.frequency.setValueAtTime(fr[0], t); bp.frequency.setValueAtTime(fr[0], t + 1.12);
-      bp.frequency.linearRampToValueAtTime(fr[1], t + 1.22); bp.frequency.setValueAtTime(fr[1], t + 1.3);
-      bp.frequency.linearRampToValueAtTime(fr[2], t + 1.45);
-      src.connect(bp); noise.connect(ng).connect(bp); bp.connect(g).connect(mix);
+    const t = c.currentTime + 0.02, out = c.createGain(); out.gain.value = 1.9; out.connect(c.destination);
+    // аялгуу: До–Ми–Соль–До (1047–2093 Гц), богино, тод
+    [1047, 1319, 1568, 2093].forEach((f, k) => {
+      const o = c.createOscillator(), g = c.createGain(), at = t + k * 0.07, len = k === 3 ? 0.32 : 0.12;
+      o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(k === 3 ? 0.16 : 0.12, at + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      o.connect(g).connect(out); o.start(at); o.stop(at + len + 0.02);
     });
-    mix.connect(out);
-    // дууны хүч: «г» зөөлөн эхлэл, «н» дээр бага зэрэг суларч, төгсгөлд бүдгэрнэ
-    const v = out.gain;
-    v.setValueAtTime(0.0001, t); v.exponentialRampToValueAtTime(0.16, t + 0.08); v.setValueAtTime(0.16, t + 1.1);
-    v.linearRampToValueAtTime(0.09, t + 1.25); v.linearRampToValueAtTime(0.17, t + 1.45); v.setValueAtTime(0.17, t + 2.0);
-    v.exponentialRampToValueAtTime(0.0001, t + T);
-    for (const n of [src, lfo, noise]) { n.start(t); n.stop(t + T + 0.05); }
+    // гялтганах давхар (октав дээш, намуухан)
+    const sh = c.createOscillator(), sg = c.createGain(); sh.type = "sine"; sh.frequency.value = 4186;
+    sg.gain.setValueAtTime(0.0001, t + 0.21); sg.gain.linearRampToValueAtTime(0.04, t + 0.23); sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    sh.connect(sg).connect(out); sh.start(t + 0.21); sh.stop(t + 0.62);
+    // салхины «шуу»: шуугианыг өндөр давтамж руу шилжүүлж зөөлөн бүдгэрүүлнэ
+    const len = 0.5, nb = c.createBuffer(1, Math.floor(c.sampleRate * len), c.sampleRate), nd = nb.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const n = c.createBufferSource(), bp = c.createBiquadFilter(), ng = c.createGain(); n.buffer = nb;
+    bp.type = "bandpass"; bp.Q.value = 1.2; bp.frequency.setValueAtTime(600, t); bp.frequency.exponentialRampToValueAtTime(5000, t + len);
+    ng.gain.setValueAtTime(0.0001, t); ng.gain.linearRampToValueAtTime(0.1, t + 0.08); ng.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    n.connect(bp).connect(ng).connect(out); n.start(t); n.stop(t + len + 0.02);
   },
   tick(dt) { if (this.left > 0) this.left -= dt; if (this.cd > 0) { this.cd -= dt; this.ui(); } },
   ui() {
