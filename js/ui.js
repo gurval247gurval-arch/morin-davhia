@@ -5,7 +5,7 @@
 // UI — цэс, дэлгүүр, заавар, профайл
 // =====================================================================
 // Хувилбарын тэмдэг: шинэчлэл бүрт энд өөрчилнө (мөн sw.js доторх CACHE, index.html доторх ?v=)
-const APP_VERSION = "12.37";
+const APP_VERSION = "12.38";
 // Туршилтын мөр (D, K, хурд): анхдагчаар нуугдана, «🔬 Туршилт» цонхноос асаана
 CFG.ShowDebugOverlay = store.get("morin_debug", "0") === "1";
 
@@ -20,7 +20,7 @@ function refreshMenu() {
   $("dbgBtn").textContent = CFG.ShowDebugOverlay ? "Харуулж байна" : "Нуусан";
   if (typeof Race !== "undefined") {
     $("modeBtn").textContent = Race.mode === "race" ? "Горим: Наадам" : "Горим: Энгийн";
-    $("musicBtn").textContent = Music.on ? "Хөгжим: Асаалттай" : "Хөгжим: Унтраалттай";
+    $("musicBtn").textContent = Music.on ? "Туурайн чимээ: Асаалттай" : "Туурайн чимээ: Унтраалттай";
     $("eyeBtn").textContent = Eye.on ? "👁 Асаалттай" : "👁 Унтраалттай";
     $("dailyBtn").textContent = `🎯 Өдрийн сорилт ${Daily.count()}/3`;
     $("colTabAlbum").textContent = `💎 Цомог ${Album.have.size}/${RELICS.length}`;

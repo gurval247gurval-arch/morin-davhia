@@ -441,6 +441,42 @@ const Music = {
   tracks: {}, cur: null, TRACK_VOL: 0.75, XFADE: 1.5,
   // Бүх газарт нэг ая: music/main.mp3 (null болговол газар бүр music/<газрын id>.mp3-аа хайна)
   FILE: "main",
+  // true: хөгжим огт тоглохгүй, зөвхөн морины давхилтын туурайн чимээ (хурдаар хэмнэл нь өөрчлөгдөнө).
+  // false болговол өмнөх шигээ хөгжим (mp3 эсвэл синтезатор) эгшиглэнэ.
+  HOOVES_ONLY: true,
+  // Газрын хөрс: хот — хатуу зам, цас/элс/шавар — зөөлөн, бусад — өвстэй тал
+  surface() {
+    const id = Shop.mapId;
+    if (id === "winter") return "snow"; if (id === "gobi" || id === "arab") return "sand"; if (id === "spring") return "mud";
+    if (["ub", "china", "russia", "usa", "korea", "japan"].includes(id)) return "road";
+    return "grass";
+  },
+  // Нэг туурайн цохилт: намхан «түг» (синус) + хөрсний шаржигнасан чимээ (шүүсэн шуугиан)
+  thud(t, v, surf) {
+    const c = Sfx.ctx, soft = surf === "snow" || surf === "sand" ? 0.7 : 1;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(surf === "road" ? 150 : 115, t); o.frequency.exponentialRampToValueAtTime(50, t + 0.08);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.55 * v * soft, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.11);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), ng = c.createGain();
+    s.buffer = this.noise; f.type = "bandpass"; f.Q.value = 0.8;
+    f.frequency.value = { road: 2400, snow: 900, sand: 700, mud: 450, grass: 1300 }[surf];
+    ng.gain.setValueAtTime(v * { road: 0.4, snow: 0.2, sand: 0.16, mud: 0.14, grass: 0.24 }[surf], t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + (surf === "road" ? 0.05 : 0.1));
+    s.connect(f); f.connect(ng); ng.connect(this.master); s.start(t); s.stop(t + 0.13);
+  },
+  // Уралдааны морины 4 цохилттой давхилт: «тагдаг-тагдаг» + агаарт нисэх богино зай
+  gallopTick(c) {
+    if (Game.state !== "playing") { this.next = c.currentTime + 0.05; return; }
+    const sp = Math.max(1, Game.worldSpeed), P = Math.min(0.55, Math.max(0.27, 0.48 * Math.sqrt(9 / sp))), surf = this.surface();
+    if (this.next < c.currentTime) this.next = c.currentTime + 0.02;
+    while (this.next < c.currentTime + 0.2) {
+      const t = this.next;
+      if (Player.y < 0.15)   // үсэрч байхад туурай газар хүрэхгүй
+        [0, 0.12, 0.24, 0.37].forEach((o, k) => this.thud(t + o * P + (Math.random() - 0.5) * 0.012, [0.75, 0.6, 0.9, 1][k] * (0.9 + Math.random() * 0.2), surf));
+      this.next += P;
+    }
+  },
   loadTrack(id) {
     if (this.tracks[id] !== undefined) return;
     this.tracks[id] = "loading";
@@ -534,6 +570,11 @@ const Music = {
     const want = this.on && !Sfx.muted ? (Game.state === "playing" ? 0.55 : 0.3) : 0;
     this.master.gain.setTargetAtTime(want, c.currentTime, 0.3);
     if (want === 0) { this.next = c.currentTime + 0.1; return; }
+    if (this.HOOVES_ONLY) {
+      if (this.cur) { this.fadeOut(this.cur, c.currentTime, 0.5); this.cur = null; }
+      if (this.drone) { this.drone.g.gain.setTargetAtTime(0, c.currentTime, 0.1); this.whistle.g.gain.setTargetAtTime(0, c.currentTime, 0.1); }
+      this.gallopTick(c); return;
+    }
     this.setDrone();
     const real = this.trackTick(c);
     this.drone.g.gain.setTargetAtTime(real ? 0 : 0.05, c.currentTime, 0.2);
